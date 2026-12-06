@@ -113,7 +113,7 @@
     '  vec3 N = normalize(vN);',
     '  vec3 V = normalize(uCam - vP);',
     '  vec3 p = normalize(vP);',
-    '  float t = uTime * 0.020;',
+    '  float t = uTime * 0.062;',
     '  vec3 tex = texture2D(uTex, vUv).rgb;',
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
     '  float w = fbm(p * 4.5 + vec3(t * 0.08, 0.0, -t * 0.05));',
@@ -138,7 +138,9 @@
     '  float fres = pow(1.0 - mu, 3.6);',
     '  float rim = pow(1.0 - mu, 14.0);',
     '  col += vec3(0.28, 0.60, 1.00) * fres * 0.42;',
-    '  col += vec3(0.80, 0.94, 1.00) * rim * 2.60;',
+    '  float rimFlame = 0.60 + 0.85 * fbm(p * 22.0 + vec3(0.0, uTime * 0.55, 0.0));',
+    '  col += vec3(0.80, 0.94, 1.00) * rim * 2.60 * rimFlame;',
+    '  col += vec3(0.45, 0.72, 1.00) * rim * rim * 3.20 * rimFlame;',
     '  float arcA = smoothstep(0.88, 1.000, dot(N, lightDir));',
     '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.16 + rim * 1.40);',
     '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
@@ -170,10 +172,10 @@
     '  float r = vR;',
     '  float inner = smoothstep(0.02, 0.07, r) * (1.0 - smoothstep(0.08, 0.18, r));',
     '  float outer = smoothstep(0.83, 0.92, r) * (1.0 - smoothstep(0.92, 1.0, r));',
-    '  float haze = smoothstep(0.06, 0.28, r) * (1.0 - smoothstep(0.68, 0.96, r)) * 0.008;',
-    '  float a = inner * 0.40 + outer * 0.50 + haze;',
+    '  float haze = smoothstep(0.04, 0.26, r) * (1.0 - smoothstep(0.72, 0.98, r)) * 0.020;',
+    '  float a = inner * 0.46 + outer * 0.62 + haze;',
     '  a *= 0.90 + 0.10 * sin(vAng * 4.0 + uTime * 0.15);',
-    '  float bias = 0.45 + 0.80 * smoothstep(-0.10, 0.85, -cos(vAng));',
+    '  float bias = 0.72 + 0.38 * smoothstep(-0.10, 0.85, -cos(vAng));',
     '  a *= bias;',
     '  vec3 col = mix(vec3(0.60, 0.77, 1.00), vec3(0.90, 0.95, 1.00), smoothstep(0.40, 0.95, r));',
     '  gl_FragColor = vec4(col * 1.05, a);',
@@ -267,14 +269,14 @@
     '  float n2 = fbm(vec2(ang * 21.0 - t * 0.16, h * 15.0 - t * 0.95));',
     '  float n3 = fbm(vec2(ang * 44.0 + t * 0.22, h * 30.0 - t * 1.40));',
     '  float ridge = 1.0 - abs(n1 * 2.0 - 1.0);',
-    '  ridge = pow(clamp(ridge, 0.0, 1.0), 3.2);',
-    '  float tongue = smoothstep(0.20, 0.80, ridge * 0.75 + n2 * 0.35);',
+    '  ridge = pow(clamp(ridge, 0.0, 1.0), 2.4);',
+    '  float tongue = smoothstep(0.38, 0.74, ridge * 0.78 + n2 * 0.32);',
     '  float lick = smoothstep(0.58, 0.92, n3);',
-    '  float fall = exp(-max(h, 0.0) * 3.4);',
+    '  float fall = exp(-max(h, 0.0) * 1.7);',
     '  float side = 0.18 + 0.92 * smoothstep(0.0, 0.85, -cos(ang));',
     '  float blob = exp(-pow((ang + 3.14159) / 0.30, 2.0)) * exp(-max(h, 0.0) * 20.0);',
     '  float dust = pow(clamp(1.0 - abs(n3 * 2.0 - 1.0), 0.0, 1.0), 12.0) * exp(-max(h, 0.0) * 7.0);',
-    '  float alpha = (tongue * 0.03 + lick * 0.008) * fall * side + blob * 0.16;',
+    '  float alpha = (tongue * 0.38 + lick * 0.04) * fall * side + blob * 0.10;',
     '  alpha = clamp(alpha, 0.0, 1.0);',
     '  vec3 cool = vec3(0.22, 0.48, 1.00);',
     '  vec3 ice  = vec3(0.62, 0.88, 1.00);',
@@ -360,7 +362,7 @@
     }
 
     sph = sphere(72, 144);
-    rng = ring(1.10, 1.46, 256);
+    rng = ring(1.02, 1.24, 256);
 
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -489,8 +491,8 @@
       /* 星环：开启混合，但保留深度测试，球体后方自然被遮挡 */
       if (showRing) {
       gl.useProgram(progR);
-      M.rotZ(rm, -0.42);
-      M.rotX(tmp, 0.30);
+      M.rotZ(rm, -0.62);
+      M.rotX(tmp, 0.42);
       M.mul(rm, rm, tmp);
       gl.uniformMatrix4fv(uR.proj, false, proj);
       gl.uniformMatrix4fv(uR.view, false, view);

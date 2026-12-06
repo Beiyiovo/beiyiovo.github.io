@@ -708,9 +708,9 @@
     mouse.sx = lerp(mouse.sx, mouse.x, 0.06);
     mouse.sy = lerp(mouse.sy, mouse.y, 0.06);
 
-    heroProgress = 0;
-    var p = 0;
-    var warp = 0;
+    var p = animated ? clamp(window.scrollY / Math.max(1, vh * 0.72), 0, 1) : 0;
+    heroProgress = p;
+    var warp = Math.pow(p, 1.35) * 0.85;
 
     if (heroVisible && animated) {
       var speed = 1.25;

@@ -199,14 +199,17 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
 .core-wrap.has-3d::before {
-  content: ""; position: absolute; inset: -46%; z-index: 0; pointer-events: none;
-  background:
-    linear-gradient(45deg, transparent 45.5%, rgba(150, 200, 255, 0.10) 48.5%, rgba(230, 243, 255, 0.33) 50%, rgba(150, 200, 255, 0.10) 51.5%, transparent 54.5%),
-    linear-gradient(-45deg, transparent 45.5%, rgba(150, 200, 255, 0.10) 48.5%, rgba(230, 243, 255, 0.33) 50%, rgba(150, 200, 255, 0.10) 51.5%, transparent 54.5%);
-  filter: blur(6px);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.90) 45%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
-  mask-image: radial-gradient(circle at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.90) 45%, rgba(0, 0, 0, 0.55) 62%, transparent 82%);
-  opacity: 0.9;
+  content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;
+  background: linear-gradient(45deg,
+    transparent calc(50% - 44px),
+    rgba(150, 200, 255, 0.05) calc(50% - 26px),
+    rgba(205, 232, 255, 0.15) calc(50% - 9px),
+    rgba(248, 251, 255, 0.26) 50%,
+    rgba(205, 232, 255, 0.15) calc(50% + 9px),
+    rgba(150, 200, 255, 0.05) calc(50% + 26px),
+    transparent calc(50% + 44px));
+  filter: blur(7px);
+  opacity: 0.95;
 }
 .core-wrap.has-3d::after {
   content: ""; position: absolute; inset: 11%; border-radius: 50%; z-index: 4; pointer-events: none;
