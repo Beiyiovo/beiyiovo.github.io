@@ -113,29 +113,35 @@
     '  vec3 N = normalize(vN);',
     '  vec3 V = normalize(uCam - vP);',
     '  vec3 p = normalize(vP);',
-    '  float t = uTime * 0.022;',
+    '  float t = uTime * 0.020;',
     '  vec3 tex = texture2D(uTex, vUv).rgb;',
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
-    '  float cloud = fbm(p * 7.0 + vec3(t * 0.10, 0.0, -t * 0.06));',
-    '  float fine = noise(p * 80.0 + vec3(t * 0.25, -t * 0.18, 0.0));',
-    '  float web = 1.0 - abs(fine * 2.0 - 1.0);',
-    '  web = pow(clamp(web, 0.0, 1.0), 1.6);',
-    '  float base_s = 0.50 + (L - 0.5) * 0.22 + (cloud - 0.5) * 0.12;',
-    '  vec3 deep = vec3(0.060, 0.200, 0.550);',
-    '  vec3 base = vec3(0.160, 0.440, 0.880);',
-    '  vec3 col = mix(deep, base, smoothstep(0.30, 0.62, base_s));',
-    '  col += vec3(0.30, 0.52, 0.72) * web * 0.36;',
-    '  col += vec3(0.10, 0.20, 0.30) * fine * 0.10;',
+    '  float w = fbm(p * 4.5 + vec3(t * 0.08, 0.0, -t * 0.05));',
+    '  vec3 pw = normalize(p + (w - 0.5) * 0.12);',
+    '  float n1 = noise(pw * 56.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
+    '  float n2 = noise(pw * 116.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
+    '  float crack = 1.0 - abs(n1 * 2.0 - 1.0);',
+    '  crack = pow(clamp(crack, 0.0, 1.0), 2.0);',
+    '  float crystal = 1.0 - abs(n2 * 2.0 - 1.0);',
+    '  crystal = pow(clamp(crystal, 0.0, 1.0), 2.8);',
+    '  float base_s = 0.52 + (L - 0.5) * 0.18 + (w - 0.5) * 0.10;',
+    '  vec3 deep = vec3(0.035, 0.115, 0.470);',
+    '  vec3 base = vec3(0.105, 0.330, 0.900);',
+    '  vec3 col = mix(deep, base, smoothstep(0.28, 0.64, base_s));',
+    '  col += vec3(0.200, 0.410, 0.660) * crack * 0.56;',
+    '  col += vec3(0.110, 0.230, 0.380) * crystal * 0.40;',
     '  float mu = max(dot(N, V), 0.0);',
-    '  col *= 0.80 + 0.26 * pow(mu, 0.6);',
-    '  float fres = pow(1.0 - mu, 2.2);',
-    '  float rim = pow(1.0 - mu, 7.5);',
-    '  col += vec3(0.28, 0.60, 1.00) * fres * 0.85;',
-    '  col += vec3(0.72, 0.90, 1.00) * rim * 2.20;',
-    '  vec3 arcDir = normalize(vec3(0.60, 0.70, 0.38));',
-    '  float arcA = smoothstep(0.80, 0.99, dot(N, arcDir));',
-    '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.20 + rim * 1.9);',
-    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 230.0;',
+    '  vec3 lightDir = normalize(vec3(0.45, 0.55, 0.70));',
+    '  float lit = max(dot(N, lightDir), 0.0);',
+    '  col *= 0.70 + 0.46 * pow(lit, 1.25);',
+    '  col *= 0.88 + 0.20 * pow(mu, 0.45);',
+    '  float fres = pow(1.0 - mu, 3.6);',
+    '  float rim = pow(1.0 - mu, 14.0);',
+    '  col += vec3(0.28, 0.60, 1.00) * fres * 0.42;',
+    '  col += vec3(0.80, 0.94, 1.00) * rim * 2.60;',
+    '  float arcA = smoothstep(0.88, 1.000, dot(N, lightDir));',
+    '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.16 + rim * 1.40);',
+    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -162,11 +168,14 @@
     'uniform float uTime;',
     'void main(){',
     '  float r = vR;',
-    '  float ringLine = smoothstep(0.76, 0.90, r) * (1.0 - smoothstep(0.955, 1.0, r));',
-    '  float haze = smoothstep(0.05, 0.55, r) * 0.030;',
-    '  float a = ringLine * 0.34 + haze;',
-    '  a *= 0.92 + 0.08 * sin(vAng * 5.0 + uTime * 0.18);',
-    '  vec3 col = mix(vec3(0.72, 0.84, 1.00), vec3(0.92, 0.96, 1.00), smoothstep(0.80, 0.98, r));',
+    '  float inner = smoothstep(0.02, 0.07, r) * (1.0 - smoothstep(0.08, 0.18, r));',
+    '  float outer = smoothstep(0.83, 0.92, r) * (1.0 - smoothstep(0.92, 1.0, r));',
+    '  float haze = smoothstep(0.06, 0.28, r) * (1.0 - smoothstep(0.68, 0.96, r)) * 0.008;',
+    '  float a = inner * 0.40 + outer * 0.50 + haze;',
+    '  a *= 0.90 + 0.10 * sin(vAng * 4.0 + uTime * 0.15);',
+    '  float bias = 0.45 + 0.80 * smoothstep(-0.10, 0.85, -cos(vAng));',
+    '  a *= bias;',
+    '  vec3 col = mix(vec3(0.60, 0.77, 1.00), vec3(0.90, 0.95, 1.00), smoothstep(0.40, 0.95, r));',
     '  gl_FragColor = vec4(col * 1.05, a);',
     '}'
   ].join('\n');
@@ -262,10 +271,10 @@
     '  float tongue = smoothstep(0.20, 0.80, ridge * 0.75 + n2 * 0.35);',
     '  float lick = smoothstep(0.58, 0.92, n3);',
     '  float fall = exp(-max(h, 0.0) * 3.4);',
-    '  float side = 0.20 + 0.95 * smoothstep(0.0, 0.85, -cos(ang));',
-    '  float blob = exp(-pow((ang + 3.14159) / 0.38, 2.0)) * exp(-max(h, 0.0) * 13.0);',
-    '  float dust = pow(clamp(1.0 - abs(n3 * 2.0 - 1.0), 0.0, 1.0), 9.0) * exp(-max(h, 0.0) * 6.0);',
-    '  float alpha = (tongue * 0.24 + lick * 0.05) * fall * side + blob * 0.40 + dust * 0.55 * side;',
+    '  float side = 0.18 + 0.92 * smoothstep(0.0, 0.85, -cos(ang));',
+    '  float blob = exp(-pow((ang + 3.14159) / 0.30, 2.0)) * exp(-max(h, 0.0) * 20.0);',
+    '  float dust = pow(clamp(1.0 - abs(n3 * 2.0 - 1.0), 0.0, 1.0), 12.0) * exp(-max(h, 0.0) * 7.0);',
+    '  float alpha = (tongue * 0.03 + lick * 0.008) * fall * side + blob * 0.16;',
     '  alpha = clamp(alpha, 0.0, 1.0);',
     '  vec3 cool = vec3(0.22, 0.48, 1.00);',
     '  vec3 ice  = vec3(0.62, 0.88, 1.00);',
@@ -305,12 +314,12 @@
     '  float rad = vJ.x;',
     '  float t = vJ.y;',
     '  float edge = pow(smoothstep(1.0, 0.02, rad), 0.55);',
-    '  float fade = pow(max(1.0 - t, 0.0), 2.4);',
+    '  float fade = pow(max(1.0 - t, 0.0), 1.45);',
     '  float flick = 0.72 + 0.28 * noise(vec2(t * 26.0 - uTime * 2.6, rad * 6.0));',
-    '  float alpha = edge * fade * flick * 0.62;',
-    '  vec3 core = vec3(0.92, 0.98, 1.00);',
-    '  vec3 cool = vec3(0.24, 0.52, 1.00);',
-    '  vec3 col = mix(core, cool, smoothstep(0.0, 0.75, t));',
+    '  float alpha = edge * fade * flick * 0.45;',
+    '  vec3 core = vec3(1.00, 1.00, 1.00);',
+    '  vec3 cool = vec3(0.62, 0.82, 1.00);',
+    '  vec3 col = mix(core, cool, smoothstep(0.0, 0.90, t) * 0.85);',
     '  gl_FragColor = vec4(col * 1.25, alpha);',
     '}'
   ].join('\n');
@@ -351,7 +360,7 @@
     }
 
     sph = sphere(72, 144);
-    rng = ring(1.22, 1.60, 220);
+    rng = ring(1.10, 1.46, 256);
 
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -393,7 +402,7 @@
       model: gl.getUniformLocation(progR, 'uModel'), time: gl.getUniformLocation(progR, 'uTime')
     };
 
-    beamGeo = beam(44, 28, 2.7, 0.030, 0.095);
+    beamGeo = beam(48, 32, 1.70, 0.090, 0.185);
     bufs.bpos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bpos); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.pos, gl.STATIC_DRAW);
     bufs.bj = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bj); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.jv, gl.STATIC_DRAW);
     bufs.bidx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.bidx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, beamGeo.idx, gl.STATIC_DRAW);
@@ -415,7 +424,7 @@
     var camArr = new Float32Array(eye);
 
     var yaw = 0.6, pitch = -0.14, vy = 0, vp = 0;
-    var showRing = false;
+    var showRing = true;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
 
@@ -480,7 +489,7 @@
       /* 星环：开启混合，但保留深度测试，球体后方自然被遮挡 */
       if (showRing) {
       gl.useProgram(progR);
-      M.rotZ(rm, -0.26);
+      M.rotZ(rm, -0.42);
       M.rotX(tmp, 0.30);
       M.mul(rm, rm, tmp);
       gl.uniformMatrix4fv(uR.proj, false, proj);
