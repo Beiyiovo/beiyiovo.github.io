@@ -96,9 +96,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 /* ============================================================
    HERO · 满屏宇宙
    ============================================================ */
-.cosmos-hero { position: relative; height: 190vh; }
+.cosmos-hero { position: relative; height: 100vh; height: 100dvh; }
 .cosmos-sticky {
-  position: sticky; top: 0; height: 100vh; height: 100dvh;
+  position: relative; height: 100vh; height: 100dvh;
   overflow: hidden; display: flex; align-items: center; justify-content: center;
   isolation: isolate;
 }

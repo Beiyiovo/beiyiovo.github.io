@@ -708,12 +708,12 @@
     mouse.sx = lerp(mouse.sx, mouse.x, 0.06);
     mouse.sy = lerp(mouse.sy, mouse.y, 0.06);
 
-    heroProgress = heroP();
-    var p = heroProgress;
-    var warp = smooth(0.05, 0.95, p);
+    heroProgress = 0;
+    var p = 0;
+    var warp = 0;
 
     if (heroVisible && animated) {
-      var speed = 1.1 + Math.pow(warp, 2.4) * 52;
+      var speed = 1.25;
       camX = lerp(camX, (mouse.sx - 0.5) * 90, 0.05);
       camY = lerp(camY, (mouse.sy - 0.5) * 60, 0.05);
       drawStars(dt, speed, warp, camX, camY);
@@ -726,23 +726,13 @@
       }
     }
 
-    /* Hero 层随滚动解体 */
-    if (heroCopy) {
-      var fade = 1 - smooth(0.08, 0.58, p);
-      heroCopy.style.opacity = fade.toFixed(3);
-      heroCopy.style.transform = 'translate3d(0,' + (-p * 50).toFixed(1) + 'px,0)';
-    }
-    if (heroFoot) heroFoot.style.opacity = (1 - smooth(0.24, 0.6, p)).toFixed(3);
-    huds.forEach(function (h) { h.style.opacity = (1 - smooth(0.02, 0.4, p)).toFixed(3); });
+    /* 星球只做轻微鼠标视差，不随滚动缩放 */
     if (coreWrap) {
-      var cs = 1 + Math.pow(p, 1.5) * 2.4;
-      var co = 1 - smooth(0.55, 0.92, p);
-      var mxp = (mouse.sx - 0.5) * 18;
-      var myp = (mouse.sy - 0.5) * 14;
-      coreWrap.style.transform = 'translate3d(' + mxp.toFixed(1) + 'px,' + myp.toFixed(1) + 'px,0) scale(' + cs.toFixed(3) + ')';
-      coreWrap.style.opacity = co.toFixed(3);
+      var mxp = (mouse.sx - 0.5) * 14;
+      var myp = (mouse.sy - 0.5) * 10;
+      coreWrap.style.transform = 'translate3d(' + mxp.toFixed(1) + 'px,' + myp.toFixed(1) + 'px,0)';
     }
-    if (flash) flash.style.opacity = (smooth(0.62, 0.86, p) * (1 - smooth(0.9, 1, p)) * 0.75).toFixed(3);
+    if (flash) flash.style.opacity = '0';
 
     if (planet && heroVisible) planet.draw(now);
 
