@@ -408,7 +408,7 @@
       last = time;
 
       // 平滑逼近目标进度
-      progress += (target - progress) * (animated ? Math.min(1, dt / 110) : 1);
+      progress += (target - progress) * (animated ? Math.min(1, dt / 80) : 1);
       if (Math.abs(target - progress) < 0.0005) progress = target;
 
       ctx.clearRect(0, 0, W, H);
@@ -510,7 +510,7 @@
          这样用户先看全整条星轨，再开始走线；走到一半离场时正好收尾 */
       var H = r.height;
       var y0 = vh - H;
-      var y1 = -H * 0.5;
+      var y1 = -H * 0.18;
       var span = Math.max(220, y0 - y1);
       target = clamp((y0 - r.top) / span, 0, 1);
       if (target >= 0.999) progress = 1;
