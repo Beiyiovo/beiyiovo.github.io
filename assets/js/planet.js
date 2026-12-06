@@ -118,31 +118,38 @@
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
     '  float w = fbm(p * 4.5 + vec3(t * 0.08, 0.0, -t * 0.05));',
     '  vec3 pw = normalize(p + (w - 0.5) * 0.12);',
-    '  float n1 = noise(pw * 56.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
-    '  float n2 = noise(pw * 116.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
+    '  float n1 = noise(pw * 44.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
+    '  float n2 = noise(pw * 92.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
     '  float crack = 1.0 - abs(n1 * 2.0 - 1.0);',
     '  crack = pow(clamp(crack, 0.0, 1.0), 2.0);',
     '  float crystal = 1.0 - abs(n2 * 2.0 - 1.0);',
     '  crystal = pow(clamp(crystal, 0.0, 1.0), 2.8);',
     '  float base_s = 0.52 + (L - 0.5) * 0.18 + (w - 0.5) * 0.10;',
-    '  vec3 deep = vec3(0.035, 0.115, 0.470);',
-    '  vec3 base = vec3(0.105, 0.330, 0.900);',
+    '  vec3 deep = vec3(0.030, 0.100, 0.430);',
+    '  vec3 base = vec3(0.100, 0.320, 0.900);',
     '  vec3 col = mix(deep, base, smoothstep(0.28, 0.64, base_s));',
-    '  col += vec3(0.200, 0.410, 0.660) * crack * 0.56;',
-    '  col += vec3(0.110, 0.230, 0.380) * crystal * 0.40;',
     '  float mu = max(dot(N, V), 0.0);',
-    '  vec3 lightDir = normalize(vec3(0.45, 0.55, 0.70));',
+    '  vec3 lightDir = normalize(vec3(0.62, 0.72, 0.32));',
     '  float lit = max(dot(N, lightDir), 0.0);',
-    '  col *= 0.70 + 0.46 * pow(lit, 1.25);',
-    '  col *= 0.88 + 0.20 * pow(mu, 0.45);',
-    '  float fres = pow(1.0 - mu, 3.6);',
-    '  float rim = pow(1.0 - mu, 14.0);',
-    '  col += vec3(0.28, 0.60, 1.00) * fres * 0.42;',
+    '  float litMask = smoothstep(0.55, 0.95, lit);',
+    '  col += vec3(0.200, 0.410, 0.660) * crack * 0.24 * (1.0 - litMask * 0.70);',
+    '  col += vec3(0.110, 0.230, 0.380) * crystal * 0.16 * (1.0 - litMask * 0.60);',
+    '  col *= 0.50 + 0.72 * pow(lit, 1.05);',
+    '  col *= 0.86 + 0.26 * w;',
+    '  col += vec3(0.10, 0.20, 0.42) * pow(mu, 3.0) * 0.35;',
+    '  vec3 Hv = normalize(lightDir + V);',
+    '  float spec = pow(max(dot(N, Hv), 0.0), 120.0);',
+    '  col += vec3(1.0, 1.0, 1.0) * spec * 0.55;',
+    '  float specWide = pow(max(dot(N, Hv), 0.0), 6.0);',
+    '  col += vec3(0.55, 0.76, 1.00) * specWide * 0.28;',
+    '  float arcRim = pow(1.0 - mu, 3.0) * smoothstep(0.15, 0.90, dot(N, lightDir));',
+    '  col += vec3(0.88, 0.95, 1.00) * arcRim * 1.10;',
+    '  float fres = pow(1.0 - mu, 3.0);',
+    '  col += vec3(0.34, 0.64, 1.00) * fres * 0.85;',
+    '  float rim = pow(1.0 - mu, 12.0);',
     '  float rimFlame = 0.60 + 0.85 * fbm(p * 22.0 + vec3(0.0, uTime * 0.55, 0.0));',
-    '  col += vec3(0.80, 0.94, 1.00) * rim * 2.60 * rimFlame;',
+    '  col += vec3(0.85, 0.95, 1.00) * rim * 2.40 * rimFlame;',
     '  col += vec3(0.45, 0.72, 1.00) * rim * rim * 3.20 * rimFlame;',
-    '  float arcA = smoothstep(0.88, 1.000, dot(N, lightDir));',
-    '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.16 + rim * 1.40);',
     '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
@@ -173,9 +180,9 @@
     '  float inner = smoothstep(0.02, 0.07, r) * (1.0 - smoothstep(0.08, 0.18, r));',
     '  float outer = smoothstep(0.83, 0.92, r) * (1.0 - smoothstep(0.92, 1.0, r));',
     '  float haze = smoothstep(0.04, 0.26, r) * (1.0 - smoothstep(0.72, 0.98, r)) * 0.020;',
-    '  float a = inner * 0.46 + outer * 0.62 + haze;',
+    '  float a = inner * 0.72 + outer * 0.98 + haze;',
     '  a *= 0.90 + 0.10 * sin(vAng * 4.0 + uTime * 0.15);',
-    '  float bias = 0.72 + 0.38 * smoothstep(-0.10, 0.85, -cos(vAng));',
+    '  float bias = 0.92 + 0.16 * smoothstep(-0.10, 0.85, -cos(vAng));',
     '  a *= bias;',
     '  vec3 col = mix(vec3(0.60, 0.77, 1.00), vec3(0.90, 0.95, 1.00), smoothstep(0.40, 0.95, r));',
     '  gl_FragColor = vec4(col * 1.05, a);',
@@ -362,7 +369,7 @@
     }
 
     sph = sphere(72, 144);
-    rng = ring(1.02, 1.24, 256);
+    rng = ring(1.02, 1.38, 256);
 
     var tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -426,7 +433,7 @@
     var camArr = new Float32Array(eye);
 
     var yaw = 0.6, pitch = -0.14, vy = 0, vp = 0;
-    var showRing = true;
+    var showRing = false;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
 
@@ -491,8 +498,8 @@
       /* 星环：开启混合，但保留深度测试，球体后方自然被遮挡 */
       if (showRing) {
       gl.useProgram(progR);
-      M.rotZ(rm, -0.62);
-      M.rotX(tmp, 0.42);
+      M.rotZ(rm, -0.75);
+      M.rotX(tmp, 0.72);
       M.mul(rm, rm, tmp);
       gl.uniformMatrix4fv(uR.proj, false, proj);
       gl.uniformMatrix4fv(uR.view, false, view);

@@ -198,6 +198,15 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .sat-b { width: 4px; height: 4px; background: #cfe9ff; box-shadow: 0 0 10px 2px rgba(150, 210, 255, 0.85); }
 .planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
+.star-ring {
+  position: absolute; left: 50%; top: 50%; z-index: 1; pointer-events: none;
+  width: 104%; height: 104%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  opacity: 0.95;
+}
+.core-wrap.has-3d .star-ring { display: block; }
+.core-wrap:not(.has-3d) .star-ring { display: none; }
 .core-wrap.has-3d::before {
   content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;
   background: linear-gradient(45deg,
