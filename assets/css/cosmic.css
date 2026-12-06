@@ -186,7 +186,7 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   z-index: 5; transform: translate(-50%, -50%); pointer-events: none;
 }
 .sat-b { width: 4px; height: 4px; background: #cfe9ff; box-shadow: 0 0 10px 2px rgba(150, 210, 255, 0.85); }
-.planet-canvas { position: absolute; left: -26%; top: -26%; right: auto; bottom: auto; width: 152%; height: 152%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
+.planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
 .core-wrap.has-3d::after {
   content: ""; position: absolute; inset: 11%; border-radius: 50%; z-index: 4; pointer-events: none;

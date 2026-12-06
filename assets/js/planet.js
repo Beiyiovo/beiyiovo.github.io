@@ -173,14 +173,12 @@
     'uniform float uTime;',
     'void main(){',
     '  float r = vR;',
-    '  float band = smoothstep(0.02, 0.10, r) * (1.0 - smoothstep(0.88, 0.995, r));',
-    '  float a = (0.24 + 0.08 * sin(r * 7.0)) * band;',
-    '  a += 0.10 * exp(-pow((r - 0.30) / 0.18, 2.0));',
-    '  a *= 0.92 + 0.08 * sin(vAng * 12.0 + uTime * 0.3);',
-    '  vec3 warm = vec3(1.00, 0.78, 0.48);',
-    '  vec3 cool = vec3(0.75, 0.88, 1.00);',
-    '  vec3 col = mix(warm, cool, smoothstep(0.15, 0.95, r));',
-    '  gl_FragColor = vec4(col * 1.25, a);',
+    '  float ringLine = smoothstep(0.76, 0.90, r) * (1.0 - smoothstep(0.955, 1.0, r));',
+    '  float haze = smoothstep(0.05, 0.55, r) * 0.030;',
+    '  float a = ringLine * 0.34 + haze;',
+    '  a *= 0.92 + 0.08 * sin(vAng * 5.0 + uTime * 0.18);',
+    '  vec3 col = mix(vec3(0.72, 0.84, 1.00), vec3(0.92, 0.96, 1.00), smoothstep(0.80, 0.98, r));',
+    '  gl_FragColor = vec4(col * 1.05, a);',
     '}'
   ].join('\n');
 
@@ -275,7 +273,8 @@
     '  float tongue = smoothstep(0.20, 0.80, ridge * 0.75 + n2 * 0.35);',
     '  float lick = smoothstep(0.58, 0.92, n3);',
     '  float fall = exp(-max(h, 0.0) * 3.4);',
-    '  float alpha = (tongue * 0.34 + lick * 0.10) * fall;',
+    '  float side = 0.30 + 0.90 * smoothstep(0.05, 1.0, -cos(ang));',
+    '  float alpha = (tongue * 0.42 + lick * 0.12) * fall * side;',
     '  alpha += exp(-pow((r - 1.012) / 0.016, 2.0)) * 0.55;',
     '  alpha = clamp(alpha, 0.0, 1.0);',
     '  vec3 cool = vec3(0.22, 0.48, 1.00);',
@@ -318,7 +317,7 @@
     '  float edge = pow(smoothstep(1.0, 0.02, rad), 0.55);',
     '  float fade = pow(max(1.0 - t, 0.0), 2.4);',
     '  float flick = 0.72 + 0.28 * noise(vec2(t * 26.0 - uTime * 2.6, rad * 6.0));',
-    '  float alpha = edge * fade * flick * 1.95;',
+    '  float alpha = edge * fade * flick * 0.16;',
     '  vec3 core = vec3(0.92, 0.98, 1.00);',
     '  vec3 cool = vec3(0.24, 0.52, 1.00);',
     '  vec3 col = mix(core, cool, smoothstep(0.0, 0.75, t));',
@@ -426,7 +425,7 @@
     var camArr = new Float32Array(eye);
 
     var yaw = 0.6, pitch = -0.14, vy = 0, vp = 0;
-    var showRing = false;
+    var showRing = true;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
 
@@ -492,7 +491,7 @@
       if (showRing) {
       gl.useProgram(progR);
       M.rotZ(rm, -0.26);
-      M.rotX(tmp, 0.20);
+      M.rotX(tmp, 0.30);
       M.mul(rm, rm, tmp);
       gl.uniformMatrix4fv(uR.proj, false, proj);
       gl.uniformMatrix4fv(uR.view, false, view);
@@ -537,6 +536,7 @@
 
       /* 两极光束：45° 斜角的中子星喷流 */
       gl.useProgram(progJ);
+      gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.depthMask(false);
