@@ -198,15 +198,65 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .sat-b { width: 4px; height: 4px; background: #cfe9ff; box-shadow: 0 0 10px 2px rgba(150, 210, 255, 0.85); }
 .planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
-.star-ring {
-  position: absolute; left: 50%; top: 50%; z-index: 1; pointer-events: none;
+/* 土星环：远侧弧画在球后、近侧弧画在球前，两者合成完整闭合的一圈 */
+.star-ring, .star-ring-front, .star-sats {
+  position: absolute; left: 50%; top: 50%; pointer-events: none;
   width: 104%; height: 104%;
   transform: translate(-50%, -50%);
   overflow: visible;
-  opacity: 0.95;
 }
-.core-wrap.has-3d .star-ring { display: block; }
-.core-wrap:not(.has-3d) .star-ring { display: none; }
+.star-ring { z-index: 1; opacity: 0.95; }
+.star-ring-front { z-index: 4; opacity: 0.95; }
+.star-sats { z-index: 5; }
+.core-wrap.has-3d .star-ring,
+.core-wrap.has-3d .star-ring-front,
+.core-wrap.has-3d .star-sats { display: block; }
+.core-wrap:not(.has-3d) .star-ring,
+.core-wrap:not(.has-3d) .star-ring-front,
+.core-wrap:not(.has-3d) .star-sats { display: none; }
+
+/* 环上冰粒碎屑：错峰明暗闪烁，模拟环内冰块反射 */
+.ring-sparks circle {
+  animation: ringSpark 3.4s ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ringSpark {
+  from { filter: drop-shadow(0 0 1px rgba(170, 215, 255, 0.35)) brightness(0.55); }
+  to { filter: drop-shadow(0 0 4px rgba(205, 232, 255, 0.95)) brightness(1.45); }
+}
+
+/* 环外小卫星 */
+.star-sats .sat-dot { animation: satPulse 4.8s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.star-sats .sat-glow { fill: rgba(160, 210, 255, 0.05); }
+.star-sats .sat-core {
+  fill: #f4f9ff;
+  filter: drop-shadow(0 0 3px rgba(200, 230, 255, 0.95)) drop-shadow(0 0 9px rgba(120, 180, 255, 0.55));
+}
+@keyframes satPulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* 星穹光尘：铺在首屏天空背景层，缓慢漂移 + 呼吸闪烁 */
+.sky-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sky-dust i {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: rgba(226, 241, 255, var(--o, 0.6));
+  box-shadow: 0 0 6px 1px rgba(150, 205, 255, 0.50), 0 0 16px rgba(110, 170, 255, 0.22);
+  animation: dustDrift 11s ease-in-out infinite alternate, dustTwinkle 4.6s ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s), var(--d, 0s);
+}
+.sky-dust i.trail::after {
+  content: ""; position: absolute; left: -15px; top: 0; width: 15px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(190, 225, 255, 0.65));
+}
+@keyframes dustDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(9px, -17px, 0); } }
+@keyframes dustTwinkle { from { opacity: 0.28; } to { opacity: 1; } }
+
+html.static .sky-dust i,
+html.static .ring-sparks circle,
+html.static .star-sats .sat-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sky-dust i, .ring-sparks circle, .star-sats .sat-dot { animation: none; }
+}
 .core-wrap.has-3d::before {
   content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;
   background: linear-gradient(45deg,

@@ -11,10 +11,10 @@
 - 设计系统集中在 `assets/css/main.css` 顶部变量：`--bg / --ink / --acc / --grad / --radius`。
 - 字体自托管：`assets/fonts/`（Noto Sans SC 可变字重 + Cascadia Code，均为 OFL，已子集化，约 245 KB）。
   新增文案若含生僻字，需重新子集化，见 `assets/fonts/LICENSE.txt`。
-- 首页动效：`assets/js/planet.js`（WebGL 3D 恒星；星环是 `index.html` 里的 SVG 居中椭圆环）+ `assets/js/cosmic.js`（星云、星流、轨道、档案预览、光标）+ `assets/js/visuals.js`（「轨迹」滚动星轨，原交互保留）；实验室互动：`assets/js/lab.js`。
+- 首页动效：`assets/js/planet.js`（WebGL 3D 恒星；星环是 `index.html` 里的土星环式 SVG 三层）+ `assets/js/cosmic.js`（星云、星流、轨道、档案预览、光标）+ `assets/js/visuals.js`（「轨迹」滚动星轨，原交互保留）；实验室互动：`assets/js/lab.js`。
 - 双语机制未变：所有可见文案 `data-i18n` + `data-en` 成对；JS 新增 `window.__onLangChange` 钩子供动态区块重渲染。
 - `?static=1` 会关闭全部过渡与动画，用于截图比对；`prefers-reduced-motion` 同样降级。
-- 改 css/js 后请同步把各页 `?v=N` 加一：共享资源当前 v=25；首页专属资源：cosmic.css v=21 / planet.js v=45 / cosmic.js v=6 / visuals.js v=30。
+- 改 css/js 后请同步把各页 `?v=N` 加一：共享资源当前 v=25；首页专属资源：cosmic.css v=22 / planet.js v=45 / cosmic.js v=6 / visuals.js v=30。
 - 页面共 9 个：`index / lab / shorts / about`、4 个项目页、`404`。
 - 短片页 `shorts.html`：自建弹层播放器，点击才注入 `src`、退出即卸载；卡片用 `data-src` / `data-dur` / `data-ratio`（竖屏写 `720/1140` 之类实际比例），加片复制一张 `article.vcard` 即可。
 - 短片页结构：Hero 主推位放 EP.01（92 秒完整 AI 结对开发录屏）→ `01 片单` 三支分别介绍 → `02 制作全流程` 六步（`.steps`）→ `03 边界` 四条原则（`.rule-grid`）。封面统一为 16:9 / 16:10 合成图，制作方式见 `03_过程记录/短片素材/`。
@@ -26,7 +26,7 @@
 首页是独立的一套视觉层，只由 `index.html` 引用，**不改动其余 8 个页面的样式**：
 
 - `assets/css/cosmic.css`：宇宙版设计系统与版式（分栏 Hero、轨道、档案、技术栈、星轨、联系）。所有规则以 `.cosmic` / 新类名为作用域。
-- `assets/js/planet.js`：手写 WebGL 恒星。72×144 经纬球；表面贴图用 `assets/media/cosmos/2k_sun_pot.jpg`（2048×1024）——原 `2k_sun.jpg` 是 1536×768 非 2 的幂，配合 `TEXTURE_WRAP_S=REPEAT` 会被 WebGL1 判为纹理 incomplete、采样全黑（球面变纯色盘），故改用重采样版；fbm 由 5 层降到 3 层。球面按蓝超巨星的饱和钴蓝来做：一次域扭曲 + 双尺度脊线裂纹网（频率 44 / 92，只加亮不加暗，避免黑色丝状条纹与菌落/病毒感），贴图亮度只做极轻微大尺度起伏；右上受光（`lightDir` 0.62/0.72/0.32）、左下压暗，叠加镜面高光（窄 `spec` 幂 120 + 宽 `specWide` 幂 6）、右上亮弧 `arcRim` 与 Fresnel 临边光，再对边缘极窄白青环乘以低频噪声 `rimFlame` 做燃烧起伏，避免灰白与绒毛感；最后加抖动去色带。球体边缘另有一层很淡的加色火焰模拟日珥；45° 两极喷流恢复深度遮挡，只在球体两侧露出、不穿球面；左侧保留拖尾碎屑粒子。星环改为 `index.html` 里的 SVG 居中椭圆环（`.star-ring`，viewBox 220，两条 43° 倾斜 `ellipse`，线宽 1.8 / 1.2px）：容器与 `.planet-canvas` 同心，实测桌面与移动端中心偏移均为 0px，线宽恒定、不受 CSS 缩放压扁；原 WebGL 3D 环因透视投影导致视觉中心偏左已停用（`showRing=false`），其几何代码保留但不再绘制，`.star-ring` 在 `has-3d` 下才显示。首屏的圆是**封面级装饰大圆**（`.hero-ring`，圆心 47%/52%、约 760px，1px 细线，纵向渐变但整圈可见，右半被星球挡住），不属于星球本身；CSS 中该规则只保留一份主定义 + 移动端覆盖，已清掉历史重复块。45° 光柱是**一条**从左上横贯到右下的 CSS 柔光带（`.core-wrap.has-3d::before`，`linear-gradient(45deg)` 固定像素带宽）；球体不透明，中段被自然挡断，只在两侧露出。3D 锥形喷流只留极淡体积感。滚动推进由 `cosmic.js` 的 `warp` 驱动（随滚动进度加速星流并拉出拖尾），此前被写死为 0，现已恢复。星球容器 `justify-self:end; margin-right:-9%`，整体略偏右。可拖拽旋转（带惯性）、自动自转。
+- `assets/js/planet.js`：手写 WebGL 恒星。72×144 经纬球；表面贴图用 `assets/media/cosmos/2k_sun_pot.jpg`（2048×1024）——原 `2k_sun.jpg` 是 1536×768 非 2 的幂，配合 `TEXTURE_WRAP_S=REPEAT` 会被 WebGL1 判为纹理 incomplete、采样全黑（球面变纯色盘），故改用重采样版；fbm 由 5 层降到 3 层。球面按蓝超巨星的饱和钴蓝来做：一次域扭曲 + 双尺度脊线裂纹网（频率 44 / 92，只加亮不加暗，避免黑色丝状条纹与菌落/病毒感），贴图亮度只做极轻微大尺度起伏；右上受光（`lightDir` 0.62/0.72/0.32）、左下压暗，叠加镜面高光（窄 `spec` 幂 120 + 宽 `specWide` 幂 6）、右上亮弧 `arcRim` 与 Fresnel 临边光，再对边缘极窄白青环乘以低频噪声 `rimFlame` 做燃烧起伏，避免灰白与绒毛感；最后加抖动去色带。球体边缘另有一层很淡的加色火焰模拟日珥；45° 两极喷流恢复深度遮挡，只在球体两侧露出、不穿球面；左侧保留拖尾碎屑粒子。星环按土星环重做：`index.html` 里三个同心 SVG 层——`.star-ring`（远侧弧，z-index 1，位于球体之后、被球面自然遮挡）、`.star-ring-front`（近侧弧，z-index 4，用 `clipPath` 只保留 y>110 的下半，横穿球面下部）、`.star-sats`（4 颗带光晕的小卫星，z-index 5）。三层共用 viewBox 220 与 -12° 倾斜椭圆，5 条不同粗细/透明度的环带（rx 96~124、ry 41~53）叠出柔和冰环层次而非硬条纹；远弧与近弧合起来是一个完整闭合的大圈，不再只露两段「耳朵」。环上另有 22 个沿椭圆分布、错峰闪烁的冰粒碎屑（`.ring-sparks`）；星穹另有 `.sky-dust` 层（22 个发光光尘 + 2 条细拖尾，缓慢漂移与呼吸闪烁），静态/减少动效时关闭动画。三层均与 `.planet-canvas` 同心，中心偏移 0px；原 WebGL 3D 环因透视投影偏左仍停用（`showRing=false`），三层星环只在 `has-3d` 下显示。首屏的圆是**封面级装饰大圆**（`.hero-ring`，圆心 47%/52%、约 760px，1px 细线，纵向渐变但整圈可见，右半被星球挡住），不属于星球本身；CSS 中该规则只保留一份主定义 + 移动端覆盖，已清掉历史重复块。45° 光柱是**一条**从左上横贯到右下的 CSS 柔光带（`.core-wrap.has-3d::before`，`linear-gradient(45deg)` 固定像素带宽）；球体不透明，中段被自然挡断，只在两侧露出。3D 锥形喷流只留极淡体积感。滚动推进由 `cosmic.js` 的 `warp` 驱动（随滚动进度加速星流并拉出拖尾），此前被写死为 0，现已恢复。星球容器 `justify-self:end; margin-right:-9%`，整体略偏右。可拖拽旋转（带惯性）、自动自转。
 - `assets/js/cosmic.js`：Canvas 星流/曲速/爆炸、WebGL 星云、滚动驱动的 Hero 解体、可拖拽行星轨道（6 个项目）、作品档案跟随光标预览、自定义光标、卫星与计数器。
 - 降级：无 WebGL 时自动回退为 `earth-disc.jpg` 静态地球（SVG 星环仅在 `has-3d` 下显示，降级时隐藏）；`?static=1` 或 `prefers-reduced-motion` 下关闭动画与 WebGL，内容全部可见。
 - 版权：恒星纹理来自 Solar System Scope（CC BY 4.0），地球回退图来自 NASA / 阿波罗 17 号（公有领域），详见 `assets/media/cosmos/CREDITS.txt`，页脚已署名。
