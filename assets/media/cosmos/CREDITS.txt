@@ -1,0 +1,14 @@
+Cosmic assets credits
+=====================
+
+2k_sun.jpg
+  Solar surface texture, used as the blue star's photosphere texture.
+  Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
+  License: CC BY 4.0 — attribution required, credited in the site footer.
+
+earth-disc.jpg
+  Earth disk, used only as the no-WebGL fallback of the hero orb.
+  Source: NASA / Apollo 17 "Blue Marble" (PIA18033), public domain.
+
+Rendering: both are shaded, re-coloured and lit in real time by a hand-written
+WebGL shader (assets/js/planet.js); the source images are never shown as-is.

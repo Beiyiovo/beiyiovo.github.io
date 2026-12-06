@@ -15,9 +15,10 @@
 <link rel="canonical" href="https://beiyiovo.github.io/">
 <meta property="og:url" content="https://beiyiovo.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#05070c">
+<meta name="theme-color" content="#03040a">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css?v=25">
+<link rel="stylesheet" href="assets/css/cosmic.css?v=5">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <script>
 var _hmt = _hmt || [];
@@ -29,7 +30,13 @@ s.parentNode.insertBefore(hm, s);
 })();
 </script>
 </head>
-<body>
+<body class="cosmic">
+
+<a class="skip-link" href="#projects">跳到作品</a>
+
+<div class="cx-dot" aria-hidden="true"></div>
+<div class="cx-ring" aria-hidden="true"></div>
+<div class="cat-preview" aria-hidden="true"><img alt=""><span class="cp-label"></span></div>
 
 <header class="nav">
   <div class="container nav-inner">
@@ -55,264 +62,343 @@ s.parentNode.insertBefore(hm, s);
 </header>
 
 <main>
-  <!-- ================= HERO ================= -->
-  <section class="hero">
-    <div class="hero-bg" aria-hidden="true">
-      <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
-      <span class="hero-grid-lines"></span>
-    </div>
+  <!-- ============================================================
+       HERO · 满屏宇宙
+       ============================================================ -->
+  <section class="cosmos-hero" id="top">
+    <div class="cosmos-sticky">
+      <div class="cosmos-fallback" aria-hidden="true"></div>
+      <canvas id="nebula" aria-hidden="true"></canvas>
+      <canvas id="starfield" aria-hidden="true"></canvas>
 
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="kicker reveal"><span class="k-dot"></span><span data-i18n data-en="Hangzhou · Embedded / IoT · Class of 2027">杭州 · 嵌入式 / IoT · 2027 届</span></p>
-        <h1 class="reveal" data-delay="0.04s" data-i18n data-en='Measured.<br>Delivered.<br><span class="grad-text">Reproducible.</span>'>测得准。<br>传得稳。<br><span class="grad-text">可复现。</span></h1>
-        <p class="lead reveal" data-delay="0.1s" data-i18n data-en="No buzzwords — just working devices. One person carries the pipeline from schematic to app, with lab records behind every number.">不追概念，只做实物：电路、固件、云端、App，一条链路走通；每个数字，都有实验记录背书。</p>
-        <div class="cta-row reveal" data-delay="0.16s">
-          <a class="btn primary" href="#projects"><span data-i18n data-en="Browse work">浏览作品</span><i>↓</i></a>
-          <a class="btn ghost" href="about.html" data-i18n data-en="About me">关于我</a>
-          <a class="btn ghost" href="https://github.com/Beiyiovo" target="_blank" rel="noopener" data-i18n data-en="GitHub ↗">GitHub ↗</a>
+      <div class="hud hud-tl">
+        <span class="hud-line"><span class="hud-dot"></span><b>PORTFOLIO</b> / 2027</span>
+        <span class="hud-line">LAI ZHENXIONG · SYS.ONLINE</span>
+      </div>
+      <div class="hud hud-tr">
+        <span class="hud-line"><b id="hudClock">00:00:00</b> CST</span>
+        <span class="hud-line">25.27N / 110.29E</span>
+      </div>
+      <div class="hud hud-bl">
+        <span class="hud-line">GUILIN <i>→</i> HANGZHOU</span>
+        <span class="hud-line">SIGNAL STRENGTH <b>98%</b></span>
+      </div>
+      <div class="hud hud-br">
+        <span class="hud-line">SCROLL / WARP</span>
+        <span class="hud-line">06 PROJECTS IN ORBIT</span>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-copy">
+        <p class="hero-eyebrow"><i></i><span data-i18n data-en="Embedded · IoT · Full-stack">嵌入式 · IoT · 全栈</span></p>
+        <h1 class="hero-title">
+          <span class="line"><span class="line-in" data-i18n data-en="From a single chip,">从一颗芯片，</span></span>
+          <span class="line"><span class="line-in" data-i18n data-en='to an entire <em class="word-hot">universe.</em>'>长出一个<em class="word-hot">宇宙。</em></span></span>
+        </h1>
+        <p class="hero-lead" data-i18n data-en="Zhenxiong Lai — embedded / IoT full-stack. Circuits, firmware, cloud, apps: <b>one person</b> turning ideas into machines that actually run.">赖振雄，嵌入式 / IoT 全栈。电路、固件、云端、App——<b>一个人</b>，把想法做成能跑的东西。</p>
+        <div class="hero-cta">
+          <a class="btn-cosmic" href="#orbit" data-cursor="hot" data-label="ENTER"><span data-i18n data-en="Enter the orbit">进入作品轨道</span><i>↓</i></a>
+          <a class="btn-ghost-cosmic" href="about.html"><span data-i18n data-en="About me">关于我</span><i>↗</i></a>
         </div>
-        <p class="status reveal" data-delay="0.2s"><span class="dot"></span><span data-i18n data-en="Class of 2027 — job hunting in Hangzhou">2027 届 · 在杭州找工作</span></p>
+        </div>
 
-        <div class="stats reveal" data-delay="0.24s">
-          <div class="stat">
-            <div class="num"><span data-count="37">37</span><small>/37</small></div>
-            <div class="lbl" data-i18n data-en="Frame-parser unit tests, all passing">帧协议容错解析 · 单测全过</div>
-          </div>
-          <div class="stat">
-            <div class="num"><span data-count="0.95" data-dec="2">0.95</span><small>bpm</small></div>
-            <div class="lbl" data-i18n data-en="Heart-rate MAE, 20 real trials">心率 MAE · 真机二十轮</div>
-          </div>
-          <div class="stat">
-            <div class="num">±<span data-count="0.1" data-dec="1">0.1</span><small>g</small></div>
-            <div class="lbl" data-i18n data-en="Weighing re-check vs ±2 g spec">称重复核（指标 ±2 g）</div>
-          </div>
-          <div class="stat">
-            <div class="num"><span data-count="69">69</span><small>%</small></div>
-            <div class="lbl" data-i18n data-en="Core line coverage, 45 tests">核心行覆盖 · 45 用例</div>
-          </div>
+        <div class="core-wrap" aria-hidden="true" id="coreWrap">
+          <span class="core-halo"></span>
+          <span class="core-flare" aria-hidden="true"></span>
+          <div class="ring-system"><div class="rs-in"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i></div></div>
+          <span class="core" id="coreOrb"></span>
+          <canvas class="planet-canvas" id="planetCanvas" aria-hidden="true" data-cursor="hot" data-label="DRAG"></canvas>
+          <span class="core-atmo"></span>
+          <div class="ring-system ring-front"><div class="rs-in"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i></div></div>
+          <span class="sat sat-a"></span>
+          <span class="sat sat-b"></span>
         </div>
       </div>
 
-      <!-- 主视觉：实机仪表 -->
-      <div class="hero-visual reveal" data-delay="0.14s">
-        <div class="hv-stage" id="hvStage">
-          <div class="hv-rings" aria-hidden="true">
-            <span class="ring r1"></span>
-            <span class="ring r2"></span>
-            <span class="ring r3"></span>
-            <span class="ring-tick"></span>
-          </div>
-          <div class="hv-panel" id="hvPanel">
-            <div class="hp-top">
-              <span class="hp-live"><i></i>LIVE</span>
-              <span class="hp-id">STM32F103 · ESP32-C3</span>
-              <span class="hp-time">22:39</span>
+      <div class="hero-foot">
+        <div class="container hero-foot-inner">
+          <div class="hero-stats">
+            <div class="hs">
+              <div class="hs-num"><span data-count="37">37</span><small>/37</small></div>
+              <div class="hs-lbl" data-i18n data-en="Frame-parser tests">帧协议单测</div>
             </div>
-            <div class="hp-metrics">
-              <div class="hp-m"><span class="hp-k" data-i18n data-en="Heart rate">心率</span><span class="hp-v">73<em>bpm</em></span></div>
-              <div class="hp-m"><span class="hp-k" data-i18n data-en="SpO₂">血氧</span><span class="hp-v">98<em>%</em></span></div>
-              <div class="hp-m"><span class="hp-k" data-i18n data-en="Temp">体温</span><span class="hp-v">36.3<em>°C</em></span></div>
-              <div class="hp-m"><span class="hp-k" data-i18n data-en="Steps">步数</span><span class="hp-v">52<em>st</em></span></div>
+            <div class="hs">
+              <div class="hs-num"><span data-count="0.95" data-dec="2">0.95</span><small>bpm</small></div>
+              <div class="hs-lbl" data-i18n data-en="Heart-rate MAE">心率 MAE</div>
             </div>
-            <div class="hp-wave">
-              <canvas id="hvWave" aria-hidden="true"></canvas>
-              <span class="hp-wave-lbl">PPG · 60 s</span>
+            <div class="hs">
+              <div class="hs-num">±<span data-count="0.1" data-dec="1">0.1</span><small>g</small></div>
+              <div class="hs-lbl" data-i18n data-en="Weighing re-check">称重复核</div>
             </div>
-            <div class="hp-foot">
-              <span data-i18n data-en="Local 2 s/frame">本地 2 s/帧</span>
-              <span data-i18n data-en="Cloud 6 s/frame">云端 6 s/帧</span>
-              <span>CRC-8 ✓ 37/37</span>
+            <div class="hs">
+              <div class="hs-num"><span data-count="56">56</span><small data-i18n data-en="trials">组</small></div>
+              <div class="hs-lbl" data-i18n data-en="Real-device tests">真机实测</div>
             </div>
           </div>
-
-          <div class="hv-phone"><img src="assets/media/p1-app-hero.webp" alt="个人健康助手 Android App 实机界面" width="480" height="1067"></div>
+          <a class="scroll-cue" href="#orbit"><span data-i18n data-en="Scroll to warp">向下曲速</span><span class="track"><i></i></span></a>
         </div>
-        <p class="hv-cap"><i></i><span data-i18n data-en="Panel values from the real device screenshots — no mock data.">面板数值取自真机截图，无演示数据</span></p>
+      </div>
+
+      <div class="warp-flash" id="warpFlash" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       01 · 轨道
+       ============================================================ -->
+  <section class="cx-sec orb-sec" id="orbit">
+    <div class="container">
+      <div class="cx-head">
+        <div class="cx-head-main rv">
+          <p class="cx-no"><b>01</b><span>ORBIT / 作品轨道</span></p>
+          <h2 class="cx-h2" data-i18n data-en='Six things, each in its own <em>orbit.</em>'>六件东西，各有各的<em>轨道。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Drag the map, light up a planet. This is not a list of thumbnails — it is a system you can explore. Every planet opens a full breakdown.">拖动星图旋转，点亮任意一颗星球。作品不是一排缩略图，而是一个可以被探索的系统——每一颗都能点开看完整拆解。</p>
+        </div>
+        <div class="cx-side rv" data-d="2">
+          <span>DRAG / ROTATE</span>
+          <span>CLICK / ENTER</span>
+          <span><b>06</b> OBJECTS</span>
+        </div>
+      </div>
+
+      <div class="orb-grid">
+        <div class="orb-info rv" id="orbInfo" data-d="2">
+          <div class="oi-meta"><b id="oiNo">01</b><span id="oiKind">THESIS · 2026</span></div>
+          <h3 class="oi-title" id="oiTitle">四参数生理监测终端 + 微信小程序</h3>
+          <p class="oi-desc" id="oiDesc">一块底板，两条上行链路，两个从零手写的客户端。心率、血氧、体温、步数，56 组真机实测。</p>
+          <div class="oi-tags" id="oiTags"><span>STM32F103</span><span>ESP32-C3</span><span>Android</span></div>
+          <a class="oi-link" id="oiLink" href="projects/health-assistant.html"><span data-i18n data-en="Open the breakdown">打开完整拆解</span><i>→</i></a>
+        </div>
+
+        <div class="orb-stage rv" id="orbStage" data-d="3">
+          <svg class="orb-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="50" cy="50" rx="22" ry="18.04"></ellipse>
+            <ellipse cx="50" cy="50" rx="33" ry="27.06"></ellipse>
+            <ellipse cx="50" cy="50" rx="43" ry="35.26"></ellipse>
+          </svg>
+          <div class="orb-core" aria-hidden="true"></div>
+
+          <a class="orb-planet" href="projects/health-assistant.html" data-i="0" aria-label="四参数生理监测终端">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 34% 30%,#eaf7ff,#6fc9ff 28%,#3d63e0 58%,#141a4a 88%);--pglow:rgba(95,180,255,.55)"></span>
+            <span class="op-lbl" data-i18n data-en="Health monitor">四参数终端</span>
+          </a>
+          <a class="orb-planet" href="projects/iot-llm-platform.html" data-i="1" aria-label="IoT 接入与智能诊断平台">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 36% 28%,#e9fff8,#5ef0c0 26%,#1f9d86 56%,#0b2b33 88%);--pglow:rgba(90,240,200,.5)"></span>
+            <span class="op-lbl" data-i18n data-en="IoT platform">IoT 平台</span>
+          </a>
+          <a class="orb-planet" href="projects/infusion-monitor.html" data-i="2" aria-label="输液状态无线监测装置">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 34% 30%,#fff6e6,#ffc27a 28%,#e0603c 58%,#3a1218 88%);--pglow:rgba(255,150,90,.55)"></span>
+            <span class="op-lbl" data-i18n data-en="Infusion monitor">输液监测</span>
+          </a>
+          <a class="orb-planet" href="projects/smart-fridge.html" data-i="3" aria-label="SmartFridge 智能冰箱 App">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 36% 30%,#f4eeff,#c0a4ff 28%,#7443d8 58%,#1b1038 88%);--pglow:rgba(180,140,255,.55)"></span>
+            <span class="op-lbl">SmartFridge</span>
+          </a>
+          <a class="orb-planet" href="https://github.com/Beiyiovo/leave-management" target="_blank" rel="noopener" data-i="4" aria-label="OA 请假管理系统">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 34% 30%,#fffdf0,#ffe08a 26%,#d99a2b 56%,#3a2508 88%);--pglow:rgba(255,210,120,.5)"></span>
+            <span class="op-lbl" data-i18n data-en="OA system">OA 系统</span>
+          </a>
+          <a class="orb-planet" href="lab.html" data-i="5" aria-label="AI 实验室">
+            <span class="op-dot" style="--pg:radial-gradient(circle at 34% 30%,#fff0f7,#ff9ec4 26%,#c23a86 56%,#3a0d26 88%);--pglow:rgba(255,140,190,.5)"></span>
+            <span class="op-lbl" data-i18n data-en="AI Lab">AI 实验室</span>
+          </a>
+
+          <span class="orb-hint" data-i18n data-en="Drag to rotate · click to enter">拖动旋转 · 点击进入</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 技术带 ================= -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>STM32F103</span><i>·</i><span>ESP32-C3</span><i>·</i><span>CRC-8 / SMBUS</span><i>·</i><span>Spring Boot 3</span><i>·</i><span>MQTT</span><i>·</i><span>Android · Java</span><i>·</i><span data-i18n data-en="WeChat Mini Program">微信小程序</span><i>·</i><span>HX711</span><i>·</i><span>MAX30102</span><i>·</i><span>Claude Code</span><i>·</i><span>DeepSeek</span><i>·</i><span>GitHub Actions</span><i>·</i>
-      <span>STM32F103</span><i>·</i><span>ESP32-C3</span><i>·</i><span>CRC-8 / SMBUS</span><i>·</i><span>Spring Boot 3</span><i>·</i><span>MQTT</span><i>·</i><span>Android · Java</span><i>·</i><span data-i18n data-en="WeChat Mini Program">微信小程序</span><i>·</i><span>HX711</span><i>·</i><span>MAX30102</span><i>·</i><span>Claude Code</span><i>·</i><span>DeepSeek</span><i>·</i><span>GitHub Actions</span><i>·</i>
+  <!-- ============================================================
+       02 · 作品档案
+       ============================================================ -->
+  <section class="cx-sec" id="projects">
+    <div class="container">
+      <div class="cx-head">
+        <div class="cx-head-main rv">
+          <p class="cx-no"><b>02</b><span>ARCHIVE / 作品档案</span></p>
+          <h2 class="cx-h2" data-i18n data-en='The receipts. All of them <em>open.</em>'>证据在这里，<em>全部可点开。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Four projects, one internship delivery, one AI toolchain. No percentages, no mock data — measurements, test cases and build logs.">四个项目、一次实习交付、一条 AI 工具链。不写百分比、不摆演示数据——只有实测、用例和迭代记录。</p>
+        </div>
+        <div class="cx-side rv" data-d="2">
+          <span>SELECTED WORK</span>
+          <span>2024 — 2026</span>
+          <span><b>06</b> ENTRIES</span>
+        </div>
+      </div>
+
+      <div class="cat">
+        <a class="cat-row rv" href="projects/health-assistant.html" data-img="assets/media/p1-device-hero.jpg" data-label="PCB-01">
+          <span class="cat-no">01</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="Four-parameter Health Monitor + WeChat Mini Program">四参数生理监测终端 + 微信小程序</h3>
+            <p data-i18n data-en="One carrier board, two uplinks, two clients written from scratch.">一块底板、两条上行链路、两个从零手写的客户端。</p>
+            <img class="cat-thumb" src="assets/media/p1-device-hero.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>STM32F103</span><span>ESP32-C3</span><span>Android</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="Thesis">毕业设计</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+
+        <a class="cat-row rv" href="projects/iot-llm-platform.html" data-img="assets/media/iot-dashboard.jpg" data-label="IOT-LLM">
+          <span class="cat-no">02</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="IoT Access and AI Diagnosis Platform">IoT 设备接入与智能诊断平台</h3>
+            <p data-i18n data-en="Devices onboard, debounced alerts, diagnosis with a graceful fallback.">设备接入、告警防抖、诊断带降级。</p>
+            <img class="cat-thumb" src="assets/media/iot-dashboard.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>Java 21</span><span>Spring Boot 3</span><span>MQTT</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="Open source">开源</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+
+        <a class="cat-row rv" href="projects/infusion-monitor.html" data-img="assets/media/p2-cover.jpg" data-label="±0.1 G">
+          <span class="cat-no">03</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="Infusion Status Monitor">输液状态无线监测装置</h3>
+            <p data-i18n data-en="Weighing re-checked to ±0.1 g — twenty times tighter than spec.">称重复核到 ±0.1 g——比指标严二十倍。</p>
+            <img class="cat-thumb" src="assets/media/p2-cover.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>STM32</span><span>HX711</span><span>IR</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="Commissioned">受托开发</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+
+        <a class="cat-row rv" href="projects/smart-fridge.html" data-img="assets/media/sf-cover.jpg" data-label="92 SEC">
+          <span class="cat-no">04</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="SmartFridge — Food Management App">SmartFridge 智能冰箱 App</h3>
+            <p data-i18n data-en="Ninety-two seconds to watch a full AI pair-programming session.">92 秒，看完一次完整的 AI 结对开发。</p>
+            <img class="cat-thumb" src="assets/media/sf-cover.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>Android</span><span>Java</span><span>VibeCoding</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="AI pairing">AI 结对</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+
+        <a class="cat-row rv" href="https://github.com/Beiyiovo/leave-management" target="_blank" rel="noopener" data-img="assets/media/oa-cover.jpg" data-label="OA / JAVA">
+          <span class="cat-no">05</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="OA Leave Management System">OA 请假管理系统</h3>
+            <p data-i18n data-en="Four weeks, one person, end to end — verified by 15 test cases.">四周实习，一个人交付；15 条用例收尾。</p>
+            <img class="cat-thumb" src="assets/media/oa-cover.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>Java 21</span><span>Spring Boot 3</span><span>MySQL</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="Internship">实习</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+
+        <a class="cat-row rv" href="lab.html" data-img="assets/media/iot-ai.jpg" data-label="LAB">
+          <span class="cat-no">06</span>
+          <div class="cat-main">
+            <h3 data-i18n data-en="AI Lab — models, agents, experiments">AI 实验室 · 模型、Agent 与实验</h3>
+            <p data-i18n data-en="Models split by strength, agents in the pipeline — this site is one of the artifacts.">模型按场景分工，Agent 常驻流程——本站本身就是产物之一。</p>
+            <img class="cat-thumb" src="assets/media/iot-ai.jpg" alt="" loading="lazy">
+          </div>
+          <span class="cat-tags"><span>Claude</span><span>DeepSeek</span><span>Agent</span></span>
+          <span class="cat-year">2026 · <span data-i18n data-en="Toolchain">工具链</span></span>
+          <span class="cat-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技术滚动带 -->
+  <div class="feed" aria-hidden="true">
+    <div class="feed-track">
+      <span>STM32F103</span><i></i><span>ESP32-C3</span><i></i><span>CRC-8 / SMBUS</span><i></i><span>SPRING BOOT 3</span><i></i><span>MQTT</span><i></i><span>ANDROID · JAVA</span><i></i><span>WECHAT MINI PROGRAM</span><i></i><span>HX711</span><i></i><span>MAX30102</span><i></i><span>CLAUDE CODE</span><i></i><span>DEEPSEEK</span><i></i><span>GITHUB ACTIONS</span><i></i>
+      <span>STM32F103</span><i></i><span>ESP32-C3</span><i></i><span>CRC-8 / SMBUS</span><i></i><span>SPRING BOOT 3</span><i></i><span>MQTT</span><i></i><span>ANDROID · JAVA</span><i></i><span>WECHAT MINI PROGRAM</span><i></i><span>HX711</span><i></i><span>MAX30102</span><i></i><span>CLAUDE CODE</span><i></i><span>DEEPSEEK</span><i></i><span>GITHUB ACTIONS</span><i></i>
     </div>
   </div>
 
-  <!-- ================= 作品 ================= -->
-  <section class="sec" id="projects">
+  <!-- ============================================================
+       03 · 技术栈
+       ============================================================ -->
+  <section class="cx-sec" id="stack">
     <div class="container">
-      <div class="sec-head reveal">
-        <p class="kicker"><b>01</b><span data-i18n data-en="Selected work">作品</span></p>
-        <h2 data-i18n data-en="Six things, built end to end.">六件事，都做到了实物。</h2>
-        <p class="sub" data-i18n data-en="Four projects, one internship delivery, one AI toolchain — each opens into a full breakdown.">四个项目、一次实习交付、一条 AI 工具链——每一件都能点开看完整拆解。</p>
+      <div class="cx-head">
+        <div class="cx-head-main rv">
+          <p class="cx-no"><b>03</b><span>STACK / 技术栈</span></p>
+          <h2 class="cx-h2" data-i18n data-en='No percentages. Point at the <em>project.</em>'>不列百分比，只列<em>落点。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Every line below has been used in a shipped project. The proof is on the project pages, not in a progress bar.">下面每一条都在成品里用过；证据在项目页，不在一根进度条里。</p>
+        </div>
+        <div class="cx-side rv" data-d="2">
+          <span>FULL PIPELINE</span>
+          <span>SCHEMATIC → APP</span>
+          <span><b>04</b> LAYERS</span>
+        </div>
       </div>
 
-      <div class="cards">
-        <a class="pcard featured reveal" href="projects/health-assistant.html">
-          <div class="pcard-media photo">
-            <img class="pcard-cover" src="assets/media/p1-device-hero.jpg" alt="四参数生理监测终端整机产品图（基于实拍重制）" loading="lazy">
-            <span class="plate-cap on-photo">PCB-01 · 实拍重制 · 5 MODULES</span>
-            <span class="pc-badge"><i></i><span data-i18n data-en="Thesis project">毕业设计</span></span>
-          </div>
-          <div class="pcard-body">
-            <div class="pc-index">01</div>
-            <div class="tags"><span class="tag">STM32F103</span><span class="tag">ESP32-C3</span><span class="tag">Android</span><span class="tag" data-i18n data-en="Mini Program">小程序</span></div>
-            <h3 data-i18n data-en="Four-parameter Health Monitor + WeChat Mini Program">四参数生理监测终端 + 微信小程序</h3>
-            <p data-i18n data-en="One carrier board, two uplinks, two clients written from scratch.">一块底板、两条链路、两个从零手写的客户端。</p>
-            <span class="more" data-i18n data-en="Read the breakdown"><span>查看完整拆解</span><i>→</i></span>
-          </div>
-        </a>
-
-        <a class="pcard reveal" href="projects/iot-llm-platform.html">
-          <div class="pcard-media frame">
-            <div class="browser">
-              <div class="browser-bar"><i></i><i></i><i></i><span>iot-llm · dashboard</span></div>
-              <img class="pcard-cover" src="assets/media/iot-dashboard.jpg" alt="IoT 平台仪表盘" loading="lazy">
-            </div>
-            <span class="pc-badge"><i></i><span data-i18n data-en="Open source">开源</span></span>
-          </div>
-          <div class="pcard-body">
-            <div class="pc-index">02</div>
-            <div class="tags"><span class="tag">Java 21</span><span class="tag">Spring Boot 3</span><span class="tag">MQTT</span><span class="tag">LLM</span></div>
-            <h3 data-i18n data-en="IoT Access and AI Diagnosis Platform">IoT 设备接入与智能诊断平台</h3>
-            <p data-i18n data-en="Devices onboard, debounced alerts, diagnosis with a graceful fallback.">设备接入、告警防抖、诊断带降级。</p>
-            <span class="more" data-i18n data-en="Read the breakdown"><span>查看完整拆解</span><i>→</i></span>
-          </div>
-        </a>
-
-        <a class="pcard reveal" href="projects/infusion-monitor.html">
-          <div class="pcard-media photo">
-            <img class="pcard-cover" src="assets/media/p2-cover.jpg" alt="输液状态无线监测装置 · 真机 App 界面与实测指标" loading="lazy">
-            <span class="plate-cap on-photo">±0.1 g · 450.0 g · 60 /MIN</span>
-            <span class="pc-badge"><i></i><span data-i18n data-en="Commissioned">受托开发</span></span>
-          </div>
-          <div class="pcard-body">
-            <div class="pc-index">03</div>
-            <div class="tags"><span class="tag">STM32</span><span class="tag" data-i18n data-en="HX711 weighing">HX711 称重</span><span class="tag" data-i18n data-en="IR drop rate">红外滴速</span></div>
-            <h3 data-i18n data-en="Infusion Status Monitor">输液状态无线监测装置</h3>
-            <p data-i18n data-en="Weighing re-checked to ±0.1 g — twenty times tighter than spec.">称重复核到 ±0.1 g——比指标严二十倍。</p>
-            <span class="more" data-i18n data-en="Read the breakdown"><span>查看完整拆解</span><i>→</i></span>
-          </div>
-        </a>
-
-        <a class="pcard reveal" href="projects/smart-fridge.html">
-          <div class="pcard-media">
-            <img class="pcard-cover" src="assets/media/sf-cover.jpg" alt="SmartFridge App" loading="lazy">
-            <span class="pc-badge"><i></i><span data-i18n data-en="AI pairing · video">AI 结对 · 有实录</span></span>
-          </div>
-          <div class="pcard-body">
-            <div class="pc-index">04</div>
-            <div class="tags"><span class="tag">Android</span><span class="tag">Java</span><span class="tag">VibeCoding</span></div>
-            <h3 data-i18n data-en="SmartFridge — Food Management App">SmartFridge 智能冰箱 App</h3>
-            <p data-i18n data-en="Ninety-two seconds to watch a full AI pair-programming session.">92 秒，看完一次完整的 AI 结对开发。</p>
-            <span class="more" data-i18n data-en="Read the breakdown"><span>查看完整拆解</span><i>→</i></span>
-          </div>
-        </a>
-
-        <a class="pcard reveal" href="https://github.com/Beiyiovo/leave-management" target="_blank" rel="noopener">
-          <div class="pcard-media photo">
-            <img class="pcard-cover" src="assets/media/oa-cover.jpg" alt="OA 请假管理系统 · 登录页与项目概览" loading="lazy">
-            <span class="plate-cap on-photo">JAVA 21 · SPRING BOOT 3 · MYSQL</span>
-            <span class="pc-badge"><i></i><span data-i18n data-en="Internship">实习交付</span></span>
-          </div>
-          <div class="pcard-body">
-            <div class="pc-index">05</div>
-            <div class="tags"><span class="tag">Java 21</span><span class="tag">Spring Boot 3</span><span class="tag">MySQL</span></div>
-            <h3 data-i18n data-en="OA Leave Management System">OA 请假管理系统</h3>
-            <p data-i18n data-en="Four weeks, one person, end to end — verified by 15 test cases.">四周实习，一个人交付；15 条用例收尾。</p>
-            <span class="more" data-i18n data-en="View on GitHub"><span>GitHub 查看</span><i>→</i></span>
-          </div>
-        </a>
-
-        <a class="pcard wide lab-card reveal" href="lab.html">
-          <div class="pcard-body">
-            <div class="pc-index">06</div>
-            <div class="tags"><span class="tag">Claude</span><span class="tag">DeepSeek</span><span class="tag">GPT · Gemini · Grok</span><span class="tag">Agent</span></div>
-            <h3 data-i18n data-en="AI Lab — models, agents, experiments">AI 实验室 · 模型、Agent 与实验</h3>
-            <p data-i18n data-en="Models split by strength, agents in the pipeline — this site itself is one of the artifacts.">模型按场景分工，Agent 常驻流程——本站本身就是产物之一。</p>
-            <span class="more" data-i18n data-en="Enter the lab"><span>进入实验室</span><i>→</i></span>
-          </div>
-          <div class="lab-visual" aria-hidden="true">
-            <span class="lv-core"></span><span class="lv-ring a"></span><span class="lv-ring b"></span>
-            <span class="lv-dot d1"></span><span class="lv-dot d2"></span><span class="lv-dot d3"></span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 技能 ================= -->
-  <section class="sec sec-skills" id="skills">
-    <div class="container">
-      <div class="sec-head reveal">
-        <p class="kicker"><b>02</b><span data-i18n data-en="Skills">技能</span></p>
-        <h2 data-i18n data-en="No percentages. Point at the project.">不列百分比，只列落点。</h2>
-        <p class="sub" data-i18n data-en="Every line below appears in a shipped project — the links are the proof, not a bar chart.">下面每一条都在成品里用过；证据在项目页，不在一根进度条里。</p>
-      </div>
-
-      <div class="skill-matrix">
-        <div class="sk-col reveal">
-          <div class="sk-head"><span class="sk-no">01</span><h3 data-i18n data-en="Embedded">嵌入式</h3><span class="sk-en">Embedded</span></div>
+      <div class="stack-grid">
+        <div class="stack-col rv">
+          <div class="stack-no">01 / EMBEDDED</div>
+          <h3 data-i18n data-en="Embedded">嵌入式</h3>
+          <span class="stack-en">Embedded</span>
           <ul>
-            <li><span>STM32F103 · Cortex-M3</span></li>
-            <li><span>ESP32-C3 · RISC-V</span></li>
-            <li data-i18n data-en="Bit-banged I2C · UART · 1-Wire"><span>软件模拟 I2C · UART · 1-Wire</span></li>
-            <li><span>MAX30102 · DS18B20 · MPU6050 · HX711</span></li>
-            <li><span>Keil MDK · <span data-i18n data-en="EasyEDA">立创 EDA</span></span></li>
-            <li data-i18n data-en="Soldering 0805/0603 · scope · multimeter"><span>焊接 0805/0603 · 示波器 · 万用表</span></li>
+            <li>STM32F103 · Cortex-M3</li>
+            <li>ESP32-C3 · RISC-V</li>
+            <li data-i18n data-en="Bit-banged I2C · UART · 1-Wire">软件模拟 I2C · UART · 1-Wire</li>
+            <li>MAX30102 · DS18B20 · MPU6050 · HX711</li>
+            <li>Keil MDK · <span data-i18n data-en="EasyEDA">立创 EDA</span></li>
+            <li data-i18n data-en="Soldering 0805/0603 · scope · multimeter">焊接 0805/0603 · 示波器 · 万用表</li>
           </ul>
         </div>
-        <div class="sk-col reveal" data-delay="0.06s">
-          <div class="sk-head"><span class="sk-no">02</span><h3 data-i18n data-en="Software">软件</h3><span class="sk-en">Software</span></div>
+        <div class="stack-col rv" data-d="1">
+          <div class="stack-no">02 / SOFTWARE</div>
+          <h3 data-i18n data-en="Software &amp; cloud">软件与云端</h3>
+          <span class="stack-en">Software</span>
           <ul>
-            <li><span>C · Python · Java 21 · SQL</span></li>
-            <li><span>Spring Boot 3 · MyBatis-Plus</span></li>
-            <li><span>MySQL · SQLite</span></li>
-            <li><span>MQTT · REST</span></li>
-            <li><span>JUnit5 · 45 <span data-i18n data-en="test cases">用例</span></span></li>
-            <li data-i18n data-en="CRC-8 framing · protocol tolerance"><span>CRC-8 帧协议 · 容错解析</span></li>
+            <li>C · Python · Java 21 · SQL</li>
+            <li>Spring Boot 3 · MyBatis-Plus</li>
+            <li>MySQL · SQLite</li>
+            <li>MQTT（Moquette）· REST</li>
+            <li>JUnit5 · 45 <span data-i18n data-en="test cases">用例</span></li>
+            <li data-i18n data-en="CRC-8 framing · tolerant parsing">CRC-8 帧协议 · 容错解析</li>
           </ul>
         </div>
-        <div class="sk-col reveal" data-delay="0.12s">
-          <div class="sk-head"><span class="sk-no">03</span><h3 data-i18n data-en="Client">端侧</h3><span class="sk-en">Client</span></div>
+        <div class="stack-col rv" data-d="2">
+          <div class="stack-no">03 / CLIENT</div>
+          <h3 data-i18n data-en="Client &amp; tools">端侧与工具</h3>
+          <span class="stack-en">Client</span>
           <ul>
             <li data-i18n data-en="Android (Java) · foreground service"><span>Android（Java）· 前台服务</span></li>
-            <li data-i18n data-en="Native WeChat Mini Program"><span>微信小程序（原生）</span></li>
-            <li data-i18n data-en="Canvas 2D dual-axis charts"><span>Canvas 2D 双轴自绘图表</span></li>
-            <li data-i18n data-en="MPAndroidChart · SQLite history"><span>MPAndroidChart · SQLite 历史库</span></li>
-            <li data-i18n data-en="Downsampling · day-keyed storage"><span>降采样 · 按天分键存储</span></li>
-            <li data-i18n data-en="Responsive layout · motion"><span>响应式布局 · 动效实现</span></li>
+            <li data-i18n data-en="Native WeChat Mini Program">微信小程序（原生）</li>
+            <li>Canvas 2D · MPAndroidChart</li>
+            <li data-i18n data-en="Downsampling · day-keyed storage">降采样 · 按天分键存储</li>
+            <li>Wireshark · Postman</li>
+            <li data-i18n data-en="Responsive layout · motion">响应式布局 · 动效实现</li>
           </ul>
         </div>
-        <div class="sk-col reveal" data-delay="0.18s">
-          <div class="sk-head"><span class="sk-no">04</span><h3 data-i18n data-en="AI &amp; Ops">AI 与工程</h3><span class="sk-en">AI &amp; Ops</span></div>
+        <div class="stack-col rv" data-d="3">
+          <div class="stack-no">04 / AI &amp; OPS</div>
+          <h3 data-i18n data-en="AI &amp; engineering">AI 与工程</h3>
+          <span class="stack-en">AI &amp; Ops</span>
           <ul>
-            <li><span>Claude Code · DeepSeek Harness</span></li>
-            <li><span>AutoClaw · WorkBuddy</span></li>
-            <li><span>GPT · Gemini · Grok · GLM</span></li>
-            <li data-i18n data-en="Prompt orchestration · review loop"><span>提示编排 · 多模型互查</span></li>
-            <li><span>Git · GitHub Actions</span></li>
-            <li><span>Wireshark · Postman</span></li>
+            <li>Claude Code · DeepSeek Harness</li>
+            <li>AutoClaw · WorkBuddy</li>
+            <li>GPT · Gemini · Grok · GLM</li>
+            <li data-i18n data-en="Prompt orchestration · review loop">提示编排 · 多模型互查</li>
+            <li>Git · GitHub Actions</li>
+            <li>Wireshark · Postman</li>
           </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 轨迹 ================= -->
-  <section class="sec sec-trace" id="trace">
+  <!-- ============================================================
+       04 · 轨迹（滚动星轨）
+       ============================================================ -->
+  <section class="cx-sec sec-trace" id="trace">
     <div class="container">
-      <div class="trace-head">
-        <div class="sec-head reveal">
-          <p class="kicker"><b>03</b><span data-i18n data-en="Trace">轨迹</span></p>
-          <h2 data-i18n data-en="Every point left a light.">每一步，都留了一点光。</h2>
-          <p class="sub" data-i18n data-en="A light runs the path — each milestone lights up as it passes.">光点沿轨迹前行，走过的节点会亮起来。</p>
+      <div class="trace-top">
+        <div class="cx-head-main rv">
+          <p class="cx-no"><b>04</b><span>TRACE / 轨迹</span></p>
+          <h2 class="cx-h2" data-i18n data-en='Every step left a <em>light.&lt;/em&gt;'>每一步，都留了一点<em>光。</em></h2>
+          <p class="cx-sub" data-i18n data-en="A light runs the path and every milestone lights up as you scroll. One line, from 2023 to today.">光点沿轨迹前行，走过的节点会亮起来；这条线，从 2023 一直走到今天。</p>
         </div>
 
-        <div class="trace-reader reveal" data-delay="0.08s" id="traceReader">
+        <div class="trace-reader rv" id="traceReader" data-d="2">
           <div class="tr-meta"><span class="tr-count"><b>01</b> / 07</span><span class="tr-flag" data-i18n data-en="Milestone">节点</span></div>
           <div class="tr-panel">
             <span class="tr-date">2023.09</span>
@@ -367,28 +453,29 @@ s.parentNode.insertBefore(hm, s);
     </div>
   </section>
 
-  <!-- ================= 联系 ================= -->
-  <section class="sec sec-contact" id="contact">
+  <!-- ============================================================
+       05 · 联系
+       ============================================================ -->
+  <section class="cx-sec" id="contact">
     <div class="container">
-      <div class="contact-card reveal">
-        <span class="cc-glow" aria-hidden="true"></span>
-        <div class="cc-main">
-          <p class="kicker"><b>04</b><span data-i18n data-en="Contact">联系</span></p>
-          <h2 data-i18n data-en="The next device could be ours.">下一台设备，<br>也许我们一起做。</h2>
-          <p class="sub" data-i18n data-en="Graduating in 2027, looking for embedded / IoT / full-stack roles in Hangzhou. One click copies my mail address.">2027 年毕业，在杭州找嵌入式 / IoT / 全栈的岗位。点一下，邮箱直接进剪贴板。</p>
-        </div>
-        <div class="cc-links">
-          <button class="cc-mail" type="button" data-copy="2804627817@qq.com">
-            <span class="cc-ico" aria-hidden="true">@</span>
-            <span class="cc-txt"><i data-i18n data-en="QQ Mail — click to copy">QQ 邮箱 · 点击即复制</i><b>2804627817@qq.com</b></span>
-            <span class="cc-arrow" aria-hidden="true">⊕</span>
-          </button>
-          <a class="cc-copy" href="mailto:2804627817@qq.com?subject=Hello%20from%20your%20portfolio" data-i18n data-en="Open in mail app ↗">在邮件客户端打开 ↗</a>
-          <div class="cc-alt">
-            <a href="https://github.com/Beiyiovo" target="_blank" rel="noopener"><span class="cc-ico sm" aria-hidden="true">⌘</span><span>github.com/Beiyiovo</span></a>
-            <a href="about.html"><span class="cc-ico sm" aria-hidden="true">i</span><span data-i18n data-en="More about me">更多关于我</span></a>
+      <div class="transmit rv">
+        <div class="tx-grid">
+          <div>
+            <p class="cx-no"><b>05</b><span>TRANSMIT / 联系</span></p>
+            <h2 class="tx-h2" data-i18n data-en='The next device could be <em>ours.</em>'>下一台设备，<em>也许我们一起做。</em></h2>
+            <a class="tx-mail" href="mailto:2804627817@qq.com?subject=Hello%20from%20your%20portfolio">2804627817@qq.com<i>↗</i></a>
+            <p class="tx-note" data-i18n data-en="Class of 2027 — looking for embedded / IoT / full-stack roles in Hangzhou. A full resume is one message away.">2027 年毕业，在杭州找嵌入式 / IoT / 全栈的岗位。完整简历，来信即回。</p>
           </div>
-          <p class="cc-note" data-i18n data-en="A full resume is one reply away — just say hello.">完整简历，来信即回。</p>
+          <div class="tx-side">
+            <div class="tx-row"><span data-i18n data-en="Status">状态</span><b data-i18n data-en="Open to roles">在杭州求职中</b></div>
+            <div class="tx-row"><span data-i18n data-en="Base">地点</span><b data-i18n data-en="Hangzhou, China">杭州</b></div>
+            <div class="tx-row"><span data-i18n data-en="Focus">方向</span><b data-i18n data-en="Embedded / IoT">嵌入式 / IoT</b></div>
+            <div class="tx-row"><span>GitHub</span><b><a href="https://github.com/Beiyiovo" target="_blank" rel="noopener">Beiyiovo ↗</a></b></div>
+            <div class="tx-actions">
+              <button class="tx-btn" type="button" data-copy="2804627817@qq.com"><span data-i18n data-en="Copy email">复制邮箱</span></button>
+              <a class="tx-btn" href="about.html"><span data-i18n data-en="Full profile">完整资料</span></a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -396,35 +483,52 @@ s.parentNode.insertBefore(hm, s);
 </main>
 
 <footer class="footer">
-  <div class="container footer-inner">
-    <div class="f-brand">
-      <span class="logo-mark">L</span>
-      <div>
-        <strong>Zhenxiong Lai · 赖振雄</strong>
-        <p data-i18n data-en="Embedded / IoT · Class of 2027 · Hangzhou, China">嵌入式 / IoT · 2027 届 · 杭州</p>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="f-brand">
+        <span class="logo-mark">L</span>
+        <div>
+          <strong>Zhenxiong Lai · 赖振雄</strong>
+          <p data-i18n data-en="Embedded / IoT · Class of 2027 · Hangzhou, China">嵌入式 / IoT · 2027 届 · 杭州</p>
+        </div>
       </div>
+      <nav class="f-col">
+        <h4 data-i18n data-en="Site">站内</h4>
+        <a href="index.html" data-i18n data-en="Home">首页</a>
+        <a href="index.html#projects" data-i18n data-en="Work">作品</a>
+        <a href="lab.html" data-i18n data-en="AI Lab">AI 实验室</a>
+        <a href="shorts.html" data-i18n data-en="Shorts">短片</a>
+        <a href="about.html" data-i18n data-en="About">关于</a>
+      </nav>
+      <nav class="f-col">
+        <h4 data-i18n data-en="Contact">联系</h4>
+        <a href="mailto:2804627817@qq.com">2804627817@qq.com</a>
+        <a href="https://github.com/Beiyiovo" target="_blank" rel="noopener">github.com/Beiyiovo</a>
+      </nav>
     </div>
-    <nav class="f-col">
-      <h4 data-i18n data-en="Site">站内</h4>
-      <a href="index.html" data-i18n data-en="Home">首页</a>
-      <a href="index.html#projects" data-i18n data-en="Work">作品</a>
-      <a href="lab.html" data-i18n data-en="AI Lab">AI 实验室</a>
-      <a href="shorts.html" data-i18n data-en="Shorts">短片</a>
-      <a href="about.html" data-i18n data-en="About">关于</a>
-    </nav>
-    <nav class="f-col">
-      <h4 data-i18n data-en="Contact">联系</h4>
-      <a href="mailto:2804627817@qq.com">2804627817@qq.com</a>
-      <a href="https://github.com/Beiyiovo" target="_blank" rel="noopener">github.com/Beiyiovo</a>
-    </nav>
-    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS · Hosted on GitHub Pages">手写 HTML / CSS / JS · 托管于 GitHub Pages</span></p>
+    <div class="foot-name" aria-hidden="true"><span>LAI</span><span>ZHENXIONG</span></div>
+    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS / WebGL · Hosted on GitHub Pages">手写 HTML / CSS / JS / WebGL · 托管于 GitHub Pages</span><br><span data-i18n data-en="Star photosphere texture: Solar System Scope (CC BY 4.0) · Earth fallback: NASA / Apollo 17 (public domain)">恒星表面纹理：Solar System Scope（CC BY 4.0）· 无 WebGL 时的地球回退图：NASA / 阿波罗 17 号（公有领域）</span></p>
   </div>
 </footer>
 
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="assets/js/app.js?v=25"></script>
+<script src="assets/js/planet.js?v=3"></script>
 <script src="assets/js/visuals.js?v=25"></script>
+<script src="assets/js/cosmic.js?v=4"></script>
 <script src="assets/js/analytics.js?v=25"></script>
+<script>
+/* 兜底：任何脚本异常时，3 秒后强制显示内容 */
+setTimeout(function () {
+  try {
+    var list = document.querySelectorAll('.rv');
+    for (var i = 0; i < list.length; i++) list[i].classList.add('in');
+    if (!document.querySelector('.hero-title .line-in')) return;
+    var l = document.querySelectorAll('.hero-title .line-in');
+    for (var j = 0; j < l.length; j++) l[j].style.animation = 'none', l[j].style.transform = 'none';
+  } catch (e) {}
+}, 3000);
+</script>
 </body>
 </html>

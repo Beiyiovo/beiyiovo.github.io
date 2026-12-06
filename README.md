@@ -11,19 +11,45 @@
 - 设计系统集中在 `assets/css/main.css` 顶部变量：`--bg / --ink / --acc / --grad / --radius`。
 - 字体自托管：`assets/fonts/`（Noto Sans SC 可变字重 + Cascadia Code，均为 OFL，已子集化，约 245 KB）。
   新增文案若含生僻字，需重新子集化，见 `assets/fonts/LICENSE.txt`。
-- 首页动效：`assets/js/visuals.js`（Hero 仪表 PPG 波形 + 「轨迹」星轨 Canvas）；实验室互动：`assets/js/lab.js`。
+- 首页动效：`assets/js/planet.js`（WebGL 3D 恒星 + 星环）+ `assets/js/cosmic.js`（星云、星流、轨道、档案预览、光标）+ `assets/js/visuals.js`（「轨迹」滚动星轨，原交互保留）；实验室互动：`assets/js/lab.js`。
 - 双语机制未变：所有可见文案 `data-i18n` + `data-en` 成对；JS 新增 `window.__onLangChange` 钩子供动态区块重渲染。
 - `?static=1` 会关闭全部过渡与动画，用于截图比对；`prefers-reduced-motion` 同样降级。
-- 改 css/js 后请同步把各页 `?v=N` 加一（当前 v=25）。
+- 改 css/js 后请同步把各页 `?v=N` 加一：共享资源当前 v=25；首页专属资源：cosmic.css v=5 / planet.js v=3 / cosmic.js v=4。
 - 页面共 9 个：`index / lab / shorts / about`、4 个项目页、`404`。
 - 短片页 `shorts.html`：自建弹层播放器，点击才注入 `src`、退出即卸载；卡片用 `data-src` / `data-dur` / `data-ratio`（竖屏写 `720/1140` 之类实际比例），加片复制一张 `article.vcard` 即可。
 - 短片页结构：Hero 主推位放 EP.01（92 秒完整 AI 结对开发录屏）→ `01 片单` 三支分别介绍 → `02 制作全流程` 六步（`.steps`）→ `03 边界` 四条原则（`.rule-grid`）。封面统一为 16:9 / 16:10 合成图，制作方式见 `03_过程记录/短片素材/`。
 - 项目卡封面：`photo` 类整幅铺图（配 `plate-cap on-photo` 角标）；`frame` 类为浏览器框网页截图；`plate` 类承托白底图纸。
 
-## 访问统计（当前未启用）
+
+## 首页视觉层（R7.0 · COSMOS）
+
+首页是独立的一套视觉层，只由 `index.html` 引用，**不改动其余 8 个页面的样式**：
+
+- `assets/css/cosmic.css`：宇宙版设计系统与版式（分栏 Hero、轨道、档案、技术栈、星轨、联系）。所有规则以 `.cosmic` / 新类名为作用域。
+- `assets/js/planet.js`：手写 WebGL 恒星。72×144 经纬球 + 星环几何体；真实太阳表面纹理（`assets/media/cosmos/2k_sun.jpg`）只取亮度，由着色器重新调成深靛蓝→电蓝→白热，并叠加临边昏暗、边缘辉光、细丝与抖动去色带。星环使用深度测试，被球体正确遮挡；可拖拽旋转（带惯性）、自动自转。
+- `assets/js/cosmic.js`：Canvas 星流/曲速/爆炸、WebGL 星云、滚动驱动的 Hero 解体、可拖拽行星轨道（6 个项目）、作品档案跟随光标预览、自定义光标、卫星与计数器。
+- 降级：无 WebGL 时自动回退为 `earth-disc.jpg` 静态地球 + CSS 星环；`?static=1` 或 `prefers-reduced-motion` 下关闭动画与 WebGL，内容全部可见。
+- 版权：恒星纹理来自 Solar System Scope（CC BY 4.0），地球回退图来自 NASA / 阿波罗 17 号（公有领域），详见 `assets/media/cosmos/CREDITS.txt`，页脚已署名。
+
+### 首页结构
+
+1. Hero：3D 恒星 + 星环，左侧主张与实测数据；滚动时曲速加速、内容解体。
+2. `01 ORBIT`：六颗行星对应六个项目，可拖动旋转、悬停切换信息、点击进入详情。
+3. `02 ARCHIVE`：作品档案列表，桌面悬停跟随大图预览，移动端收为纯文字行。
+4. `03 STACK`：四层技术栈，悬停高亮；技术滚动带。
+5. `04 TRACE`：滚动星轨，原版「光点沿轨迹前行、节点逐个点亮」逻辑保留，配色与排版随宇宙版升级。
+6. `05 TRANSMIT`：联系卡与页脚大字。
+
+### 新增素材
+
+- `assets/media/cosmos/2k_sun.jpg`（222 KB，1536×768 太阳表面纹理）
+- `assets/media/cosmos/earth-disc.jpg`（598 KB，无 WebGL 回退）
+- 注意：首页新增约 1.4 MB 素材，均为本地文件，无外部 CDN 依赖。
+
+## 访问统计（百度统计已启用）
 
 - `assets/js/analytics.js` 已全站接入（9 个页面），**默认三个接收端全空 = 完全静默**：零外部请求、零 DOM 注入、页面无任何可见变化、访客无需填写任何信息。
-- 采集内容（仅在启用接收端后才有意义）：页面浏览、停留时长、滚动深度、点击热区、视频观看进度、邮箱复制、语言切换；只用随机匿名 ID（localStorage）区分独立访客，不含任何身份信息。
+- 采集内容：页面浏览、停留时长、滚动深度、点击热区、视频观看进度、邮箱复制、语言切换；只用随机匿名 ID（localStorage）区分独立访客，不含任何身份信息。
 - **启用方法**（按需选其一，填入即生效，无需改其他代码）：
   - 百度统计：把 `analytics.js` 顶部 CONFIG 的 `baiduId` 填上站点 ID（hm.js? 后面那串）。
   - Google Analytics 4：填 `gaId`（`G-XXXXXXXXXX`）。
