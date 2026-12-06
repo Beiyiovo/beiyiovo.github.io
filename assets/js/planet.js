@@ -141,6 +141,9 @@
     '  float mu = max(dot(N, V), 0.0);',
     '  col *= 0.58 + 0.80 * pow(mu, 0.62);',
     '  col += vec3(0.12, 0.30, 0.70) * pow(max(dot(N, Lv), 0.0), 0.50) * 0.35;',
+    '  vec3 axis = normalize(vec3(0.68, 0.73, 0.0));',
+    '  float pole = pow(max(dot(N, axis), 0.0), 24.0);',
+    '  col += vec3(0.88, 0.97, 1.00) * pole * 1.15;',
     '  float fres = pow(1.0 - mu, 3.0);',
     '  col += vec3(0.36, 0.64, 1.00) * fres * 2.10;',
     '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 200.0;',
@@ -272,7 +275,7 @@
     '  float tongue = smoothstep(0.20, 0.80, ridge * 0.75 + n2 * 0.35);',
     '  float lick = smoothstep(0.58, 0.92, n3);',
     '  float fall = exp(-max(h, 0.0) * 3.4);',
-    '  float alpha = (tongue * 0.80 + lick * 0.22) * fall;',
+    '  float alpha = (tongue * 0.34 + lick * 0.10) * fall;',
     '  alpha += exp(-pow((r - 1.012) / 0.016, 2.0)) * 0.55;',
     '  alpha = clamp(alpha, 0.0, 1.0);',
     '  vec3 cool = vec3(0.22, 0.48, 1.00);',
@@ -284,15 +287,76 @@
     '}'
   ].join('\n');
 
+  var JVS = [
+    'precision highp float;',
+    'attribute vec3 aPos;',
+    'attribute vec2 aJ;',
+    'uniform mat4 uProj;',
+    'uniform mat4 uView;',
+    'uniform mat4 uModel;',
+    'varying vec2 vJ;',
+    'void main(){',
+    '  vJ = aJ;',
+    '  gl_Position = uProj * uView * uModel * vec4(aPos, 1.0);',
+    '}'
+  ].join('\n');
+
+  var JFS = [
+    'precision highp float;',
+    'varying vec2 vJ;',
+    'uniform float uTime;',
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+    'float noise(vec2 p){',
+    '  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+    '  float a = hash(i), b = hash(i + vec2(1.0, 0.0));',
+    '  float c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));',
+    '  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);',
+    '}',
+    'void main(){',
+    '  float rad = vJ.x;',
+    '  float t = vJ.y;',
+    '  float edge = pow(smoothstep(1.0, 0.02, rad), 0.55);',
+    '  float fade = pow(max(1.0 - t, 0.0), 2.4);',
+    '  float flick = 0.72 + 0.28 * noise(vec2(t * 26.0 - uTime * 2.6, rad * 6.0));',
+    '  float alpha = edge * fade * flick * 1.95;',
+    '  vec3 core = vec3(0.92, 0.98, 1.00);',
+    '  vec3 cool = vec3(0.24, 0.52, 1.00);',
+    '  vec3 col = mix(core, cool, smoothstep(0.0, 0.75, t));',
+    '  gl_FragColor = vec4(col * 1.25, alpha);',
+    '}'
+  ].join('\n');
+
+  function beam(seg, rad, len, r0, r1) {
+    var pos = [], jv = [], idx = [];
+    for (var i = 0; i <= seg; i++) {
+      var t = i / seg;
+      var y = (t * 2 - 1) * len;
+      var rr = r0 + (r1 - r0) * Math.abs(t * 2 - 1);
+      for (var j = 0; j <= rad; j++) {
+        var a = j / rad * Math.PI * 2;
+        pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr);
+        jv.push(j / rad, Math.abs(t * 2 - 1));
+      }
+    }
+    for (var ii = 0; ii < seg; ii++) {
+      for (var jj = 0; jj < rad; jj++) {
+        var a0 = ii * (rad + 1) + jj, b0 = a0 + rad + 1;
+        idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), jv: new Float32Array(jv), idx: new Uint16Array(idx), n: idx.length };
+  }
+
   function create(canvas) {
     var gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true });
     if (!gl) return null;
 
-    var progS, progR, progC, sph, rng, bufs = {};
+    var progS, progR, progC, progJ, sph, rng, beamGeo, bufs = {};
     try {
       progS = program(gl, VS, FS);
       progR = program(gl, RVS, RFS);
       progC = program(gl, CVS, CFS);
+      progJ = program(gl, JVS, JFS);
     } catch (e) {
       return null;
     }
@@ -338,6 +402,15 @@
     var uR = {
       proj: gl.getUniformLocation(progR, 'uProj'), view: gl.getUniformLocation(progR, 'uView'),
       model: gl.getUniformLocation(progR, 'uModel'), time: gl.getUniformLocation(progR, 'uTime')
+    };
+
+    beamGeo = beam(44, 28, 2.7, 0.022, 0.075);
+    bufs.bpos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bpos); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.pos, gl.STATIC_DRAW);
+    bufs.bj = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bj); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.jv, gl.STATIC_DRAW);
+    bufs.bidx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.bidx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, beamGeo.idx, gl.STATIC_DRAW);
+    var uJ = {
+      proj: gl.getUniformLocation(progJ, 'uProj'), view: gl.getUniformLocation(progJ, 'uView'),
+      model: gl.getUniformLocation(progJ, 'uModel'), time: gl.getUniformLocation(progJ, 'uTime')
     };
 
     bufs.quad = gl.createBuffer();
@@ -461,6 +534,30 @@
       gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx);
       gl.drawElements(gl.TRIANGLES, sph.n, gl.UNSIGNED_SHORT, 0);
+
+      /* 两极光束：45° 斜角的中子星喷流 */
+      gl.useProgram(progJ);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+      M.rotZ(rm, 0.78);
+      M.rotX(tmp, -0.18);
+      M.mul(rm, rm, tmp);
+      gl.uniformMatrix4fv(uJ.proj, false, proj);
+      gl.uniformMatrix4fv(uJ.view, false, view);
+      gl.uniformMatrix4fv(uJ.model, false, rm);
+      gl.uniform1f(uJ.time, now / 1000);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bpos);
+      var aJP = gl.getAttribLocation(progJ, 'aPos');
+      gl.enableVertexAttribArray(aJP); gl.vertexAttribPointer(aJP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bj);
+      var aJJ = gl.getAttribLocation(progJ, 'aJ');
+      gl.enableVertexAttribArray(aJJ); gl.vertexAttribPointer(aJJ, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.bidx);
+      gl.drawElements(gl.TRIANGLES, beamGeo.n, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
 
       /* 日珥 / 耀斑：屏幕空间加色火焰，只在轮廓外绘制 */
       gl.useProgram(progC);

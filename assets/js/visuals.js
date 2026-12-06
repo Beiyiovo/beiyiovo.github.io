@@ -452,6 +452,7 @@
       }
 
       updateActive();
+      window.__traceProgress = progress;
       raf = requestAnimationFrame(frame);
     }
 
@@ -504,11 +505,16 @@
     function scrollProgress() {
       var r = stage.getBoundingClientRect();
       var vh = window.innerHeight || 800;
-      /* p=0 舞台顶部到 88% 视高；p=1 在舞台仍完整可见时（底部 28% 视高）就走完，
-         让整条轨迹的形状一定被看完，而不是滑出去才勉强画完 */
-      var startLine = vh * 0.88;
-      var span = Math.max(300, r.height * 0.72 + vh * 0.26);
-      target = clamp((startLine - r.top) / span, 0, 1);
+      /* p=0：整条星轨刚好完整进入视野（舞台底部贴住视口底部）
+         p=1：只剩一半舞台可见（舞台顶部到视口上方半个身位）
+         这样用户先看全整条星轨，再开始走线；走到一半离场时正好收尾 */
+      var H = r.height;
+      var y0 = vh - H;
+      var y1 = -H * 0.5;
+      var span = Math.max(220, y0 - y1);
+      target = clamp((y0 - r.top) / span, 0, 1);
+      if (target >= 0.999) progress = 1;
+      if (target <= 0.001) progress = 0;
       if (!animated) { progress = 1; target = 1; }
     }
 
