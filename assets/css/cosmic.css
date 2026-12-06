@@ -106,18 +106,14 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 #nebula { z-index: 0; opacity: 0.72; mix-blend-mode: screen; }
 #starfield { z-index: 3; opacity: 0.9; mix-blend-mode: screen; }
 .hero-ring {
-  position: absolute; left: 47%; top: 49%; z-index: 1;
-  width: min(80vh, 760px); height: min(80vh, 760px);
+  position: absolute; left: 47%; top: 52%; z-index: 1;
+  width: min(82vh, 760px); height: min(82vh, 760px);
   transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px solid rgba(158, 200, 255, 0.16);
-  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
+  border: 1px solid rgba(175, 212, 255, 0.50);
+  box-shadow: 0 0 50px rgba(110, 165, 255, 0.09);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-}
-.hero-ring::after {
-  content: ""; position: absolute; inset: 8%; border-radius: 50%;
-  border: 1px dashed rgba(150, 195, 255, 0.06);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.90) 45%, rgba(0, 0, 0, 0.70) 80%, rgba(0, 0, 0, 0.50) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.90) 45%, rgba(0, 0, 0, 0.70) 80%, rgba(0, 0, 0, 0.50) 100%);
 }
 .cosmos-fallback {
   position: absolute; inset: 0; z-index: 0;
@@ -131,7 +127,7 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 /* 主视觉：真实天体照片 + 星环 */
 .core-wrap {
   position: relative; width: min(76vh, 680px); height: min(76vh, 680px);
-  z-index: 2; pointer-events: none; justify-self: center; margin-right: -8%;
+  z-index: 2; pointer-events: none; justify-self: end; margin-right: -9%;
   will-change: transform;
 }
 .core {
@@ -689,35 +685,7 @@ html.static body.cosmic .feed-track,
 html.static body.cosmic .scroll-cue .track i { animation: none; }
 html.static #nebula,
 html.static #starfield { display: none; }
-html.static .hero-ring {
-  position: absolute; left: 47%; top: 49%; z-index: 1;
-  width: min(80vh, 760px); height: min(80vh, 760px);
-  transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px solid rgba(158, 200, 255, 0.16);
-  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-}
-.hero-ring::after {
-  content: ""; position: absolute; inset: 8%; border-radius: 50%;
-  border: 1px dashed rgba(150, 195, 255, 0.06);
-}
 .cosmos-fallback { display: block; }
-body.cosmic .hero-ring {
-  position: absolute; left: 47%; top: 49%; z-index: 1;
-  width: min(80vh, 760px); height: min(80vh, 760px);
-  transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px solid rgba(158, 200, 255, 0.16);
-  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-}
-.hero-ring::after {
-  content: ""; position: absolute; inset: 8%; border-radius: 50%;
-  border: 1px dashed rgba(150, 195, 255, 0.06);
-}
 .cosmos-fallback { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -726,20 +694,6 @@ body.cosmic .hero-ring {
   .cx-dot, .cx-ring { display: none; }
   body.cosmic { cursor: auto; }
   #nebula, #starfield { display: none; }
-  .hero-ring {
-  position: absolute; left: 47%; top: 49%; z-index: 1;
-  width: min(80vh, 760px); height: min(80vh, 760px);
-  transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px solid rgba(158, 200, 255, 0.16);
-  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
-}
-.hero-ring::after {
-  content: ""; position: absolute; inset: 8%; border-radius: 50%;
-  border: 1px dashed rgba(150, 195, 255, 0.06);
-}
 .cosmos-fallback { display: block !important; }
 }
 @media (max-width: 900px) {

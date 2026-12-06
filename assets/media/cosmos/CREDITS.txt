@@ -12,3 +12,9 @@ earth-disc.jpg
 
 Rendering: both are shaded, re-coloured and lit in real time by a hand-written
 WebGL shader (assets/js/planet.js); the source images are never shown as-is.
+
+2k_sun_pot.jpg
+  Resampled from 2k_sun.jpg to 2048x1024 (power of two). WebGL1 requires
+  power-of-two dimensions when TEXTURE_WRAP_S = REPEAT; the original
+  1536x768 texture was incomplete and sampled as black. Same source and
+  license as above (Solar System Scope, CC BY 4.0).

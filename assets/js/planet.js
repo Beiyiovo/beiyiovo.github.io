@@ -106,47 +106,36 @@
     '}',
     'float fbm(vec3 p){',
     '  float v = 0.0, a = 0.55;',
-    '  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.07 + vec3(1.7, 9.2, 3.4); a *= 0.5; }',
+    '  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.07 + vec3(1.7, 9.2, 3.4); a *= 0.5; }',
     '  return v;',
     '}',
     'void main(){',
     '  vec3 N = normalize(vN);',
     '  vec3 V = normalize(uCam - vP);',
     '  vec3 p = normalize(vP);',
-    '  float t = uTime * 0.045;',
+    '  float t = uTime * 0.022;',
     '  vec3 tex = texture2D(uTex, vUv).rgb;',
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
-    '  float s = smoothstep(0.30, 0.86, L);',
-    '  s = pow(s, 1.35);',
-    '  float macro = fbm(p * 2.6 + vec3(t * 0.15, -t * 0.10, 0.0));',
-    '  s *= 0.68 + 0.66 * macro;',
-    '  float flow = fbm(p * 30.0 + vec3(t * 0.7, 0.0, -t * 0.5));',
-    '  float spark = pow(clamp(1.0 - abs(fbm(p * 62.0 + vec3(0.0, t * 1.2, 0.0)) * 2.0 - 1.0), 0.0, 1.0), 8.0);',
-    '  vec3 deep  = vec3(0.006, 0.014, 0.090);',
-    '  vec3 base  = vec3(0.020, 0.110, 0.560);',
-    '  vec3 ice   = vec3(0.380, 0.720, 1.000);',
-    '  vec3 white = vec3(0.940, 0.990, 1.000);',
-    '  vec3 col = mix(deep, base, smoothstep(0.02, 0.40, s));',
-    '  col = mix(col, ice, smoothstep(0.34, 0.64, s));',
-    '  col = mix(col, white, smoothstep(0.66, 0.94, s) * 0.92);',
-    '  col += vec3(0.70, 0.92, 1.00) * pow(smoothstep(0.80, 1.0, L), 4.0) * 0.55;',
-    '  col = mix(col, vec3(0.20, 0.62, 1.00), 0.12);',
-    '  col *= 0.94 + 0.14 * flow;',
-    '  col += vec3(0.55, 0.85, 1.00) * spark * 0.18;',
-    '  float arc = pow(clamp(1.0 - abs(fbm(p * 9.0 + vec3(0.0, t * 0.6, 0.0)) * 2.0 - 1.0), 0.0, 1.0), 11.0);',
-    '  col += vec3(0.78, 0.93, 1.00) * arc * 0.18;',
-    '  float burst = pow(smoothstep(0.68, 0.94, fbm(p * 7.0 + vec3(t * 0.55, 0.0, -t * 0.25))), 5.0);',
-    '  col += vec3(0.85, 0.96, 1.00) * burst * 0.45;',
-    '  vec3 Lv = normalize(vec3(-0.30, 0.50, 0.85));',
+    '  float cloud = fbm(p * 7.0 + vec3(t * 0.10, 0.0, -t * 0.06));',
+    '  float fine = noise(p * 80.0 + vec3(t * 0.25, -t * 0.18, 0.0));',
+    '  float web = 1.0 - abs(fine * 2.0 - 1.0);',
+    '  web = pow(clamp(web, 0.0, 1.0), 1.6);',
+    '  float base_s = 0.50 + (L - 0.5) * 0.22 + (cloud - 0.5) * 0.12;',
+    '  vec3 deep = vec3(0.060, 0.200, 0.550);',
+    '  vec3 base = vec3(0.160, 0.440, 0.880);',
+    '  vec3 col = mix(deep, base, smoothstep(0.30, 0.62, base_s));',
+    '  col += vec3(0.30, 0.52, 0.72) * web * 0.36;',
+    '  col += vec3(0.10, 0.20, 0.30) * fine * 0.10;',
     '  float mu = max(dot(N, V), 0.0);',
-    '  col *= 0.58 + 0.80 * pow(mu, 0.62);',
-    '  col += vec3(0.12, 0.30, 0.70) * pow(max(dot(N, Lv), 0.0), 0.50) * 0.35;',
-    '  vec3 axis = normalize(vec3(0.68, 0.73, 0.0));',
-    '  float pole = pow(max(dot(N, axis), 0.0), 24.0);',
-    '  col += vec3(0.88, 0.97, 1.00) * pole * 1.15;',
-    '  float fres = pow(1.0 - mu, 3.0);',
-    '  col += vec3(0.36, 0.64, 1.00) * fres * 2.10;',
-    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 200.0;',
+    '  col *= 0.80 + 0.26 * pow(mu, 0.6);',
+    '  float fres = pow(1.0 - mu, 2.2);',
+    '  float rim = pow(1.0 - mu, 7.5);',
+    '  col += vec3(0.28, 0.60, 1.00) * fres * 0.85;',
+    '  col += vec3(0.72, 0.90, 1.00) * rim * 2.20;',
+    '  vec3 arcDir = normalize(vec3(0.60, 0.70, 0.38));',
+    '  float arcA = smoothstep(0.80, 0.99, dot(N, arcDir));',
+    '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.20 + rim * 1.9);',
+    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 230.0;',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -273,9 +262,10 @@
     '  float tongue = smoothstep(0.20, 0.80, ridge * 0.75 + n2 * 0.35);',
     '  float lick = smoothstep(0.58, 0.92, n3);',
     '  float fall = exp(-max(h, 0.0) * 3.4);',
-    '  float side = 0.30 + 0.90 * smoothstep(0.05, 1.0, -cos(ang));',
-    '  float alpha = (tongue * 0.42 + lick * 0.12) * fall * side;',
-    '  alpha += exp(-pow((r - 1.012) / 0.016, 2.0)) * 0.55;',
+    '  float side = 0.20 + 0.95 * smoothstep(0.0, 0.85, -cos(ang));',
+    '  float blob = exp(-pow((ang + 3.14159) / 0.38, 2.0)) * exp(-max(h, 0.0) * 13.0);',
+    '  float dust = pow(clamp(1.0 - abs(n3 * 2.0 - 1.0), 0.0, 1.0), 9.0) * exp(-max(h, 0.0) * 6.0);',
+    '  float alpha = (tongue * 0.24 + lick * 0.05) * fall * side + blob * 0.40 + dust * 0.55 * side;',
     '  alpha = clamp(alpha, 0.0, 1.0);',
     '  vec3 cool = vec3(0.22, 0.48, 1.00);',
     '  vec3 ice  = vec3(0.62, 0.88, 1.00);',
@@ -317,7 +307,7 @@
     '  float edge = pow(smoothstep(1.0, 0.02, rad), 0.55);',
     '  float fade = pow(max(1.0 - t, 0.0), 2.4);',
     '  float flick = 0.72 + 0.28 * noise(vec2(t * 26.0 - uTime * 2.6, rad * 6.0));',
-    '  float alpha = edge * fade * flick * 1.30;',
+    '  float alpha = edge * fade * flick * 0.62;',
     '  vec3 core = vec3(0.92, 0.98, 1.00);',
     '  vec3 cool = vec3(0.24, 0.52, 1.00);',
     '  vec3 col = mix(core, cool, smoothstep(0.0, 0.75, t));',
@@ -382,7 +372,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       } catch (e) {}
     };
-    img.src = 'assets/media/cosmos/2k_sun.jpg';
+    img.src = 'assets/media/cosmos/2k_sun_pot.jpg';
 
     bufs.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, sph.pos, gl.STATIC_DRAW);
     bufs.nor = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nor); gl.bufferData(gl.ARRAY_BUFFER, sph.nor, gl.STATIC_DRAW);
@@ -403,7 +393,7 @@
       model: gl.getUniformLocation(progR, 'uModel'), time: gl.getUniformLocation(progR, 'uTime')
     };
 
-    beamGeo = beam(44, 28, 2.7, 0.022, 0.075);
+    beamGeo = beam(44, 28, 2.7, 0.030, 0.095);
     bufs.bpos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bpos); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.pos, gl.STATIC_DRAW);
     bufs.bj = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.bj); gl.bufferData(gl.ARRAY_BUFFER, beamGeo.jv, gl.STATIC_DRAW);
     bufs.bidx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.bidx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, beamGeo.idx, gl.STATIC_DRAW);
