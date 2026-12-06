@@ -105,6 +105,20 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 #nebula, #starfield { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #nebula { z-index: 0; opacity: 0.72; mix-blend-mode: screen; }
 #starfield { z-index: 3; opacity: 0.9; mix-blend-mode: screen; }
+.hero-ring {
+  position: absolute; left: 47%; top: 49%; z-index: 1;
+  width: min(80vh, 760px); height: min(80vh, 760px);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(158, 200, 255, 0.16);
+  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+}
+.hero-ring::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  border: 1px dashed rgba(150, 195, 255, 0.06);
+}
 .cosmos-fallback {
   position: absolute; inset: 0; z-index: 0;
   background:
@@ -605,6 +619,7 @@ body.cosmic.cursor-ready .cx-dot, body.cosmic.cursor-ready .cx-ring { opacity: 1
 
 @media (max-width: 860px) {
   .trace-top { grid-template-columns: 1fr; gap: 26px; }
+  .hero-ring { width: 118vw; height: 118vw; left: 44%; top: 44%; opacity: 0.65; }
   .hero-main { display: flex; flex-direction: column; justify-content: center; padding: 92px 22px 0; gap: 12px; }
   .hero-copy { text-align: center; margin: 0 auto; max-width: 100%; }
   .hero-title { text-align: center; font-size: clamp(2rem, 9vw, 2.6rem); }
@@ -674,8 +689,36 @@ html.static body.cosmic .feed-track,
 html.static body.cosmic .scroll-cue .track i { animation: none; }
 html.static #nebula,
 html.static #starfield { display: none; }
-html.static .cosmos-fallback { display: block; }
-body.cosmic .cosmos-fallback { display: none; }
+html.static .hero-ring {
+  position: absolute; left: 47%; top: 49%; z-index: 1;
+  width: min(80vh, 760px); height: min(80vh, 760px);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(158, 200, 255, 0.16);
+  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+}
+.hero-ring::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  border: 1px dashed rgba(150, 195, 255, 0.06);
+}
+.cosmos-fallback { display: block; }
+body.cosmic .hero-ring {
+  position: absolute; left: 47%; top: 49%; z-index: 1;
+  width: min(80vh, 760px); height: min(80vh, 760px);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(158, 200, 255, 0.16);
+  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+}
+.hero-ring::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  border: 1px dashed rgba(150, 195, 255, 0.06);
+}
+.cosmos-fallback { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   body.cosmic * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -683,7 +726,21 @@ body.cosmic .cosmos-fallback { display: none; }
   .cx-dot, .cx-ring { display: none; }
   body.cosmic { cursor: auto; }
   #nebula, #starfield { display: none; }
-  .cosmos-fallback { display: block !important; }
+  .hero-ring {
+  position: absolute; left: 47%; top: 49%; z-index: 1;
+  width: min(80vh, 760px); height: min(80vh, 760px);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(158, 200, 255, 0.16);
+  box-shadow: 0 0 40px rgba(110, 165, 255, 0.06);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.12) 100%);
+}
+.hero-ring::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  border: 1px dashed rgba(150, 195, 255, 0.06);
+}
+.cosmos-fallback { display: block !important; }
 }
 @media (max-width: 900px) {
   .sec-trace .tr-node { width: auto; max-width: none; padding: 0 0 30px 26px; opacity: 1; }

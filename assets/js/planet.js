@@ -317,7 +317,7 @@
     '  float edge = pow(smoothstep(1.0, 0.02, rad), 0.55);',
     '  float fade = pow(max(1.0 - t, 0.0), 2.4);',
     '  float flick = 0.72 + 0.28 * noise(vec2(t * 26.0 - uTime * 2.6, rad * 6.0));',
-    '  float alpha = edge * fade * flick * 0.16;',
+    '  float alpha = edge * fade * flick * 1.30;',
     '  vec3 core = vec3(0.92, 0.98, 1.00);',
     '  vec3 cool = vec3(0.24, 0.52, 1.00);',
     '  vec3 col = mix(core, cool, smoothstep(0.0, 0.75, t));',
@@ -425,7 +425,7 @@
     var camArr = new Float32Array(eye);
 
     var yaw = 0.6, pitch = -0.14, vy = 0, vp = 0;
-    var showRing = true;
+    var showRing = false;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
 
@@ -536,7 +536,6 @@
 
       /* 两极光束：45° 斜角的中子星喷流 */
       gl.useProgram(progJ);
-      gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.depthMask(false);
