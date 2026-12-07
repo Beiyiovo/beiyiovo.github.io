@@ -510,7 +510,7 @@
     var auto = 1, zoom = 1;
 
     /* 星球模式：blue（蓝超巨星，默认） / earth（地球，点击按钮懒加载后再切） */
-    var mode = EARTH ? 'earth' : 'blue';
+    var mode = 'blue';
     function applyMode(m) {
       mode = m;
       var b = document.querySelector('.star-mode');
@@ -520,14 +520,13 @@
       }
     }
     function toggleMode() {
-      if (mode === 'earth') { applyMode('blue'); return; }
+      /* 贴图已就绪就原地切换；否则跳转到 ?earth=1（整页加载更可靠，慢网下也不卡） */
+      if (mode === 'earth' || EARTH) { window.location.href = window.location.pathname; return; }
       if (earthReady) { applyMode('earth'); return; }
-      var b = document.querySelector('.star-mode');
-      if (b) b.setAttribute('busy', '1');
-      loadEarth(function () { applyMode('earth'); });
+      window.location.href = '?earth=1';
     }
     if (EARTH) {
-      loadEarth();
+      loadEarth(function () { applyMode('earth'); });
     } else {
       /* 首屏渲染完再偷偷预载地球贴图（约 70KB），点击切换时已就绪 */
       setTimeout(loadEarth, 1200);
