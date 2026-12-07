@@ -526,6 +526,8 @@
       window.location.href = '?earth=1';
     }
     if (EARTH) {
+      var eb = document.querySelector('.star-mode');
+      if (eb) eb.setAttribute('busy', '1');
       loadEarth(function () { applyMode('earth'); });
     } else {
       /* 首屏渲染完再偷偷预载地球贴图（约 70KB），点击切换时已就绪 */
