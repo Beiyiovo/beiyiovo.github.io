@@ -113,48 +113,29 @@
     '  vec3 N = normalize(vN);',
     '  vec3 V = normalize(uCam - vP);',
     '  vec3 p = normalize(vP);',
-    '  float t = uTime * 0.062;',
+    '  float t = uTime * 0.022;',
     '  vec3 tex = texture2D(uTex, vUv).rgb;',
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
-    '  float w = fbm(p * 4.5 + vec3(t * 0.08, 0.0, -t * 0.05));',
-    '  vec3 pw = normalize(p + (w - 0.5) * 0.12);',
-    '  float n1 = noise(pw * 42.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
-    '  float n2 = noise(pw * 88.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
-    '  float n3 = noise(pw * 19.0 + vec3(-1.4 + t * 0.09, 2.6, 0.8 - t * 0.07));',
-    '  float crack = 1.0 - abs(n1 * 2.0 - 1.0);',
-    '  crack = pow(clamp(crack, 0.0, 1.0), 2.2);',
-    '  float crystal = 1.0 - abs(n2 * 2.0 - 1.0);',
-    '  crystal = pow(clamp(crystal, 0.0, 1.0), 2.6);',
-    '  float web = 1.0 - abs(n3 * 2.0 - 1.0);',
-    '  web = pow(clamp(web, 0.0, 1.0), 2.0);',
-    '  float base_s = 0.52 + (L - 0.5) * 0.16 + (w - 0.5) * 0.14;',
-    '  vec3 deep = vec3(0.028, 0.095, 0.400);',
-    '  vec3 base = vec3(0.100, 0.315, 0.900);',
-    '  vec3 col = mix(deep, base, smoothstep(0.26, 0.62, base_s));',
+    '  float cloud = fbm(p * 7.0 + vec3(t * 0.10, 0.0, -t * 0.06));',
+    '  float fine = noise(p * 80.0 + vec3(t * 0.25, -t * 0.18, 0.0));',
+    '  float web = 1.0 - abs(fine * 2.0 - 1.0);',
+    '  web = pow(clamp(web, 0.0, 1.0), 1.6);',
+    '  float base_s = 0.50 + (L - 0.5) * 0.22 + (cloud - 0.5) * 0.12;',
+    '  vec3 deep = vec3(0.060, 0.200, 0.550);',
+    '  vec3 base = vec3(0.160, 0.440, 0.880);',
+    '  vec3 col = mix(deep, base, smoothstep(0.30, 0.62, base_s));',
+    '  col += vec3(0.30, 0.52, 0.72) * web * 0.36;',
+    '  col += vec3(0.10, 0.20, 0.30) * fine * 0.10;',
     '  float mu = max(dot(N, V), 0.0);',
-    '  vec3 lightDir = normalize(vec3(0.62, 0.72, 0.32));',
-    '  float lit = max(dot(N, lightDir), 0.0);',
-    '  float litMask = smoothstep(0.55, 0.95, lit);',
-    '  col += vec3(0.17, 0.34, 0.66) * crack * 0.46 * (1.0 - litMask * 0.12);',
-    '  col += vec3(0.09, 0.20, 0.42) * crystal * 0.22 * (1.0 - litMask * 0.10);',
-    '  col += vec3(0.07, 0.15, 0.32) * web * 0.13;',
-    '  col *= 0.47 + 0.63 * pow(lit, 1.02);',
-    '  col *= 0.86 + 0.26 * w;',
-    '  col += vec3(0.10, 0.20, 0.42) * pow(mu, 3.0) * 0.32;',
-    '  vec3 Hv = normalize(lightDir + V);',
-    '  float spec = pow(max(dot(N, Hv), 0.0), 120.0);',
-    '  col += vec3(1.0, 1.0, 1.0) * spec * 0.16;',
-    '  float specWide = pow(max(dot(N, Hv), 0.0), 6.0);',
-    '  col += vec3(0.55, 0.76, 1.00) * specWide * 0.26;',
-    '  float arcRim = pow(1.0 - mu, 3.0) * smoothstep(0.15, 0.90, dot(N, lightDir));',
-    '  col += vec3(0.88, 0.95, 1.00) * arcRim * 1.06;',
-    '  float fres = pow(1.0 - mu, 3.0);',
-    '  col += vec3(0.34, 0.64, 1.00) * fres * 0.85;',
-    '  float rim = pow(1.0 - mu, 12.0);',
-    '  float rimFlame = 0.60 + 0.85 * fbm(p * 22.0 + vec3(0.0, uTime * 0.55, 0.0));',
-    '  col += vec3(0.85, 0.95, 1.00) * rim * 2.40 * rimFlame;',
-    '  col += vec3(0.45, 0.72, 1.00) * rim * rim * 3.20 * rimFlame;',
-    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
+    '  col *= 0.80 + 0.26 * pow(mu, 0.6);',
+    '  float fres = pow(1.0 - mu, 2.2);',
+    '  float rim = pow(1.0 - mu, 7.5);',
+    '  col += vec3(0.28, 0.60, 1.00) * fres * 0.85;',
+    '  col += vec3(0.72, 0.90, 1.00) * rim * 2.20;',
+    '  vec3 arcDir = normalize(vec3(0.60, 0.70, 0.38));',
+    '  float arcA = smoothstep(0.80, 0.99, dot(N, arcDir));',
+    '  col += vec3(1.0, 1.0, 1.0) * arcA * (0.20 + rim * 1.9);',
+    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 230.0;',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -398,9 +379,10 @@
     if (!gl) return null;
 
     var EARTH = location.search.indexOf('earth=1') > -1;
-    var progS, progR, progC, progJ, sph, rng, beamGeo, bufs = {};
+    var progS, progE, progR, progC, progJ, sph, rng, beamGeo, bufs = {};
     try {
-      progS = program(gl, VS, EARTH ? EFS : FS);
+      progS = program(gl, VS, FS);
+      progE = program(gl, VS, EFS);
       progR = program(gl, RVS, RFS);
       progC = program(gl, CVS, CFS);
       progJ = program(gl, JVS, JFS);
@@ -411,26 +393,52 @@
     sph = sphere(72, 144);
     rng = ring(1.02, 1.38, 256);
 
-    var tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 60, 160, 255]));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    function texSetup(t) {
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    }
+    function texPlaceholder() {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 60, 160, 255]));
+      texSetup(t);
+      return t;
+    }
+    var tex = texPlaceholder();
+    var texE = texPlaceholder();
     var img = new Image();
     img.onload = function () {
       try {
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        texSetup(tex);
       } catch (e) {}
     };
-    img.src = EARTH ? 'assets/media/cosmos/earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
+    img.src = 'assets/media/cosmos/2k_sun_pot.jpg';
+
+    var earthReady = false, earthLoading = false;
+    function loadEarth(cb) {
+      if (earthReady) { if (cb) cb(); return; }
+      if (earthLoading) { if (cb) setTimeout(cb, 900); return; }
+      earthLoading = true;
+      var i = new Image();
+      i.onload = function () {
+        try {
+          gl.bindTexture(gl.TEXTURE_2D, texE);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
+          texSetup(texE);
+        } catch (e) {}
+        earthReady = true; earthLoading = false;
+        if (cb) cb();
+      };
+      i.onerror = function () { earthLoading = false; };
+      i.src = 'assets/media/cosmos/earth_pot.jpg';
+    }
 
     bufs.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, sph.pos, gl.STATIC_DRAW);
     bufs.nor = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nor); gl.bufferData(gl.ARRAY_BUFFER, sph.nor, gl.STATIC_DRAW);
@@ -445,6 +453,11 @@
       proj: gl.getUniformLocation(progS, 'uProj'), view: gl.getUniformLocation(progS, 'uView'),
       model: gl.getUniformLocation(progS, 'uModel'), time: gl.getUniformLocation(progS, 'uTime'),
       cam: gl.getUniformLocation(progS, 'uCam'), zoom: gl.getUniformLocation(progS, 'uZoom'), tex: gl.getUniformLocation(progS, 'uTex')
+    };
+    var uE = {
+      proj: gl.getUniformLocation(progE, 'uProj'), view: gl.getUniformLocation(progE, 'uView'),
+      model: gl.getUniformLocation(progE, 'uModel'), time: gl.getUniformLocation(progE, 'uTime'),
+      cam: gl.getUniformLocation(progE, 'uCam'), zoom: gl.getUniformLocation(progE, 'uZoom'), tex: gl.getUniformLocation(progE, 'uTex')
     };
     var uR = {
       proj: gl.getUniformLocation(progR, 'uProj'), view: gl.getUniformLocation(progR, 'uView'),
@@ -476,6 +489,31 @@
     var showRing = false;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
+
+    /* 星球模式：blue（蓝超巨星，默认） / earth（地球，点击按钮懒加载后再切） */
+    var mode = EARTH ? 'earth' : 'blue';
+    function applyMode(m) {
+      mode = m;
+      var b = document.querySelector('.star-mode');
+      if (b) {
+        b.setAttribute('aria-pressed', m === 'earth' ? 'true' : 'false');
+        b.removeAttribute('busy');
+      }
+    }
+    function toggleMode() {
+      if (mode === 'earth') { applyMode('blue'); return; }
+      if (earthReady) { applyMode('earth'); return; }
+      var b = document.querySelector('.star-mode');
+      if (b) b.setAttribute('busy', '1');
+      loadEarth(function () { applyMode('earth'); });
+    }
+    if (EARTH) loadEarth();
+    applyMode(mode);
+    (function () {
+      var b = document.querySelector('.star-mode');
+      if (b) b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleMode(); });
+    })();
+    window.__planetToggleMode = toggleMode;
 
     function resize() {
       var r = canvas.getBoundingClientRect();
@@ -559,25 +597,28 @@
       }
       gl.disable(gl.BLEND);
       gl.depthMask(true);
-      gl.useProgram(progS);
-      gl.uniformMatrix4fv(uS.proj, false, proj);
-      gl.uniformMatrix4fv(uS.view, false, view);
-      gl.uniformMatrix4fv(uS.model, false, model);
-      gl.uniform1f(uS.time, now / 1000);
-      gl.uniform3fv(uS.cam, camArr);
-      gl.uniform1f(uS.zoom, zoom);
+      var P = mode === 'earth' ? progE : progS;
+      var U = mode === 'earth' ? uE : uS;
+      var T = mode === 'earth' ? texE : tex;
+      gl.useProgram(P);
+      gl.uniformMatrix4fv(U.proj, false, proj);
+      gl.uniformMatrix4fv(U.view, false, view);
+      gl.uniformMatrix4fv(U.model, false, model);
+      gl.uniform1f(U.time, now / 1000);
+      gl.uniform3fv(U.cam, camArr);
+      gl.uniform1f(U.zoom, zoom);
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(uS.tex, 0);
+      gl.bindTexture(gl.TEXTURE_2D, T);
+      gl.uniform1i(U.tex, 0);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos);
-      var aPos = gl.getAttribLocation(progS, 'aPos');
+      var aPos = gl.getAttribLocation(P, 'aPos');
       gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nor);
-      var aNor = gl.getAttribLocation(progS, 'aNor');
+      var aNor = gl.getAttribLocation(P, 'aNor');
       gl.enableVertexAttribArray(aNor); gl.vertexAttribPointer(aNor, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.uv);
-      var aUv = gl.getAttribLocation(progS, 'aUv');
+      var aUv = gl.getAttribLocation(P, 'aUv');
       gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx);
       gl.drawElements(gl.TRIANGLES, sph.n, gl.UNSIGNED_SHORT, 0);

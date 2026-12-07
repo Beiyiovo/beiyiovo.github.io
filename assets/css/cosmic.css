@@ -281,6 +281,33 @@ html.static .star-sats .sat-dot { animation: none; }
 
 /* HUD */
 .hud { position: absolute; z-index: 6; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: rgba(190, 205, 230, 0.5); text-transform: uppercase; }
+
+/* 星球模式切换（右下角 HUD）：点一下从蓝超巨星切到地球，再点回来 */
+.star-mode {
+  display: flex; width: fit-content; margin-left: auto; align-items: center; gap: 7px;
+  margin-top: 10px; padding: 5px 11px;
+  font: inherit; font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(190, 212, 238, 0.74);
+  background: rgba(110, 165, 255, 0.05);
+  border: 1px solid rgba(150, 200, 255, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.star-mode i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(150, 200, 255, 0.5);
+  box-shadow: 0 0 6px rgba(150, 200, 255, 0.5);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.star-mode:hover { color: #eaf4ff; border-color: rgba(170, 215, 255, 0.46); background: rgba(110, 165, 255, 0.11); }
+.star-mode[aria-pressed="true"] {
+  color: #eaf4ff; border-color: rgba(150, 210, 255, 0.62);
+  background: rgba(110, 180, 255, 0.15);
+  box-shadow: 0 0 18px rgba(110, 170, 255, 0.32);
+}
+.star-mode[aria-pressed="true"] i { background: #9fd4ff; box-shadow: 0 0 10px rgba(160, 215, 255, 0.9); }
+.star-mode[busy="1"] { opacity: 0.55; cursor: progress; }
 .hud-tl { left: 34px; top: 108px; }
 .hud-tr { right: 34px; top: 108px; text-align: right; }
 .hud-bl { left: 34px; bottom: 30px; }
@@ -699,7 +726,9 @@ body.cosmic.cursor-ready .cx-dot, body.cosmic.cursor-ready .cx-ring { opacity: 1
   .core-wrap { width: 64vw; height: 64vw; margin: -6px auto 0; order: -1; flex: none; }
   .hud { display: none; }
   .hud-bl { display: none; }
-  .hud-br { bottom: 22px; }
+  .hud-br { display: block; right: 16px; bottom: 16px; }
+  .hud-br .hud-line { display: none; }
+  .hud-br .star-mode { margin-top: 0; }
   .hero-lead { max-width: 420px; font-size: 0.92rem; }
   .hero-stats { display: none; }
   .hero-foot { bottom: 56px; }
