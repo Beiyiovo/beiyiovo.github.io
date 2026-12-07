@@ -335,7 +335,19 @@
     var proj = PROJECTS[item.getAttribute('data-proj')];
     if (!proj) return;
     lastFocus = item;
-    vImg.src = item.getAttribute('data-src');
+    var full = item.getAttribute('data-src');
+    /* 先用瓦片上的缩略图顶上（原图有 200KB+，慢网下要等几秒），
+       原图在后台加载，完成后再换上去 —— 点击后立刻有画面，不会空着。 */
+    var tileImg = item.querySelector('img');
+    var thumb = tileImg && (tileImg.getAttribute('src') || tileImg.getAttribute('data-src'));
+    if (thumb) vImg.src = thumb;
+    if (full && full !== thumb) {
+      var pre = new Image();
+      pre.onload = function () {
+        if (viewer.classList.contains('is-open')) vImg.src = full;
+      };
+      pre.src = full;
+    }
     vImg.alt = '';
     vTag.textContent = item.getAttribute('data-tag');
     vTitle.textContent = proj[lang()];
