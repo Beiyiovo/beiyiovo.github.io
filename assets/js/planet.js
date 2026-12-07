@@ -428,24 +428,35 @@
       var q = earthCbs; earthCbs = [];
       for (var k = 0; k < q.length; k++) { try { q[k](); } catch (e) {} }
     }
+    function uploadEarth(img) {
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, texE);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        texSetup(texE);
+      } catch (e) {}
+      earthReady = true; earthLoading = false;
+      flushEarth();
+    }
     function loadEarth(cb) {
       if (cb) earthCbs.push(cb);
       if (earthReady) { flushEarth(); return; }
       if (earthLoading) return;
       earthLoading = true;
       var i = new Image();
-      i.onload = function () {
-        try {
-          gl.bindTexture(gl.TEXTURE_2D, texE);
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
-          texSetup(texE);
-        } catch (e) {}
-        earthReady = true; earthLoading = false;
-        flushEarth();
-      };
-      i.onerror = function () { earthLoading = false; };
       i.src = 'assets/media/cosmos/earth_pot.jpg';
+      /* 用 complete 轮询而不是 onload：headless 下 onload 偶发丢失，complete 更稳 */
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (i.complete && i.naturalWidth > 0) {
+          clearInterval(timer);
+          uploadEarth(i);
+        } else if (tries > 400) {
+          clearInterval(timer);
+          earthLoading = false;
+        }
+      }, 100);
     }
 
     bufs.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, sph.pos, gl.STATIC_DRAW);
