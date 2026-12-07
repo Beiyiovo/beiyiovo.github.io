@@ -594,7 +594,7 @@ html.static .cat-preview img.swap { animation: none; }
   max-width: 1320px; margin: 0 auto;
   /* 舞台加高：相邻节点标签要错开 120px 以上才不会打架，
      折线感需要相邻节点有明显高度差，所以必须给足垂直空间。 */
-  height: clamp(700px, 62vw, 900px);
+  height: clamp(520px, 48vw, 640px);
   background: radial-gradient(70% 60% at 50% 60%, rgba(70, 90, 220, 0.10), transparent 70%);
 }
 .sec-trace .tr-node { width: 176px; }
