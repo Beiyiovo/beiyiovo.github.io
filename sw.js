@@ -3,51 +3,27 @@
 
    为什么需要：GitHub Pages 对所有资源只发 `Cache-Control: max-age=600`
    （10 分钟）。超过 10 分钟，每个资源都要重新发一次带 ETag 的校验请求，
-   27 个资源逐个往返，页面就明显变慢。这里的缓存把静态资源留在本地，
+   28 个资源逐个往返，页面就明显变慢。这里的缓存把静态资源留在本地，
    第二次打开直接命中，不再联网。
+
+   为什么不预缓存：install 阶段预缓存会和页面自己的加载抢带宽 ——
+   首访时页面已经下过一遍，SW 再用 cache:'reload' 重下一遍，流量直接翻倍，
+   反而让首屏更慢。所以 install 只做 skipWaiting，等页面加载完、用户空闲后，
+   由页面用 postMessage 通知这里统一「预热」。那时浏览器 HTTP 缓存还热着
+   （max-age=600 没过），预热几乎零成本。
 
    策略：
    - HTML 页面：网络优先，失败回退缓存（保证内容永远是最新的）
    - 带 ?v=N 的资源：缓存优先。版本号变了 URL 就变了，所以缓存优先是安全的
    - 其余静态资源：缓存优先 + 后台更新（stale-while-revalidate）
    - 第三方（百度统计等）：不拦截
-
-   预热：页面首屏渲染完、用户空闲后，用 postMessage 通知这里把
-   球带缩略图 / 预览图 / 地球贴图也缓存下来，之后滚到那些区域就是秒开。
+   - 同文件换版本后自动清掉旧版本，缓存不会无限增长
    ============================================================ */
 const CACHE = 'beiyiovo-static-v1';
 
-/* 首屏关键资源：安装时就缓存，保证第二次打开首屏零网络 */
-const CORE = [
-  './',
-  'index.html',
-  'assets/css/main.css?v=25',
-  'assets/css/cosmic.css?v=47',
-  'assets/js/app.js?v=25',
-  'assets/js/planet.js?v=103',
-  'assets/js/cosmic.js?v=8',
-  'assets/js/dome.js?v=7',
-  'assets/js/visuals.js?v=32',
-  'assets/vendor/gsap/gsap.min.js?v=25',
-  'assets/vendor/gsap/ScrollTrigger.min.js?v=25',
-  'assets/fonts/noto-sans-sc-vf.woff2',
-  'assets/fonts/cascadia-code.woff2',
-  'assets/vendor/three/three.module.min.js',
-  'assets/vendor/three/addons/postprocessing/EffectComposer.js',
-  'assets/vendor/three/addons/postprocessing/RenderPass.js',
-  'assets/vendor/three/addons/postprocessing/UnrealBloomPass.js',
-  'assets/vendor/three/addons/postprocessing/OutputPass.js'
-];
-
 self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(CACHE).then(function (c) {
-      /* 单个资源失败不该让整次安装失败 */
-      return Promise.all(CORE.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+  /* 不做预缓存，立刻进入 active，避免和首屏抢带宽 */
+  e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', function (e) {
@@ -60,17 +36,7 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-function put(req, res) {
-  if (!res || res.status !== 200 || res.type === 'opaque') return res;
-  const copy = res.clone();
-  caches.open(CACHE).then(function (c) {
-    c.put(req, copy);
-    pruneOldVersions(c, req.url);
-  });
-  return res;
-}
-
-/* 同一个文件换了 ?v=N 之后，把旧版本从缓存里删掉，避免缓存无限增长 */
+/* 同一个文件换了 ?v=N 之后，把旧版本从缓存里删掉 */
 function pruneOldVersions(cache, url) {
   let u;
   try { u = new URL(url); } catch (e) { return; }
@@ -86,6 +52,16 @@ function pruneOldVersions(cache, url) {
   });
 }
 
+function put(req, res) {
+  if (!res || res.status !== 200 || res.type === 'opaque') return res;
+  const copy = res.clone();
+  caches.open(CACHE).then(function (c) {
+    c.put(req, copy);
+    pruneOldVersions(c, req.url);
+  });
+  return res;
+}
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -99,10 +75,19 @@ self.addEventListener('fetch', function (e) {
                  (req.headers.get('accept') || '').indexOf('text/html') > -1;
 
   if (isHtml) {
-    /* 网络优先：保证页面内容永远最新；断网时回退缓存 */
+    /* 网络优先：保证页面内容永远最新；断网时回退缓存。
+       缓存键去掉查询串，避免带时间戳 / 分享参数的 URL 各存一份。 */
+    const key = new Request(url.origin + url.pathname);
     e.respondWith(
-      fetch(req).then(function (res) { return put(req, res); })
-                 .catch(function () { return caches.match(req); })
+      fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(key, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(key, { ignoreSearch: true });
+      })
     );
     return;
   }
@@ -127,13 +112,21 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-/* 预热：页面空闲后把次要资源也缓存下来 */
+/* 预热：页面空闲后把资源缓存下来。已在缓存里的跳过，不重复下载。 */
 self.addEventListener('message', function (e) {
   const data = e.data || {};
   if (data.type !== 'warm' || !Array.isArray(data.urls)) return;
   caches.open(CACHE).then(function (c) {
-    data.urls.forEach(function (u) {
-      c.add(new Request(u, { cache: 'no-cache' })).catch(function () {});
+    return c.keys().then(function (keys) {
+      const have = {};
+      keys.forEach(function (k) { have[k.url] = 1; });
+      data.urls.forEach(function (u) {
+        let abs;
+        try { abs = new URL(u, self.location.origin).href; } catch (err) { return; }
+        if (have[abs]) return;
+        /* 用默认缓存策略：命中浏览器 HTTP 缓存时不会真的走网络 */
+        c.add(new Request(u)).catch(function () {});
+      });
     });
   });
 });
