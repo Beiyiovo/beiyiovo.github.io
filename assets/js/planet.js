@@ -732,5 +732,19 @@
     };
   }
 
+  /* 星球模式按钮：独立绑定，不依赖 WebGL 是否创建（地球模式不跑 WebGL 时按钮也要能切回） */
+  (function () {
+    var btn = document.querySelector('.star-mode');
+    if (!btn) return;
+    var isEarth = location.search.indexOf('earth=1') > -1;
+    if (isEarth) btn.setAttribute('aria-pressed', 'true');
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isEarth) window.location.href = window.location.pathname;
+      else window.location.href = '?earth=1';
+    });
+  })();
+
   window.Planet3D = { create: create };
 })();
