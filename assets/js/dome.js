@@ -56,7 +56,9 @@
     }
   };
 
-  /* ---------- 照片清单：全部来自 assets/media/ 的真实项目素材 ---------- */
+  /* ---------- 照片清单：全部来自 assets/media/ 的真实项目素材 ----------
+     src  是原图（放大层用）；thumb 是 tools/make_dome_thumbs.py 生成的 420x420
+     缩略图（瓦片用）。33 张原图合计约 5.3 MB，缩略图合计约 376 KB。 */
   var PHOTOS = [
     /* 毕设一 · 健康助手 */
     { src: 'assets/media/p1-device-hero.jpg', proj: 'health-assistant', tag: 'PCB-01' },
@@ -98,6 +100,12 @@
     { src: 'assets/media/loading-30.jpg', proj: 'shorts', tag: 'EP.04' }
   ];
 
+  /* 缩略图路径：assets/media/<name>.<ext> -> assets/media/dome/<name>.webp */
+  function thumbOf(src) {
+    var base = src.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+    return 'assets/media/dome/' + base + '.webp';
+  }
+
   var sphere = document.getElementById('domeSphere');
   var stage = root.querySelector('.dome-stage');
   if (!sphere || !stage) return;
@@ -135,7 +143,7 @@
         /* 不能用 loading="lazy"：瓦片的布局位置在 -999px（靠 3D 变换才出现在屏幕上），
            浏览器会把它们判定为远离视口而永不加载。改为由 IntersectionObserver
            在球带接近视口时统一注入 src。 */
-        img.setAttribute('data-src', p.src);
+        img.setAttribute('data-src', thumbOf(p.src));
         img.alt = '';
         img.decoding = 'async';
         inner.appendChild(img);
@@ -155,18 +163,31 @@
 
   var count = buildItems();
 
-  /* ---------- 图片注入：球带接近视口时一次性加载 ----------
-     33 张真实项目照片约 5 MB，不能进首屏；但也不能靠 loading="lazy"（见上）。
-     球带进入视口前 600px 就开始加载，滚到时已经就绪。 */
+  /* ---------- 图片注入：球带接近视口时加载，由镜头中心向外依次铺开 ----------
+     33 张缩略图合计约 376 KB，不进首屏；也不能靠 loading="lazy"（见上）。
+     球带进入视口前 600px 就开始加载，并且按列离镜头中心的角度排序，
+     让观众最先看到的正面先出图，而不是从侧面开始填。 */
   var imgsLoaded = false;
   function loadImages() {
     if (imgsLoaded) return;
     imgsLoaded = true;
-    var list = sphere.querySelectorAll('img[data-src]');
-    for (var i = 0; i < list.length; i++) {
-      list[i].src = list[i].getAttribute('data-src');
-      list[i].removeAttribute('data-src');
-    }
+    var list = [].slice.call(sphere.querySelectorAll('img[data-src]'));
+    /* 按所属列的 |offsetX| 升序：0 是正对镜头的那一列 */
+    list.sort(function (a, b) {
+      var ax = Math.abs(Number(a.parentNode.parentNode.style.getPropertyValue('--ox')) || 0);
+      var bx = Math.abs(Number(b.parentNode.parentNode.style.getPropertyValue('--ox')) || 0);
+      return ax - bx;
+    });
+    var i = 0;
+    var BATCH = 8;
+    (function step() {
+      var end = Math.min(i + BATCH, list.length);
+      for (; i < end; i++) {
+        list[i].src = list[i].getAttribute('data-src');
+        list[i].removeAttribute('data-src');
+      }
+      if (i < list.length) setTimeout(step, 70);
+    })();
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (ents, obs) {

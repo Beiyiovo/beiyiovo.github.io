@@ -14,7 +14,7 @@
 - 首页动效：`assets/js/planet.js`（three.js r170 星球渲染器 + 自托管 UnrealBloom）、`assets/js/cosmic.js`（星云、星流、轨道、档案预览、光标）、`assets/js/dome.js`（3D 球带照片画廊）、`assets/js/visuals.js`（「轨迹」滚动星轨，原交互保留）；实验室互动：`assets/js/lab.js`。
 - 双语机制未变：所有可见文案 `data-i18n` + `data-en` 成对；JS 动态生成的文案要自己挂 `window.__onLangChange` 钩子（`app.js` 会以 `lang` 为参数调用它，钩子要链式保留前一个）。
 - `?static=1` 会关闭全部过渡与动画，用于截图比对；`prefers-reduced-motion` 同样降级。
-- 改 css/js 后请同步把各页 `?v=N` 加一：共享资源当前 v=25；首页专属资源：cosmic.css v=40 / planet.js v=102 / cosmic.js v=7 / dome.js v=5 / visuals.js v=30。
+- 改 css/js 后请同步把各页 `?v=N` 加一：共享资源当前 v=25；首页专属资源：cosmic.css v=42 / planet.js v=102 / cosmic.js v=7 / dome.js v=7 / visuals.js v=30。
 - 页面共 9 个：`index / lab / shorts / about`、4 个项目页、`404`。
 - 短片页 `shorts.html`：自建弹层播放器，点击才注入 `src`、退出即卸载；卡片用 `data-src` / `data-dur` / `data-ratio`（竖屏写 `720/1140` 之类实际比例），加片复制一张 `article.vcard` 即可。
 - 短片页结构：Hero 主推位放 EP.01（92 秒完整 AI 结对开发录屏）→ `01 片单` 三支分别介绍 → `02 制作全流程` 六步（`.steps`）→ `03 边界` 四条原则（`.rule-grid`）。封面统一为 16:9 / 16:10 合成图，制作方式见 `03_过程记录/短片素材/`。
@@ -34,7 +34,9 @@
   - **模式切换**：同一套着色器用 `uMix` 原地混合（0.9 秒 + 白热闪光），按钮调 `setMode()`，**不跳页**；`?earth=1` 只作深链初始化。地球贴图就绪前 `uMix` 保持 0（继续显示蓝星），避免贴图未到时着色器输出纯黑球。
   - 交互：拖拽惯性、自转**按时间推进**（地球 0.30 rad/s ≈ 21 秒一圈，蓝星 0.16 rad/s）、`setZoom` / `setAuto` / `setMode` / `getMode`。
 - `assets/js/cosmic.js`：Canvas 星流/曲速/爆炸、WebGL 星云、可拖拽行星轨道（6 个项目）、作品档案跟随光标预览、自定义光标、卫星与计数器。语言切换钩子链式挂载在 `window.__onLangChange`。
-- `assets/js/dome.js`：**3D 球带照片画廊**（原生移植自 ReactBits DomeGallery，纯 CSS 3D，无 WebGL / 无 three.js / 无 React）。16 列 × 4 行经纬瓦片贴在半径 R 的球面上，`perspective = 2R`，瓦片取弧长的 0.88 倍留缝；`backface-visibility: hidden` 只露出朝向观众的前半球。可拖拽旋转 + 惯性 + 空闲自转（5.2°/秒）；点击瓦片弹出放大层（项目标签 + 标题 + 「打开完整拆解」链接），Esc 关闭。33 张真实项目照片循环铺满 64 个槽位。
+- `assets/js/dome.js`：**3D 球带照片画廊**（原生移植自 ReactBits DomeGallery，纯 CSS 3D，无 WebGL / 无 three.js / 无 React）。16 列 × 4 行经纬瓦片贴在半径 R 的球面上，`perspective = 2R`，瓦片取弧长的 0.88 倍留缝；`backface-visibility: hidden` 只露出朝向观众的前半球。可拖拽旋转 + 惯性 + 空闲自转（5.2°/秒）；点击瓦片弹出放大层（项目标签 + 标题 + 「打开完整拆解」链接，Esc 关闭）。33 张真实项目照片循环铺满 64 个槽位。
+  - 瓦片用 `assets/media/dome/` 下的 420×420 WebP 缩略图（合计约 376 KB），放大层用 `assets/media/` 原图。缩略图由 `tools/make_dome_thumbs.py` 生成（裁切锚点与 CSS 的 `object-position: 50% 18%` 一致）。
+  - 图片**不能**用 `loading="lazy"`：瓦片布局位置在 -999px，靠 3D 变换才上屏，浏览器会判定为远离视口而永不加载。改为 `IntersectionObserver` 在球带进入视口前 600px 注入 `src`，并按列离镜头中心的角度排序，由正面向外铺开。
 - 降级：无 WebGL2 时星球回退为 `.core` 的 CSS 渐变蓝超巨星；球带在 `?static=1` / `prefers-reduced-motion` / 无 CSS 3D 时退化为纯照片网格（同一批 DOM，内容完整可点）。
 - 版权与授权：three.js r170（MIT）、NASA Blue Marble / Black Marble 贴图（公有领域）、ReactBits DomeGallery（MIT + Commons Clause）、Aceternity 3D Globe（Aceternity License），详见 `assets/media/cosmos/CREDITS.txt`，页脚已署名。旧版太阳贴图 `sun_pot.jpg` 与 `earth_pot.jpg` 已无引用并删除。
 

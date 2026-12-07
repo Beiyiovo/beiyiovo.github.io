@@ -408,9 +408,9 @@ html[lang="en"] .hs-lbl { font-size: 0.5rem; letter-spacing: 0.08em; }
   filter: blur(26px);
 }
 .orb-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.orb-svg ellipse { fill: none; stroke: rgba(170, 195, 240, 0.14); stroke-width: 1; }
+.orb-svg ellipse { fill: none; stroke: rgba(170, 195, 240, 0.20); stroke-width: 1; }
 .orb-svg ellipse:nth-child(2) { stroke-dasharray: 2 7; }
-.orb-svg ellipse:nth-child(3) { stroke: rgba(170, 195, 240, 0.09); }
+.orb-svg ellipse:nth-child(3) { stroke: rgba(170, 195, 240, 0.14); }
 .orb-core {
   position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: 46px; height: 46px;
   border-radius: 50%;
@@ -444,9 +444,9 @@ html:not(.js) .orb-planet { opacity: 1; }
   transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .op-lbl {
-  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.06em; white-space: nowrap;
-  color: rgba(225, 234, 248, 0.78); transition: color 0.3s;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.05em; white-space: nowrap;
+  color: rgba(232, 240, 252, 0.88); transition: color 0.3s;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.8);
 }
 .orb-planet:hover .op-dot, .orb-planet:focus-visible .op-dot, .orb-planet.is-on .op-dot {
   filter: brightness(1.25) saturate(1.15);
@@ -535,9 +535,15 @@ html:not(.js) .orb-planet { opacity: 1; }
 .stack-col::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--grad-cool); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .stack-col:hover::after { transform: scaleX(1); }
 .stack-no { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--ink-3); }
-.stack-col h3 { margin: 12px 0 2px; font-size: 1.22rem; font-weight: 600; letter-spacing: -0.02em; }
-.stack-en { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); }
-.stack-col ul { list-style: none; margin-top: 24px; }
+.stack-col h3 { margin: 12px 0 6px; font-size: 1.22rem; font-weight: 600; letter-spacing: -0.02em; }
+/* 栏目一句话定位：替代原来与 stack-no 重复的英文标签 */
+.stack-en {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(160, 196, 240, 0.62);
+}
+.stack-col ul { list-style: none; margin-top: 22px; }
 .stack-col li { position: relative; padding: 9px 0 9px 16px; font-size: 0.82rem; line-height: 1.55; color: rgba(200, 214, 234, 0.74); border-bottom: 1px dashed rgba(150, 185, 230, 0.07); transition: color 0.3s, padding 0.3s; }
 .stack-col li::before { content: ""; position: absolute; left: 0; top: 17px; width: 4px; height: 4px; border-radius: 50%; background: rgba(111, 230, 255, 0.45); transition: width 0.3s, background 0.3s, box-shadow 0.3s; }
 .stack-col li:hover { color: #fff; padding-left: 20px; }
@@ -618,6 +624,10 @@ html:not(.js) .orb-planet { opacity: 1; }
 .tx-mail:hover { color: var(--gold); border-color: rgba(255, 208, 138, 0.7); }
 .tx-mail i { font-style: normal; font-size: 0.6em; color: var(--ink-3); }
 .tx-note { margin-top: 18px; color: var(--ink-3); font-size: 0.78rem; line-height: 1.8; max-width: 460px; }
+/* 联系卡左下的硬事实：学历与成绩，招聘方在决策点最想看到的两条 */
+.tx-meta { list-style: none; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 460px; }
+.tx-meta li { position: relative; padding: 5px 0 5px 18px; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; color: rgba(196, 212, 236, 0.72); }
+.tx-meta li::before { content: ""; position: absolute; left: 0; top: 12px; width: 6px; height: 1px; background: rgba(111, 230, 255, 0.55); }
 .tx-side { display: flex; flex-direction: column; gap: 12px; }
 .tx-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-2); }
 .tx-row b { color: #fff; font-weight: 400; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.04em; }
