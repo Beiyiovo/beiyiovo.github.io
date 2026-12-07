@@ -1,8 +1,10 @@
 Cosmic assets credits
 =====================
 
-2k_sun.jpg
-  Solar surface texture, used as the blue star's photosphere texture.
+sun_pot.jpg
+  Solar surface texture (1024x512, power-of-two), used as the blue star's
+  photosphere texture. Downscaled from the original 2048x1024 source to cut
+  first-paint payload.
   Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
   License: CC BY 4.0 — attribution required, credited in the site footer.
 
@@ -13,15 +15,10 @@ earth-disc.jpg
 Rendering: both are shaded, re-coloured and lit in real time by a hand-written
 WebGL shader (assets/js/planet.js); the source images are never shown as-is.
 
-2k_sun_pot.jpg
-  Resampled from 2k_sun.jpg to 2048x1024 (power of two). WebGL1 requires
-  power-of-two dimensions when TEXTURE_WRAP_S = REPEAT; the original
-  1536x768 texture was incomplete and sampled as black. Same source and
-  license as above (Solar System Scope, CC BY 4.0).
-
-earth-hero.webp
-  Earth sphere baked offline for the ?earth=1 static hero mode: the 1024x512
+earth-hero.webp / earth-spin-00..15.webp
+  Earth spheres baked offline for the ?earth=1 hero mode: the 1024x512
   equirectangular day map is projected orthographically with simple lambert
-  shading and an atmosphere rim, then saved as 512x512 WebP with alpha.
+  shading and an atmosphere rim; 16 frames (22.5 deg apart, 256x256 WebP)
+  drive the rotation, one 512x512 still acts as the placeholder.
   Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
   License: CC BY 4.0, same source and attribution as the star texture.

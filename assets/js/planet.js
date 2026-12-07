@@ -454,7 +454,7 @@
       } catch (e) {}
       if (EARTH) earthHint(false);
     };
-    img.src = EARTH ? 'assets/media/cosmos/earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
+    img.src = EARTH ? 'assets/media/cosmos/earth_pot.jpg' : 'assets/media/cosmos/sun_pot.jpg';
 
     var earthReady = false, earthLoading = false, earthCbs = [];
     function flushEarth() {
@@ -745,6 +745,34 @@
       isDragging: function () { return dragging; }
     };
   }
+
+  /* 地球模式：16 帧烘焙序列逐帧切换，做出自转效果（不依赖 WebGL 纹理） */
+  (function () {
+    if (location.search.indexOf('earth=1') < 0) return;
+    var frame = document.querySelector('.earth-frame');
+    if (!frame) return;
+    var FR = 16, imgs = [], started = false;
+    function src(i) { return 'assets/media/cosmos/earth-spin-' + (i < 10 ? '0' : '') + i + '.webp'; }
+    for (var i = 0; i < FR; i++) {
+      var im = new Image();
+      im.src = src(i);
+      imgs.push(im);
+    }
+    function tryStart() {
+      if (started) return;
+      for (var k = 0; k < imgs.length; k++) {
+        if (!(imgs[k].complete && imgs[k].naturalWidth > 0)) return;
+      }
+      started = true;
+      var f = 0;
+      frame.style.backgroundImage = 'url("' + src(0) + '")';
+      setInterval(function () {
+        f = (f + 1) % FR;
+        frame.style.backgroundImage = 'url("' + src(f) + '")';
+      }, 1100);
+    }
+    setInterval(tryStart, 400);
+  })();
 
   /* 星球模式按钮：独立绑定，不依赖 WebGL 是否创建（地球模式不跑 WebGL 时按钮也要能切回） */
   (function () {

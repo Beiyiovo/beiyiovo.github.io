@@ -24,8 +24,11 @@ body.cosmic {
   --grad: linear-gradient(100deg, #ffd08a 0%, #ff9a5a 22%, #ff5e7a 46%, #b18bff 70%, #6fe6ff 100%);
   --grad-cool: linear-gradient(100deg, #6fe6ff, #5b7cff 60%, #b18bff);
   background: var(--void);
-  cursor: none;
+  cursor: auto;
 }
+/* 自定义光标就绪后才隐藏系统光标，避免脚本未跑起来时页面没有鼠标 */
+body.cosmic.cursor-ready,
+body.cosmic.cursor-ready * { cursor: none; }
 
 body.cosmic ::selection { background: rgba(255, 154, 90, 0.28); color: #fff; }
 
@@ -227,6 +230,12 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   box-shadow: 0 0 70px rgba(90, 170, 255, 0.32), 0 0 190px rgba(120, 90, 255, 0.16);
 }
 .core-wrap.earth-mode.earth-loading .earth-hint { opacity: 1; animation: hintPulse 1.6s ease-in-out infinite; }
+.earth-frame {
+  position: absolute; inset: 11%; border-radius: 50%; z-index: 1;
+  background-position: center; background-size: contain; background-repeat: no-repeat;
+  display: none; pointer-events: none;
+}
+.core-wrap.earth-mode .earth-frame { display: block; }
 .core-wrap.earth-mode .core-halo { opacity: 0; }
 .core-wrap.earth-mode .ring-system,
 .core-wrap.earth-mode .sat { display: none; }
@@ -237,7 +246,7 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .star-ring { z-index: 1; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.26)); }
 .star-ring-front { z-index: 4; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.22)); }
 .core-wrap.has-3d .star-ring,
-.core-wrap.has-3d .star-ring-front,
+.core-wrap.has-3d .star-ring-front { display: block; }
 .core-wrap:not(.has-3d) .star-ring,
 .core-wrap:not(.has-3d) .star-ring-front { display: none; }
 
@@ -388,7 +397,7 @@ html.static .ring-sparks circle { animation: none; }
   color: #150a10; overflow: hidden;
   box-shadow: 0 12px 46px rgba(255, 100, 90, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
-  cursor: none;
+  cursor: pointer;
 }
 .btn-cosmic::after {
   content: ""; position: absolute; inset: 0;
@@ -404,7 +413,7 @@ html.static .ring-sparks circle { animation: none; }
   border-radius: 999px; font-size: 0.88rem; color: rgba(235, 242, 255, 0.85);
   border: 1px solid rgba(180, 200, 235, 0.20);
   background: rgba(10, 15, 28, 0.35); backdrop-filter: blur(8px);
-  transition: 0.35s; cursor: none;
+  transition: 0.35s; cursor: pointer;
 }
 .btn-ghost-cosmic:hover { border-color: rgba(111, 230, 255, 0.5); color: #fff; background: rgba(111, 230, 255, 0.08); transform: translateY(-2px); }
 
@@ -479,7 +488,7 @@ html[lang="en"] .hs-lbl { font-size: 0.5rem; letter-spacing: 0.08em; }
 .orb-planet {
   position: absolute; left: 0; top: 0; transform-origin: 50% 50%;
   display: flex; flex-direction: column; align-items: center; gap: 9px;
-  background: none; border: 0; padding: 0; color: inherit; cursor: none;
+  background: none; border: 0; padding: 0; color: inherit; cursor: pointer;
   will-change: transform; opacity: 0;
 }
 html:not(.js) .orb-planet { opacity: 1; }
