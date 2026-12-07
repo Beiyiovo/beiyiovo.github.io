@@ -307,7 +307,8 @@ html.static .star-sats .sat-dot { animation: none; }
   box-shadow: 0 0 18px rgba(110, 170, 255, 0.32);
 }
 .star-mode[aria-pressed="true"] i { background: #9fd4ff; box-shadow: 0 0 10px rgba(160, 215, 255, 0.9); }
-.star-mode[busy="1"] { opacity: 0.55; cursor: progress; }
+.star-mode[busy="1"] { opacity: 0.7; cursor: progress; animation: modeBusy 1.1s ease-in-out infinite; }
+@keyframes modeBusy { 0%, 100% { border-color: rgba(150, 200, 255, 0.22); box-shadow: none; } 50% { border-color: rgba(170, 215, 255, 0.6); box-shadow: 0 0 14px rgba(120, 180, 255, 0.35); } }
 .hud-tl { left: 34px; top: 108px; }
 .hud-tr { right: 34px; top: 108px; text-align: right; }
 .hud-bl { left: 34px; bottom: 30px; }
