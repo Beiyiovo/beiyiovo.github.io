@@ -510,7 +510,13 @@
       if (b) b.setAttribute('busy', '1');
       loadEarth(function () { applyMode('earth'); });
     }
-    if (EARTH) loadEarth();
+    if (EARTH) {
+      loadEarth();
+    } else if (window.requestIdleCallback) {
+      requestIdleCallback(function () { loadEarth(); }, { timeout: 7000 });
+    } else {
+      setTimeout(loadEarth, 4000);
+    }
     applyMode(mode);
     (function () {
       var b = document.querySelector('.star-mode');
