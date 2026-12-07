@@ -583,7 +583,10 @@ html.static .cat-preview img.swap { animation: none; }
 .sec-trace .tr-date { color: #ffb98a; }
 .sec-trace .tr-count b { color: #ffb98a; }
 .sec-trace .trace-stage {
-  max-width: 1320px; margin: 0 auto; height: clamp(420px, 42vw, 545px);
+  max-width: 1320px; margin: 0 auto;
+  /* 舞台加高：相邻节点标签要错开 120px 以上才不会打架，
+     折线感需要相邻节点有明显高度差，所以必须给足垂直空间。 */
+  height: clamp(560px, 52vw, 760px);
   background: radial-gradient(70% 60% at 50% 60%, rgba(70, 90, 220, 0.10), transparent 70%);
 }
 .sec-trace .tr-node { width: 176px; }
