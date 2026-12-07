@@ -112,6 +112,9 @@
     'uniform sampler2D uWater;',
     'uniform sampler2D uClouds;',
     'uniform float uEarthReady;',
+    '/* 分批到位：x=夜面灯光 y=地形凹凸 z=水面遮罩 w=云层。缺哪张就用中性值顶上，',
+    '   所以白天贴图一到就能出地球，其余细节随后补齐，不必等五张全下完。 */',
+    'uniform vec4 uReady;',
     NOISE,
     '',
     '/* 蓝超巨星：温度场 -> 色带（整体压暗提饱和，亮核才允许发白） */',
@@ -177,12 +180,12 @@
     'vec3 earthColor(vec3 N, vec3 V, float mu){',
     '  vec3 L = normalize(uLight);',
     '  vec3 day = texture2D(uDay, vUv).rgb;',
-    '  vec3 night = texture2D(uNight, vUv).rgb;',
-    '  float bump = texture2D(uBump, vUv).r;',
-    '  float water = texture2D(uWater, vUv).r;',
+    '  vec3 night = texture2D(uNight, vUv).rgb * uReady.x;',
+    '  float bump = mix(0.5, texture2D(uBump, vUv).r, uReady.y);',
+    '  float water = texture2D(uWater, vUv).r * uReady.z;',
     '  vec2 cuv = vec2(vUv.x + uCloudRot, vUv.y);',
-    '  float clouds = texture2D(uClouds, cuv).r;',
-    '  float cloudsSh = texture2D(uClouds, cuv + vec2(0.0035, 0.0020)).r;',
+    '  float clouds = texture2D(uClouds, cuv).r * uReady.w;',
+    '  float cloudsSh = texture2D(uClouds, cuv + vec2(0.0035, 0.0020)).r * uReady.w;',
     '',
     '  /* 地形凹凸：切线空间解析差分（逐像素平滑，无 2x2 块伪影） */',
     '  float e = 1.0 / 2048.0;',
@@ -425,6 +428,7 @@
     var uSphere = {
       uTime: { value: 0 }, uMix: { value: 0 }, uLight: { value: LIGHT },
       uCloudRot: { value: 0 }, uEarthReady: { value: 0 },
+      uReady: { value: new THREE.Vector4(0, 0, 0, 0) },
       uDay: { value: blank }, uNight: { value: blank }, uBump: { value: blank },
       uWater: { value: blank }, uClouds: { value: blank }
     };
@@ -546,36 +550,69 @@
       setBtn();
       if (m === 'earth' && !earthReady && !earthLoading) loadEarth();
     }
-    function loadEarth() {
+
+    /* 地球贴图分批到位：白天图一到就能切，其余四张随后补齐。
+       五张合计约 467 KB（已压过），国内 28 KB/s 下全下完约 17 秒，
+       但用户只需等白天图（约 6 秒），其余细节在后台补上。 */
+    var EARTH_TEX = [
+      { key: 'uDay', name: 'earth_day', srgb: true, slot: -1 },
+      { key: 'uNight', name: 'earth_night', srgb: true, slot: 0 },
+      { key: 'uBump', name: 'earth_bump', srgb: false, slot: 1 },
+      { key: 'uWater', name: 'earth_water', srgb: false, slot: 2 },
+      { key: 'uClouds', name: 'earth_clouds', srgb: false, slot: 3 }
+    ];
+    var earthDone = 0;
+
+    function setHint(text) {
+      var el = document.querySelector('.earth-hint');
+      if (el) el.textContent = text;
+    }
+
+    function loadEarth(silent) {
+      if (earthLoading || earthDone >= EARTH_TEX.length) return;
       earthLoading = true;
-      hint(true);
-      var btn = document.querySelector('.star-mode');
-      if (btn) btn.setAttribute('busy', '1');
+      /* 静默预加载（后台）时不显示加载提示，按钮也不进 busy 态 */
+      if (!silent) {
+        hint(true);
+        var btn = document.querySelector('.star-mode');
+        if (btn) btn.setAttribute('busy', '1');
+      }
       var base = 'assets/media/cosmos/';
-      var names = ['earth_day', 'earth_night', 'earth_bump', 'earth_water', 'earth_clouds'];
-      var keys = ['uDay', 'uNight', 'uBump', 'uWater', 'uClouds'];
-      var left = names.length;
-      /* 注意：three.js 的 TextureLoader.load() 只调用第二个参数回调，
-         给 texture 对象挂 .onload 属性永远不会被触发（已实测验证）。 */
-      names.forEach(function (n, i) {
-        var t = loader.load(base + n + '.jpg', function () {
-          uSphere[keys[i]].value = t;
-          if (--left === 0) {
+
+      EARTH_TEX.forEach(function (spec) {
+        /* 注意：three.js 的 TextureLoader.load() 只调用第二个参数回调，
+           给 texture 对象挂 .onload 属性永远不会被触发（已实测验证）。 */
+        var t = loader.load(base + spec.name + '.jpg', function () {
+          uSphere[spec.key].value = t;
+          earthDone++;
+          if (spec.slot >= 0) {
+            var v = uSphere.uReady.value;
+            v.setComponent(spec.slot, 1);
+          } else {
+            /* 白天贴图到位 = 可以切到地球了 */
             earthReady = true;
             uSphere.uEarthReady.value = 1;
             earthLoading = false;
             hint(false);
-            /* 贴图全部到位后才真正切到地球 */
             if (mode === 'earth') mixTarget = 1;
             setBtn();
           }
+          if (earthDone < EARTH_TEX.length) {
+            setHint('LOADING EARTH ' + earthDone + '/' + EARTH_TEX.length);
+          }
+          if (earthDone >= EARTH_TEX.length) setBtn();
         }, undefined, function () {
-          if (--left === 0) { earthLoading = false; hint(false); setBtn(); }
+          earthDone++;
+          if (earthDone >= EARTH_TEX.length) {
+            earthLoading = false;
+            hint(false);
+            setBtn();
+          }
         });
         t.wrapS = THREE.RepeatWrapping;
         t.wrapT = THREE.ClampToEdgeWrapping;
         t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        if (i < 2) t.colorSpace = THREE.SRGBColorSpace;
+        if (spec.srgb) t.colorSpace = THREE.SRGBColorSpace;
       });
     }
 
@@ -661,6 +698,13 @@
 
     applyMode(mode);
     resize();
+
+    /* 后台预加载地球贴图：首屏就绪、用户空闲 2.5 秒后静默开始，
+       这样点「地球模式」时通常已经下完，切换是即时的，不会在按钮上干等。
+       预加载不阻塞任何首屏资源，也不显示加载提示。 */
+    if (!EARTH) {
+      setTimeout(function () { loadEarth(true); }, 2500);
+    }
 
     return {
       draw: draw, resize: resize, setZoom: setZoom, setAuto: setAuto,

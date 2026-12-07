@@ -479,6 +479,10 @@
     }
 
     var readerTimer = 0;
+    /* 分母由实际节点数生成，以后增删节点不用再手改 HTML */
+    var totalEl = reader.querySelector('.tr-total');
+    if (totalEl) totalEl.textContent = ('0' + nodes.length).slice(-2);
+
     function renderReader(idx) {
       var n = nodes[idx];
       if (!n) return;

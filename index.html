@@ -20,8 +20,15 @@
 <script type="importmap">
 { "imports": { "three": "./assets/vendor/three/three.module.min.js" } }
 </script>
+<!-- three.js 与后处理插件：modulepreload 让它们和 CSS / 字体并行下载，
+     而不是等 planet.js 执行到动态 import() 才开始（实测能省约 4 秒） -->
+<link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/OutputPass.js">
 <link rel="stylesheet" href="assets/css/main.css?v=25">
-<link rel="stylesheet" href="assets/css/cosmic.css?v=42">
+<link rel="stylesheet" href="assets/css/cosmic.css?v=48">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <script>
 var _hmt = _hmt || [];
@@ -100,7 +107,7 @@ s.parentNode.insertBefore(hm, s);
       </div>
 
       <div class="hud hud-tl">
-        <span class="hud-line"><span class="hud-dot"></span><b>PORTFOLIO</b> / 2027</span>
+        <span class="hud-line"><span class="hud-dot"></span><b>PORTFOLIO</b> / <span class="year">2026</span></span>
         <span class="hud-line">LAI ZHENXIONG · SYS.ONLINE</span>
       </div>
       <div class="hud hud-tr">
@@ -121,10 +128,10 @@ s.parentNode.insertBefore(hm, s);
         <div class="hero-copy">
         <p class="hero-eyebrow"><i></i><span data-i18n data-en="Embedded · IoT · Full-stack">嵌入式 · IoT · 全栈</span></p>
         <h1 class="hero-title">
-          <span class="line"><span class="line-in" data-i18n data-en="From a single chip,">从一颗芯片，</span></span>
-          <span class="line"><span class="line-in" data-i18n data-en='to an entire <em class="word-hot">universe.</em>'>长出一个<em class="word-hot">宇宙。</em></span></span>
+          <span class="line"><span class="line-in" data-i18n data-en="From hardware to cloud,">从硬件到云端，</span></span>
+          <span class="line"><span class="line-in" data-i18n data-en='delivered by <em class="word-hot">one engineer.</em>'><em class="word-hot">一个人</em>交付。</span></span>
         </h1>
-        <p class="hero-lead" data-i18n data-en="Zhenxiong Lai — embedded / IoT full-stack. Circuits, firmware, cloud, apps: <b>one person</b> turning ideas into machines that actually run.">赖振雄，嵌入式 / IoT 全栈。电路、固件、云端、App——<b>一个人</b>，把想法做成能跑的东西。</p>
+        <p class="hero-lead" data-i18n data-en="Zhenxiong Lai — IoT engineering, class of 2027. Four projects taken from schematic to deployment, with the <b>hardware, firmware, cloud and app</b> all written in-house.">赖振雄，物联网工程 2027 届。四个项目从原理图做到上线，<b>硬件、固件、云端、App</b> 全部自己写。</p>
         <div class="hero-cta">
           <a class="btn-cosmic" href="#orbit" data-cursor="hot" data-label="ENTER"><span data-i18n data-en="Enter the orbit">进入作品轨道</span><i>↓</i></a>
           <a class="btn-ghost-cosmic" href="about.html"><span data-i18n data-en="About me">关于我</span><i>↗</i></a>
@@ -177,8 +184,8 @@ s.parentNode.insertBefore(hm, s);
       <div class="cx-head">
         <div class="cx-head-main rv">
           <p class="cx-no"><b>01</b><span>ORBIT / 作品轨道</span></p>
-          <h2 class="cx-h2" data-i18n data-en='Six things, each in its own <em>orbit.</em>'>六件东西，各有各的<em>轨道。</em></h2>
-          <p class="cx-sub" data-i18n data-en="Drag the map, light up a planet. Not a wall of thumbnails — a system you can explore, and every planet opens a full breakdown.">拖动星图，点亮一颗星球。不是缩略图墙，是一套能探索的系统——每一颗都能点开看完整拆解。</p>
+          <h2 class="cx-h2" data-i18n data-en='Six projects. <em>One stack.</em>'>六个项目，<em>同一套技术栈。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Drag the map to pick a project. Click any planet for the technical detail and the measured data.">拖动星图选择项目，点任意一颗看技术细节与实测数据。</p>
         </div>
         <div class="cx-side rv" data-d="2">
           <span>DRAG / ROTATE</span>
@@ -243,8 +250,8 @@ s.parentNode.insertBefore(hm, s);
       <div class="cx-head">
         <div class="cx-head-main rv">
           <p class="cx-no"><b>02</b><span>ARCHIVE / 作品档案</span></p>
-          <h2 class="cx-h2" data-i18n data-en='The receipts. All of them <em>open.</em>'>证据在这里，<em>全部可点开。</em></h2>
-          <p class="cx-sub" data-i18n data-en="Four projects, one internship delivery, one AI toolchain. No percentages, no mock data — measurements, test cases and build logs.">四个项目、一次实习交付、一条 AI 工具链。不写百分比、不摆演示数据——只有实测、用例和迭代记录。</p>
+          <h2 class="cx-h2" data-i18n data-en='Project archive — every entry <em>opens.</em>'>项目档案，<em>全部可点开核实。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Four projects, one internship delivery, one AI toolchain. Each entry carries measured data, test cases and iteration logs.">四个项目、一次实习交付、一条 AI 工具链。每条都附实测数据、测试用例和迭代记录。</p>
         </div>
         <div class="cx-side rv" data-d="2">
           <span>SELECTED WORK</span>
@@ -263,7 +270,7 @@ s.parentNode.insertBefore(hm, s);
       </div>
 
       <div class="cat">
-        <a class="cat-row rv" href="projects/health-assistant.html" data-img="assets/media/p1-device-hero.jpg" data-label="PCB-01">
+        <a class="cat-row rv" href="projects/health-assistant.html" data-img="assets/media/preview/p1-device-hero.webp" data-label="PCB-01">
           <span class="cat-no">01</span>
           <div class="cat-main">
             <h3 data-i18n data-en="Four-parameter Health Monitor + WeChat Mini Program">四参数生理监测终端 + 微信小程序</h3>
@@ -275,7 +282,7 @@ s.parentNode.insertBefore(hm, s);
           <span class="cat-arrow">↗</span>
         </a>
 
-        <a class="cat-row rv" href="projects/iot-llm-platform.html" data-img="assets/media/iot-dashboard.jpg" data-label="IOT-LLM">
+        <a class="cat-row rv" href="projects/iot-llm-platform.html" data-img="assets/media/preview/iot-dashboard.webp" data-label="IOT-LLM">
           <span class="cat-no">02</span>
           <div class="cat-main">
             <h3 data-i18n data-en="IoT Access and AI Diagnosis Platform">IoT 设备接入与智能诊断平台</h3>
@@ -287,7 +294,7 @@ s.parentNode.insertBefore(hm, s);
           <span class="cat-arrow">↗</span>
         </a>
 
-        <a class="cat-row rv" href="projects/infusion-monitor.html" data-img="assets/media/p2-cover.jpg" data-label="±0.1 G">
+        <a class="cat-row rv" href="projects/infusion-monitor.html" data-img="assets/media/preview/p2-cover.webp" data-label="±0.1 G">
           <span class="cat-no">03</span>
           <div class="cat-main">
             <h3 data-i18n data-en="Infusion Status Monitor">输液状态无线监测装置</h3>
@@ -299,7 +306,7 @@ s.parentNode.insertBefore(hm, s);
           <span class="cat-arrow">↗</span>
         </a>
 
-        <a class="cat-row rv" href="projects/smart-fridge.html" data-img="assets/media/sf-cover.jpg" data-label="92 SEC">
+        <a class="cat-row rv" href="projects/smart-fridge.html" data-img="assets/media/preview/sf-cover.webp" data-label="92 SEC">
           <span class="cat-no">04</span>
           <div class="cat-main">
             <h3 data-i18n data-en="SmartFridge — Food Management App">SmartFridge 智能冰箱 App</h3>
@@ -311,7 +318,7 @@ s.parentNode.insertBefore(hm, s);
           <span class="cat-arrow">↗</span>
         </a>
 
-        <a class="cat-row rv" href="https://github.com/Beiyiovo/leave-management" target="_blank" rel="noopener" data-img="assets/media/oa-cover.jpg" data-label="OA / JAVA">
+        <a class="cat-row rv" href="https://github.com/Beiyiovo/leave-management" target="_blank" rel="noopener" data-img="assets/media/preview/oa-cover.webp" data-label="OA / JAVA">
           <span class="cat-no">05</span>
           <div class="cat-main">
             <h3 data-i18n data-en="OA Leave Management System">OA 请假管理系统</h3>
@@ -323,7 +330,7 @@ s.parentNode.insertBefore(hm, s);
           <span class="cat-arrow">↗</span>
         </a>
 
-        <a class="cat-row rv" href="lab.html" data-img="assets/media/iot-ai.jpg" data-label="LAB">
+        <a class="cat-row rv" href="lab.html" data-img="assets/media/preview/iot-ai.webp" data-label="LAB">
           <span class="cat-no">06</span>
           <div class="cat-main">
             <h3 data-i18n data-en="AI Lab — models, agents, experiments">AI 实验室 · 模型、Agent 与实验</h3>
@@ -354,8 +361,8 @@ s.parentNode.insertBefore(hm, s);
       <div class="cx-head">
         <div class="cx-head-main rv">
           <p class="cx-no"><b>03</b><span>STACK / 技术栈</span></p>
-          <h2 class="cx-h2" data-i18n data-en='No percentages. Point at the <em>project.</em>'>不列百分比，只列<em>落点。</em></h2>
-          <p class="cx-sub" data-i18n data-en="Every line below has been used in a shipped project. The proof is on the project pages, not in a progress bar.">下面每一条都在成品里用过；证据在项目页，不在一根进度条里。</p>
+          <h2 class="cx-h2" data-i18n data-en='The stack — and where each item was <em>used.</em>'>技术栈，<em>列出每一项用在哪里。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Every item below was used in a delivered project. See the project page for how it was applied.">下列每一项都在交付的项目里实际用过，具体用法见对应项目页。</p>
         </div>
         <div class="cx-side rv" data-d="2">
           <span>FULL PIPELINE</span>
@@ -429,12 +436,12 @@ s.parentNode.insertBefore(hm, s);
       <div class="trace-top">
         <div class="cx-head-main rv">
           <p class="cx-no"><b>04</b><span>TRACE / 轨迹</span></p>
-          <h2 class="cx-h2" data-i18n data-en='Every step left a <em>light.&lt;/em&gt;'>每一步，都留了一点<em>光。</em></h2>
-          <p class="cx-sub" data-i18n data-en="A light runs the path and every milestone lights up as you scroll. One line, from 2023 to today.">光点沿轨迹前行，走过的节点会亮起来；这条线，从 2023 一直走到今天。</p>
+          <h2 class="cx-h2" data-i18n data-en='Every step since <em>enrolment.</em>'>从入学到现在的<em>每一步。</em></h2>
+          <p class="cx-sub" data-i18n data-en="Scroll to move along the timeline. Each node shows what was being built or studied at that point.">滚动页面沿时间线推进，每个节点显示当时在做的项目或课程。</p>
         </div>
 
         <div class="trace-reader rv" id="traceReader" data-d="2">
-          <div class="tr-meta"><span class="tr-count"><b>01</b> / 07</span><span class="tr-flag" data-i18n data-en="Milestone">节点</span></div>
+          <div class="tr-meta"><span class="tr-count"><b>01</b> / <span class="tr-total">08</span></span><span class="tr-flag" data-i18n data-en="Milestone">节点</span></div>
           <div class="tr-panel">
             <span class="tr-date">2023.09</span>
             <h3 data-i18n data-en="Enrolled — IoT Engineering">入学 · 物联网工程</h3>
@@ -447,43 +454,48 @@ s.parentNode.insertBefore(hm, s);
     <div class="trace-stage" id="traceStage">
       <canvas id="traceCanvas" aria-hidden="true"></canvas>
       <div class="trace-nodes" id="traceNodes">
-        <article class="tr-node" style="left:8%;top:79%" data-t="0.045" data-x="8" data-y="79" data-side="up">
+        <article class="tr-node" style="left:7%;top:79%" data-t="0" data-x="7" data-y="79" data-side="up">
           <span class="tr-year">2023.09</span>
           <h3 data-i18n data-en="Enrolled — IoT Engineering">入学 · 物联网工程</h3>
           <p data-i18n data-en="Guilin University of Information Technology, School of Electronic Engineering. Four years begin here.">桂林信息科技学院 · 电子工程学院。四年从这里开始。</p>
         </article>
-        <article class="tr-node" style="left:21%;top:66%" data-t="0.19" data-x="21" data-y="66" data-side="down">
+        <article class="tr-node" style="left:18%;top:68%" data-t="0" data-x="18" data-y="68" data-side="down">
           <span class="tr-year">2024.01 – 11</span>
           <h3 data-i18n data-en="Sensor nodes &amp; line-test scripts">低功耗传感节点与产线测试脚本</h3>
           <p data-i18n data-en="Python/PySerial automated test scripts; MQTT uplink frames verified packet by packet in Wireshark.">Python/PySerial 自动化测试脚本；用 Wireshark 逐包核对 MQTT 上行报文。</p>
         </article>
-        <article class="tr-node" style="left:34%;top:71%" data-t="0.33" data-x="34" data-y="71" data-side="up">
+        <article class="tr-node" style="left:30%;top:73%" data-t="0" data-x="30" data-y="73" data-side="up">
           <span class="tr-year">2025.06 – 2026.02</span>
           <h3 data-i18n data-en="Multi-protocol edge gateway">多协议物联网边缘网关</h3>
           <p data-i18n data-en="ESP8266 and ZigBee CC2530 access, power design and bring-up on embedded Linux.">ESP8266 与 ZigBee CC2530 接入、供电设计，在嵌入式 Linux 上跑通。</p>
         </article>
-        <article class="tr-node" style="left:47%;top:52%" data-t="0.47" data-x="47" data-y="52" data-side="down">
+        <article class="tr-node" style="left:41%;top:56%" data-t="0" data-x="41" data-y="56" data-side="down">
           <span class="tr-year">2026.07</span>
           <h3 data-i18n data-en="Java intern — Dihua, 4 weeks">江西迪华 · Java 开发实习</h3>
           <p data-i18n data-en="Delivered an OA leave-management system solo; fixed 5 defect classes; 15 test cases executed.">独立交付 OA 请假系统；修 5 类缺陷；15 条用例全部执行。</p>
         </article>
-        <article class="tr-node" style="left:60%;top:58%" data-t="0.61" data-x="60" data-y="58" data-side="up">
+        <article class="tr-node" style="left:53%;top:61%" data-t="0" data-x="53" data-y="61" data-side="up">
           <span class="tr-year">2026.09 – 11</span>
           <h3 data-i18n data-en="Thesis — health monitor">毕业设计 · 四参数终端</h3>
-          <p data-i18n data-en="Hardware, firmware, cloud link, Android app and mini program — all verified on real devices.">硬件 → 固件 → 云端 → Android + 小程序，全部实机跑通并实测验证。</p>
+          <p data-i18n data-en="Hardware, firmware, cloud link and Android client — all verified on real devices.">硬件 → 固件 → 云端 → Android 客户端，全部实机跑通并实测验证。</p>
         </article>
-        <article class="tr-node" style="left:73%;top:37%" data-t="0.75" data-x="73" data-y="37" data-side="down">
+        <article class="tr-node" style="left:64%;top:44%" data-t="0" data-x="64" data-y="44" data-side="down">
           <span class="tr-year">2026.10</span>
           <h3 data-i18n data-en="Commissioned — infusion monitor">受托开发 · 输液监测</h3>
           <p data-i18n data-en="Weighing plus drop-rate sensing; calibration re-checked to ±0.1 g across 13 firmware builds.">称重加滴速检测；13 段固件迭代后，标定复核到 ±0.1 g。</p>
         </article>
-        <article class="tr-node" style="left:88%;top:21%" data-t="0.9" data-x="88" data-y="21" data-side="up">
+        <article class="tr-node" style="left:76%;top:33%" data-t="0" data-x="76" data-y="33" data-side="up">
+          <span class="tr-year">2026.11</span>
+          <h3 data-i18n data-en="WeChat mini program — full stack">微信小程序 · 全栈</h3>
+          <p data-i18n data-en="Native WXML / WXSS / JS, no third-party UI or chart library. Four pages, two data paths (LAN TCP direct and cloud relay), dual-axis charts drawn on Canvas 2D, 37/37 protocol tests passing.">原生 WXML / WXSS / JS，不引第三方 UI 与图表库。四个页面，局域网 TCP 直连与云中转两条取数链路，Canvas 2D 自绘双 Y 轴折线，37 项协议单测全过。</p>
+        </article>
+        <article class="tr-node" style="left:88%;top:20%" data-t="0" data-x="88" data-y="20" data-side="up">
           <span class="tr-year">2026.11</span>
           <h3 data-i18n data-en="Open source &amp; this site">开源 · 与这个站点</h3>
           <p data-i18n data-en="iot-llm-platform goes open source; the portfolio you are reading ships in the same session.">iot-llm-platform 开源；你正在读的这个站点，也在同一条流水线里上线。</p>
         </article>
       </div>
-      <span class="trace-tag" aria-hidden="true"><i></i>07 NODES · 2023—2026</span>
+      <span class="trace-tag" aria-hidden="true"><i></i>08 NODES · 2023—2026</span>
       <div class="trace-axis" aria-hidden="true"><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
     </div>
   </section>
@@ -497,9 +509,9 @@ s.parentNode.insertBefore(hm, s);
         <div class="tx-grid">
           <div>
             <p class="cx-no"><b>05</b><span>TRANSMIT / 联系</span></p>
-            <h2 class="tx-h2" data-i18n data-en='The next device could be <em>ours.</em>'>下一台设备，<em>也许我们一起做。</em></h2>
+            <h2 class="tx-h2" data-i18n data-en='Open to embedded / IoT roles — <em>get in touch.</em>'>在找嵌入式 / IoT 岗位，<em>欢迎联系。</em></h2>
             <a class="tx-mail" href="mailto:2804627817@qq.com?subject=Hello%20from%20your%20portfolio">2804627817@qq.com<i>↗</i></a>
-            <p class="tx-note" data-i18n data-en="Class of 2027 — looking for embedded / IoT / full-stack roles in Hangzhou. A full resume is one message away.">2027 年毕业，在杭州找嵌入式 / IoT / 全栈的岗位。完整简历，来信即回。</p>
+            <p class="tx-note" data-i18n data-en="Class of 2027, IoT engineering. Target city Hangzhou; embedded / IoT / full-stack. Ask for the full resume by email.">2027 届，物联网工程。目标城市杭州，方向嵌入式 / IoT / 全栈。完整简历可邮件索取。</p>
             <ul class="tx-meta">
               <li data-i18n data-en="Guilin Institute of Information Technology · IoT Engineering">桂林信息科技学院 · 物联网工程</li>
               <li data-i18n data-en="CET-4 453 · GPA 3.2 / top 8%">CET-4 453 · GPA 3.2 / 前 8%</li>
@@ -544,34 +556,39 @@ s.parentNode.insertBefore(hm, s);
         <a href="mailto:2804627817@qq.com">2804627817@qq.com</a>
         <a href="https://github.com/Beiyiovo" target="_blank" rel="noopener">github.com/Beiyiovo</a>
       </nav>
+      <div class="f-col">
+        <h4 data-i18n data-en="Credentials">资质</h4>
+        <span data-i18n data-en="CET-4 · 453 (2025.06)">英语 CET-4 · 453 分（2025.06）</span>
+        <span data-i18n data-en="Alibaba Cloud LLM Engineer ACA">阿里云大模型工程师 ACA</span>
+        <span data-i18n data-en="GPA 3.2 / 4.0 · top 8%">GPA 3.2 / 4.0 · 专业排名前 8%</span>
+      </div>
     </div>
     <div class="foot-name" aria-hidden="true"><span>LAI</span><span>ZHENXIONG</span></div>
-    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS / WebGL · Hosted on GitHub Pages">手写 HTML / CSS / JS / WebGL · 托管于 GitHub Pages</span><br><span data-i18n data-en="3D: three.js r170 (MIT) · Earth textures: NASA Blue Marble / Black Marble (public domain) · Photo sphere band: ported from ReactBits DomeGallery (MIT + Commons Clause) · Earth shading: ported from Aceternity 3D Globe (Aceternity License)">3D 渲染：three.js r170（MIT）· 地球贴图：NASA Blue Marble / Black Marble（公有领域）· 照片球带：移植自 ReactBits DomeGallery（MIT + Commons Clause）· 地球着色：移植自 Aceternity 3D Globe（Aceternity License）</span></p>
+    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS / WebGL · Hosted on GitHub Pages">手写 HTML / CSS / JS / WebGL · 托管于 GitHub Pages</span><br><span data-i18n data-en="Third-party components and licences are listed on the AI Lab page.">第三方组件与授权清单见 AI 实验室页。</span></p>
   </div>
 </footer>
 
 <div class="dome-viewer" id="domeViewer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="作品照片预览">
-  <div class="dome-viewer-card">
-    <button class="dome-viewer-close" type="button" aria-label="关闭">✕</button>
+  <button class="dome-viewer-close" type="button" aria-label="关闭">✕</button>
+  <figure class="dome-viewer-fig">
     <img class="dome-viewer-img" src="" alt="">
-    <div class="dome-viewer-meta">
-      <div>
-        <span class="dome-viewer-tag"></span>
-        <h3 class="dome-viewer-title"></h3>
-      </div>
-      <a class="dome-viewer-link" href="#" data-cursor="hot" data-label="OPEN"><span data-i18n data-en="Open the full breakdown">打开完整拆解</span><i>↗</i></a>
-    </div>
-  </div>
+    <figcaption class="dome-viewer-cap">
+      <span class="dome-viewer-tag"></span>
+      <h3 class="dome-viewer-title"></h3>
+    </figcaption>
+    <a class="dome-viewer-link" href="#" data-cursor="hot" data-label="OPEN"><span data-i18n data-en="Open the full breakdown">打开完整拆解</span><i>↗</i></a>
+  </figure>
 </div>
 
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="assets/js/app.js?v=25"></script>
-<script src="assets/js/planet.js?v=102"></script>
-<script src="assets/js/visuals.js?v=30"></script>
-<script src="assets/js/cosmic.js?v=7"></script>
+<script src="assets/js/planet.js?v=103"></script>
+<script src="assets/js/visuals.js?v=32"></script>
+<script src="assets/js/cosmic.js?v=8"></script>
 <script src="assets/js/dome.js?v=7"></script>
 <script src="assets/js/analytics.js?v=25"></script>
+<script src="assets/js/sw-register.js?v=1"></script>
 <script>
 /* 兜底：任何脚本异常时，3 秒后强制显示内容 */
 setTimeout(function () {

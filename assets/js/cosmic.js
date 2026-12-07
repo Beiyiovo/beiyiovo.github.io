@@ -537,12 +537,45 @@
     var rows = Array.prototype.slice.call(d.querySelectorAll('.cat-row'));
     if (!rows.length) return;
     var tx = 0, ty = 0, x = 0, y = 0, on = false;
+    var current = '';
+
+    /* 预览图预加载：鼠标移上去之前就把 6 张小图下完，
+       否则第一次悬停要等原图（合计约 900 KB）下载，切换会卡顿。
+       小图在 assets/media/preview/，合计约 110 KB。 */
+    var preloaded = false;
+    function preload() {
+      if (preloaded) return;
+      preloaded = true;
+      rows.forEach(function (row) {
+        var src = row.getAttribute('data-img');
+        if (!src) return;
+        var i = new Image();
+        i.decoding = 'async';
+        i.src = src;
+      });
+    }
+    var sec = d.getElementById('projects');
+    if (sec && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (ents, obs) {
+        if (ents[0].isIntersecting) { preload(); obs.disconnect(); }
+      }, { rootMargin: '700px 0px' }).observe(sec);
+    } else {
+      preload();
+    }
 
     rows.forEach(function (row) {
       row.addEventListener('mouseenter', function () {
         var src = row.getAttribute('data-img');
         if (!src) return;
-        img.src = src;
+        /* 同一张图不重复赋值，避免闪烁 */
+        if (src !== current) {
+          current = src;
+          img.classList.remove('swap');
+          img.src = src;
+          /* 强制重排后加回动画类，让换图有淡入而不是硬切 */
+          void img.offsetWidth;
+          img.classList.add('swap');
+        }
         label.textContent = row.getAttribute('data-label') || '';
         on = true;
         box.classList.add('on');
