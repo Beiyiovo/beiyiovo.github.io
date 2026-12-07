@@ -423,10 +423,15 @@
     };
     img.src = 'assets/media/cosmos/2k_sun_pot.jpg';
 
-    var earthReady = false, earthLoading = false;
+    var earthReady = false, earthLoading = false, earthCbs = [];
+    function flushEarth() {
+      var q = earthCbs; earthCbs = [];
+      for (var k = 0; k < q.length; k++) { try { q[k](); } catch (e) {} }
+    }
     function loadEarth(cb) {
-      if (earthReady) { if (cb) cb(); return; }
-      if (earthLoading) { if (cb) setTimeout(cb, 900); return; }
+      if (cb) earthCbs.push(cb);
+      if (earthReady) { flushEarth(); return; }
+      if (earthLoading) return;
       earthLoading = true;
       var i = new Image();
       i.onload = function () {
@@ -437,7 +442,7 @@
           texSetup(texE);
         } catch (e) {}
         earthReady = true; earthLoading = false;
-        if (cb) cb();
+        flushEarth();
       };
       i.onerror = function () { earthLoading = false; };
       i.src = 'assets/media/cosmos/earth_pot.jpg';
