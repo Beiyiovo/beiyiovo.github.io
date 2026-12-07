@@ -19,8 +19,9 @@ WebGL shader (assets/js/planet.js); the source images are never shown as-is.
   1536x768 texture was incomplete and sampled as black. Same source and
   license as above (Solar System Scope, CC BY 4.0).
 
-2k_earth_pot.jpg
-  Earth day map (equirectangular, 2048x1024), used only by the optional
-  ?earth=1 preview of the hero orb.
+earth_pot.jpg
+  Earth day map (equirectangular, 1024x512), used only by the optional
+  ?earth=1 preview of the hero orb. Downscaled from the 2048x1024 source
+  to keep the preview payload small.
   Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
   License: CC BY 4.0, same source and attribution as the star texture.

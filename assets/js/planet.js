@@ -430,7 +430,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       } catch (e) {}
     };
-    img.src = EARTH ? 'assets/media/cosmos/2k_earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
+    img.src = EARTH ? 'assets/media/cosmos/earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
 
     bufs.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, sph.pos, gl.STATIC_DRAW);
     bufs.nor = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nor); gl.bufferData(gl.ARRAY_BUFFER, sph.nor, gl.STATIC_DRAW);
