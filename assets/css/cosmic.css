@@ -199,21 +199,43 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
 /* 土星环：远侧弧画在球后、近侧弧画在球前，两者合成完整闭合的一圈 */
-.star-ring, .star-ring-front, .star-sats {
+.star-ring, .star-ring-front {
   position: absolute; left: 50%; top: 50%; pointer-events: none;
   width: 104%; height: 104%;
   transform: translate(-50%, -50%);
   overflow: visible;
 }
+/* 地球模式加载提示：贴图到位前给明确反馈，避免看起来像坏球 */
+.earth-hint {
+  position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
+  z-index: 6; pointer-events: none; white-space: nowrap;
+  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.22em;
+  color: rgba(205, 228, 255, 0.78); text-transform: uppercase;
+  opacity: 0; transition: opacity 0.4s;
+}
+.core-wrap.earth-loading .earth-hint { opacity: 1; animation: hintPulse 1.6s ease-in-out infinite; }
+/* 地球贴图未就绪时，用 .core 里的静态地球垫底，WebGL 画布先淡出，避免出现黑球 */
+.core-wrap.has-3d.earth-loading .core { display: block; }
+.core-wrap.has-3d.earth-loading .planet-canvas { opacity: 0; transition: opacity 0.5s; }
+
+/* 地球模式：静态渲染球面 + 土星环（不跑 WebGL） */
+.core-wrap.earth-mode .core {
+  background: transparent url("../media/cosmos/earth-hero.webp") center / contain no-repeat;
+  box-shadow: 0 0 70px rgba(90, 170, 255, 0.32), 0 0 190px rgba(120, 90, 255, 0.16);
+}
+.core-wrap.earth-mode .core-halo { opacity: 0; }
+.core-wrap.earth-mode .ring-system,
+.core-wrap.earth-mode .sat { display: none; }
+.core-wrap.earth-mode .star-ring,
+.core-wrap.earth-mode .star-ring-front { display: block; }
+@keyframes hintPulse { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
+
 .star-ring { z-index: 1; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.26)); }
 .star-ring-front { z-index: 4; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.22)); }
-.star-sats { z-index: 5; }
 .core-wrap.has-3d .star-ring,
 .core-wrap.has-3d .star-ring-front,
-.core-wrap.has-3d .star-sats { display: block; }
 .core-wrap:not(.has-3d) .star-ring,
-.core-wrap:not(.has-3d) .star-ring-front,
-.core-wrap:not(.has-3d) .star-sats { display: none; }
+.core-wrap:not(.has-3d) .star-ring-front { display: none; }
 
 /* 环上冰粒碎屑：错峰明暗闪烁，模拟环内冰块反射 */
 .ring-sparks circle {
@@ -225,14 +247,6 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   to { filter: drop-shadow(0 0 4px rgba(205, 232, 255, 0.95)) brightness(1.45); }
 }
 
-/* 环外小卫星 */
-.star-sats .sat-dot { animation: satPulse 4.8s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
-.star-sats .sat-glow { fill: rgba(160, 210, 255, 0.05); }
-.star-sats .sat-core {
-  fill: #f4f9ff;
-  filter: drop-shadow(0 0 3px rgba(200, 230, 255, 0.95)) drop-shadow(0 0 9px rgba(120, 180, 255, 0.55));
-}
-@keyframes satPulse { from { opacity: 0.55; } to { opacity: 1; } }
 
 /* 星穹光尘：铺在首屏天空背景层，缓慢漂移 + 呼吸闪烁 */
 .sky-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -252,10 +266,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 @keyframes dustTwinkle { from { opacity: 0.28; } to { opacity: 1; } }
 
 html.static .sky-dust i,
-html.static .ring-sparks circle,
-html.static .star-sats .sat-dot { animation: none; }
+html.static .ring-sparks circle { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sky-dust i, .ring-sparks circle, .star-sats .sat-dot { animation: none; }
+  .sky-dust i, .ring-sparks circle { animation: none; }
 }
 .core-wrap.has-3d::before {
   content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;

@@ -19,9 +19,9 @@ WebGL shader (assets/js/planet.js); the source images are never shown as-is.
   1536x768 texture was incomplete and sampled as black. Same source and
   license as above (Solar System Scope, CC BY 4.0).
 
-earth_pot.jpg
-  Earth day map (equirectangular, 1024x512), used only by the optional
-  ?earth=1 preview of the hero orb. Downscaled from the 2048x1024 source
-  to keep the preview payload small.
+earth-hero.webp
+  Earth sphere baked offline for the ?earth=1 static hero mode: the 1024x512
+  equirectangular day map is projected orthographically with simple lambert
+  shading and an atmosphere rim, then saved as 512x512 WebP with alpha.
   Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
   License: CC BY 4.0, same source and attribution as the star texture.

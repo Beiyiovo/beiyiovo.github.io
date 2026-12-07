@@ -119,22 +119,29 @@
     '  float cloud = fbm(p * 6.8 + vec3(t * 0.10, 0.0, -t * 0.06));',
     '  float blob = 1.0 - abs(fbm(p * 4.8 + vec3(t * 0.09, 0.0, -t * 0.07)) * 2.0 - 1.0);',
     '  blob = pow(clamp(blob, 0.0, 1.0), 1.9);',
-    '  float fine = noise(p * 78.0 + vec3(t * 0.24, -t * 0.17, 0.0));',
-    '  float web = pow(clamp(1.0 - abs(fine * 2.0 - 1.0), 0.0, 1.0), 1.8);',
-    '  float flare = pow(smoothstep(0.74, 0.97, fbm(p * 5.0 + vec3(t * 0.05, 2.7, -t * 0.03))), 4.0);',
+    '  float fine = noise(p * 86.0 + vec3(t * 0.24, -t * 0.17, 0.0));',
+    '  float web = pow(clamp(1.0 - abs(fine * 2.0 - 1.0), 0.0, 1.0), 1.9);',
+    '  float flare = pow(smoothstep(0.70, 0.96, fbm(p * 5.0 + vec3(t * 0.05, 2.7, -t * 0.03))), 4.0);',
+    '  vec3 gp = floor(p * 40.0);',
+    '  float ghs = hash(gp);',
+    '  float gcell = clamp(1.0 - length(fract(p * 40.0) - 0.5) * 2.4, 0.0, 1.0);',
+    '  float sparkle = step(0.94, ghs) * pow(gcell, 1.6);',
+    '  float twinkle = 0.55 + 0.45 * sin(uTime * 2.1 + ghs * 6.283);',
+
     '  float base_s = 0.46 + (L - 0.5) * 0.20 + (cloud - 0.5) * 0.30;',
-    '  vec3 deep = vec3(0.010, 0.030, 0.150);',
-    '  vec3 base = vec3(0.038, 0.120, 0.500);',
+    '  vec3 deep = vec3(0.012, 0.034, 0.170);',
+    '  vec3 base = vec3(0.042, 0.132, 0.640);',
     '  vec3 col = mix(deep, base, smoothstep(0.34, 0.72, base_s));',
-    '  col += vec3(0.15, 0.31, 0.70) * blob * 0.30;',
-    '  col += vec3(0.18, 0.36, 0.92) * web * 0.20;',
-    '  col += vec3(0.55, 0.80, 1.00) * flare * 0.78;',
+    '  col += vec3(0.15, 0.32, 0.72) * blob * 0.36;',
+    '  col += vec3(0.20, 0.39, 0.92) * web * 0.24;',
+    '  col += vec3(0.55, 0.80, 1.00) * flare * 1.05;',
+    '  col += vec3(0.70, 0.88, 1.00) * sparkle * twinkle * 1.05;',
     '  float mu = max(dot(N, V), 0.0);',
-    '  col *= 0.64 + 0.36 * pow(mu, 0.6);',
-    '  float fres = pow(1.0 - mu, 2.6);',
-    '  float rim = pow(1.0 - mu, 8.0);',
-    '  col += vec3(0.26, 0.56, 1.00) * fres * 1.00;',
-    '  col += vec3(0.44, 0.72, 1.00) * rim * 2.30;',
+    '  col *= 0.70 + 0.30 * pow(mu, 0.6);',
+    '  float fres = pow(1.0 - mu, 2.2);',
+    '  float rim = pow(1.0 - mu, 6.0);',
+    '  col += vec3(0.28, 0.58, 1.00) * fres * 1.25;',
+    '  col += vec3(0.46, 0.74, 1.00) * rim * 2.05;',
     '  vec3 arcDir = normalize(vec3(0.60, 0.70, 0.38));',
     '  float arcA = smoothstep(0.78, 0.99, dot(N, arcDir));',
     '  col += vec3(0.68, 0.88, 1.00) * arcA * (0.22 + rim * 2.0);',
@@ -378,14 +385,19 @@
   }
 
   function create(canvas) {
+    /* 地球模式：用离线渲染的静态球面图，不跑 WebGL（避免慢网/纹理上传问题），星环与星穹由 CSS/SVG 负责 */
+    if (location.search.indexOf('earth=1') > -1) {
+      var w = document.getElementById('coreWrap');
+      if (w) w.classList.add('earth-mode');
+      return null;
+    }
     var gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true });
     if (!gl) return null;
 
     var EARTH = location.search.indexOf('earth=1') > -1;
     var progS, progE, progR, progC, progJ, sph, rng, beamGeo, bufs = {};
     try {
-      progS = program(gl, VS, FS);
-      progE = program(gl, VS, EFS);
+      progS = program(gl, VS, EARTH ? EFS : FS);
       progR = program(gl, RVS, RFS);
       progC = program(gl, CVS, CFS);
       progJ = program(gl, JVS, JFS);
@@ -411,7 +423,13 @@
       return t;
     }
     var tex = texPlaceholder();
-    var texE = texPlaceholder();
+    var texE = (function () {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 0, 0, 255]));
+      texSetup(t);
+      return t;
+    })();
     var img = new Image();
     img.onload = function () {
       try {
@@ -420,23 +438,43 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         texSetup(tex);
       } catch (e) {}
+      if (EARTH) earthHint(false);
     };
-    img.src = 'assets/media/cosmos/2k_sun_pot.jpg';
+    img.src = EARTH ? 'assets/media/cosmos/earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
 
     var earthReady = false, earthLoading = false, earthCbs = [];
     function flushEarth() {
       var q = earthCbs; earthCbs = [];
       for (var k = 0; k < q.length; k++) { try { q[k](); } catch (e) {} }
     }
-    function uploadEarth(img) {
-      try {
-        gl.bindTexture(gl.TEXTURE_2D, texE);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        texSetup(texE);
-      } catch (e) {}
-      earthReady = true; earthLoading = false;
-      flushEarth();
+    function uploadEarth(src) {
+      function push(bmp) {
+        var ok = false;
+        try {
+          /* 经 2D canvas 中转再上传：对 Image/ImageBitmap 都稳定，避免某些环境下直传得到黑纹理 */
+          var cw = bmp.naturalWidth || bmp.width, ch = bmp.naturalHeight || bmp.height;
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          cv.getContext('2d').drawImage(bmp, 0, 0);
+          gl.bindTexture(gl.TEXTURE_2D, texE);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+          texSetup(texE);
+          ok = true;
+          try { console.warn('EARTH_UPLOAD_OK ' + cw + 'x' + ch + ' glerr=' + gl.getError()); } catch (q) {}
+        } catch (e) {
+          ok = false;
+          try { console.error('EARTH_UPLOAD_FAIL ' + (e && e.message)); } catch (q) {}
+        }
+        earthLoading = false;
+        if (ok) { earthReady = true; flushEarth(); }
+      }
+      /* 用 decode() 确保完成解码后再上传 Image 元素（WebGL 对 Image 有专门优化路径） */
+      if (src && typeof src.decode === 'function') {
+        src.decode().then(function () { push(src); }).catch(function () { push(src); });
+      } else {
+        push(src);
+      }
     }
     function loadEarth(cb) {
       if (cb) earthCbs.push(cb);
@@ -473,11 +511,6 @@
       model: gl.getUniformLocation(progS, 'uModel'), time: gl.getUniformLocation(progS, 'uTime'),
       cam: gl.getUniformLocation(progS, 'uCam'), zoom: gl.getUniformLocation(progS, 'uZoom'), tex: gl.getUniformLocation(progS, 'uTex')
     };
-    var uE = {
-      proj: gl.getUniformLocation(progE, 'uProj'), view: gl.getUniformLocation(progE, 'uView'),
-      model: gl.getUniformLocation(progE, 'uModel'), time: gl.getUniformLocation(progE, 'uTime'),
-      cam: gl.getUniformLocation(progE, 'uCam'), zoom: gl.getUniformLocation(progE, 'uZoom'), tex: gl.getUniformLocation(progE, 'uTex')
-    };
     var uR = {
       proj: gl.getUniformLocation(progR, 'uProj'), view: gl.getUniformLocation(progR, 'uView'),
       model: gl.getUniformLocation(progR, 'uModel'), time: gl.getUniformLocation(progR, 'uTime')
@@ -510,7 +543,12 @@
     var auto = 1, zoom = 1;
 
     /* 星球模式：blue（蓝超巨星，默认） / earth（地球，点击按钮懒加载后再切） */
-    var mode = 'blue';
+    var mode = EARTH ? 'earth' : 'blue';
+    function earthHint(on) {
+      var w = document.getElementById('coreWrap');
+      if (!w) return;
+      if (on) w.classList.add('earth-loading'); else w.classList.remove('earth-loading');
+    }
     function applyMode(m) {
       mode = m;
       var b = document.querySelector('.star-mode');
@@ -520,18 +558,11 @@
       }
     }
     function toggleMode() {
-      /* 贴图已就绪就原地切换；否则跳转到 ?earth=1（整页加载更可靠，慢网下也不卡） */
-      if (mode === 'earth' || EARTH) { window.location.href = window.location.pathname; return; }
-      if (earthReady) { applyMode('earth'); return; }
+      if (EARTH) { window.location.href = window.location.pathname; return; }
       window.location.href = '?earth=1';
     }
     if (EARTH) {
-      var eb = document.querySelector('.star-mode');
-      if (eb) eb.setAttribute('busy', '1');
-      loadEarth(function () { applyMode('earth'); });
-    } else {
-      /* 首屏渲染完再偷偷预载地球贴图（约 70KB），点击切换时已就绪 */
-      setTimeout(loadEarth, 1200);
+      earthHint(true);
     }
     applyMode(mode);
     (function () {
@@ -622,9 +653,9 @@
       }
       gl.disable(gl.BLEND);
       gl.depthMask(true);
-      var P = mode === 'earth' ? progE : progS;
-      var U = mode === 'earth' ? uE : uS;
-      var T = mode === 'earth' ? texE : tex;
+      var P = progS;
+      var U = uS;
+      var T = tex;
       gl.useProgram(P);
       gl.uniformMatrix4fv(U.proj, false, proj);
       gl.uniformMatrix4fv(U.view, false, view);
