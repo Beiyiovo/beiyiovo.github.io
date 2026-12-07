@@ -118,38 +118,77 @@
     '  float L = dot(tex, vec3(0.299, 0.587, 0.114));',
     '  float w = fbm(p * 4.5 + vec3(t * 0.08, 0.0, -t * 0.05));',
     '  vec3 pw = normalize(p + (w - 0.5) * 0.12);',
-    '  float n1 = noise(pw * 44.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
-    '  float n2 = noise(pw * 92.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
+    '  float n1 = noise(pw * 42.0 + vec3(t * 0.18, -t * 0.12, 0.0));',
+    '  float n2 = noise(pw * 88.0 + vec3(3.7 - t * 0.22, 1.3 + t * 0.16, -2.1));',
+    '  float n3 = noise(pw * 19.0 + vec3(-1.4 + t * 0.09, 2.6, 0.8 - t * 0.07));',
     '  float crack = 1.0 - abs(n1 * 2.0 - 1.0);',
-    '  crack = pow(clamp(crack, 0.0, 1.0), 2.0);',
+    '  crack = pow(clamp(crack, 0.0, 1.0), 2.2);',
     '  float crystal = 1.0 - abs(n2 * 2.0 - 1.0);',
-    '  crystal = pow(clamp(crystal, 0.0, 1.0), 2.8);',
-    '  float base_s = 0.52 + (L - 0.5) * 0.18 + (w - 0.5) * 0.10;',
-    '  vec3 deep = vec3(0.030, 0.100, 0.430);',
-    '  vec3 base = vec3(0.100, 0.320, 0.900);',
-    '  vec3 col = mix(deep, base, smoothstep(0.28, 0.64, base_s));',
+    '  crystal = pow(clamp(crystal, 0.0, 1.0), 2.6);',
+    '  float web = 1.0 - abs(n3 * 2.0 - 1.0);',
+    '  web = pow(clamp(web, 0.0, 1.0), 2.0);',
+    '  float base_s = 0.52 + (L - 0.5) * 0.16 + (w - 0.5) * 0.14;',
+    '  vec3 deep = vec3(0.028, 0.095, 0.400);',
+    '  vec3 base = vec3(0.100, 0.315, 0.900);',
+    '  vec3 col = mix(deep, base, smoothstep(0.26, 0.62, base_s));',
     '  float mu = max(dot(N, V), 0.0);',
     '  vec3 lightDir = normalize(vec3(0.62, 0.72, 0.32));',
     '  float lit = max(dot(N, lightDir), 0.0);',
     '  float litMask = smoothstep(0.55, 0.95, lit);',
-    '  col += vec3(0.200, 0.410, 0.660) * crack * 0.24 * (1.0 - litMask * 0.70);',
-    '  col += vec3(0.110, 0.230, 0.380) * crystal * 0.16 * (1.0 - litMask * 0.60);',
-    '  col *= 0.50 + 0.72 * pow(lit, 1.05);',
+    '  col += vec3(0.17, 0.34, 0.66) * crack * 0.46 * (1.0 - litMask * 0.12);',
+    '  col += vec3(0.09, 0.20, 0.42) * crystal * 0.22 * (1.0 - litMask * 0.10);',
+    '  col += vec3(0.07, 0.15, 0.32) * web * 0.13;',
+    '  col *= 0.47 + 0.63 * pow(lit, 1.02);',
     '  col *= 0.86 + 0.26 * w;',
-    '  col += vec3(0.10, 0.20, 0.42) * pow(mu, 3.0) * 0.35;',
+    '  col += vec3(0.10, 0.20, 0.42) * pow(mu, 3.0) * 0.32;',
     '  vec3 Hv = normalize(lightDir + V);',
     '  float spec = pow(max(dot(N, Hv), 0.0), 120.0);',
-    '  col += vec3(1.0, 1.0, 1.0) * spec * 0.55;',
+    '  col += vec3(1.0, 1.0, 1.0) * spec * 0.16;',
     '  float specWide = pow(max(dot(N, Hv), 0.0), 6.0);',
-    '  col += vec3(0.55, 0.76, 1.00) * specWide * 0.28;',
+    '  col += vec3(0.55, 0.76, 1.00) * specWide * 0.26;',
     '  float arcRim = pow(1.0 - mu, 3.0) * smoothstep(0.15, 0.90, dot(N, lightDir));',
-    '  col += vec3(0.88, 0.95, 1.00) * arcRim * 1.10;',
+    '  col += vec3(0.88, 0.95, 1.00) * arcRim * 1.06;',
     '  float fres = pow(1.0 - mu, 3.0);',
     '  col += vec3(0.34, 0.64, 1.00) * fres * 0.85;',
     '  float rim = pow(1.0 - mu, 12.0);',
     '  float rimFlame = 0.60 + 0.85 * fbm(p * 22.0 + vec3(0.0, uTime * 0.55, 0.0));',
     '  col += vec3(0.85, 0.95, 1.00) * rim * 2.40 * rimFlame;',
     '  col += vec3(0.45, 0.72, 1.00) * rim * rim * 3.20 * rimFlame;',
+    '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  /* 地球版：白天贴图 + 昼夜明暗 + 海面高光 + 大气蓝边（?earth=1 时启用） */
+  var EFS = [
+    'precision highp float;',
+    'varying vec3 vN;',
+    'varying vec3 vP;',
+    'varying vec2 vUv;',
+    'uniform float uTime;',
+    'uniform vec3 uCam;',
+    'uniform float uZoom;',
+    'uniform sampler2D uTex;',
+    '',
+    'float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
+    'void main(){',
+    '  vec3 N = normalize(vN);',
+    '  vec3 V = normalize(uCam - vP);',
+    '  float mu = max(dot(N, V), 0.0);',
+    '  vec3 lightDir = normalize(vec3(0.62, 0.72, 0.32));',
+    '  float lit = max(dot(N, lightDir), 0.0);',
+    '  vec3 base = texture2D(uTex, vUv).rgb;',
+    '  float day = smoothstep(-0.02, 0.32, lit);',
+    '  vec3 col = base * (0.09 + 1.04 * pow(lit, 1.05));',
+    '  col += base * 0.05;',
+    '  float ocean = clamp((base.b - base.r) * 2.6, 0.0, 1.0);',
+    '  vec3 Hv = normalize(lightDir + V);',
+    '  float spec = pow(max(dot(N, Hv), 0.0), 90.0);',
+    '  col += vec3(0.86, 0.94, 1.00) * spec * ocean * 0.85 * day;',
+    '  float fres = pow(1.0 - mu, 3.2);',
+    '  float atmo = fres * (0.22 + 0.78 * smoothstep(0.0, 0.75, lit));',
+    '  col += vec3(0.30, 0.62, 1.00) * atmo * 1.05;',
+    '  col += vec3(0.20, 0.45, 1.00) * pow(1.0 - mu, 8.0) * 0.55;',
     '  col += (hash(vec3(gl_FragCoord.xy, uTime * 0.7)) - 0.5) / 240.0;',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
@@ -358,9 +397,10 @@
     var gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true });
     if (!gl) return null;
 
+    var EARTH = location.search.indexOf('earth=1') > -1;
     var progS, progR, progC, progJ, sph, rng, beamGeo, bufs = {};
     try {
-      progS = program(gl, VS, FS);
+      progS = program(gl, VS, EARTH ? EFS : FS);
       progR = program(gl, RVS, RFS);
       progC = program(gl, CVS, CFS);
       progJ = program(gl, JVS, JFS);
@@ -390,7 +430,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       } catch (e) {}
     };
-    img.src = 'assets/media/cosmos/2k_sun_pot.jpg';
+    img.src = EARTH ? 'assets/media/cosmos/2k_earth_pot.jpg' : 'assets/media/cosmos/2k_sun_pot.jpg';
 
     bufs.pos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, sph.pos, gl.STATIC_DRAW);
     bufs.nor = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nor); gl.bufferData(gl.ARRAY_BUFFER, sph.nor, gl.STATIC_DRAW);
