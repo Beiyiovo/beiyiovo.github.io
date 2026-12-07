@@ -344,7 +344,7 @@
     vLink.href = proj.href;
     viewer.classList.add('is-open');
     viewer.setAttribute('aria-hidden', 'false');
-    document.documentElement.classList.add('dome-locked');
+    /* 不锁页面滚动：放大只在球带组件框内发生，页面其余部分保持可见可滚 */
     if (vClose) vClose.focus();
   }
 
@@ -352,7 +352,6 @@
     if (!viewer || !viewer.classList.contains('is-open')) return;
     viewer.classList.remove('is-open');
     viewer.setAttribute('aria-hidden', 'true');
-    document.documentElement.classList.remove('dome-locked');
     if (lastFocus) { try { lastFocus.focus(); } catch (e) {} }
   }
 

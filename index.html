@@ -28,7 +28,7 @@
 <link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/UnrealBloomPass.js">
 <link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/OutputPass.js">
 <link rel="stylesheet" href="assets/css/main.css?v=25">
-<link rel="stylesheet" href="assets/css/cosmic.css?v=48">
+<link rel="stylesheet" href="assets/css/cosmic.css?v=50">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <script>
 var _hmt = _hmt || [];
@@ -267,6 +267,19 @@ s.parentNode.insertBefore(hm, s);
         <span class="dome-fade dome-fade--top" aria-hidden="true"></span>
         <span class="dome-fade dome-fade--bottom" aria-hidden="true"></span>
         <p class="dome-hint" data-i18n data-en="DRAG TO ROTATE · CLICK TO OPEN">拖动旋转 · 点击打开</p>
+
+        <!-- 点击瓦片后，在球带组件框内原地放大：页面其余部分保持可见 -->
+        <div class="dome-viewer" id="domeViewer" role="dialog" aria-modal="false" aria-hidden="true" aria-label="作品照片预览">
+          <button class="dome-viewer-close" type="button" aria-label="关闭">✕</button>
+          <figure class="dome-viewer-fig">
+            <img class="dome-viewer-img" src="" alt="">
+            <figcaption class="dome-viewer-cap">
+              <span class="dome-viewer-tag"></span>
+              <h3 class="dome-viewer-title"></h3>
+            </figcaption>
+            <a class="dome-viewer-link" href="#" data-cursor="hot" data-label="OPEN"><span data-i18n data-en="Details">详情</span><i>↗</i></a>
+          </figure>
+        </div>
       </div>
 
       <div class="cat">
@@ -454,42 +467,42 @@ s.parentNode.insertBefore(hm, s);
     <div class="trace-stage" id="traceStage">
       <canvas id="traceCanvas" aria-hidden="true"></canvas>
       <div class="trace-nodes" id="traceNodes">
-        <article class="tr-node" style="left:7%;top:79%" data-t="0" data-x="7" data-y="79" data-side="up">
+        <article class="tr-node" style="left:7%;top:76%" data-t="0" data-x="7" data-y="76" data-side="up">
           <span class="tr-year">2023.09</span>
           <h3 data-i18n data-en="Enrolled — IoT Engineering">入学 · 物联网工程</h3>
           <p data-i18n data-en="Guilin University of Information Technology, School of Electronic Engineering. Four years begin here.">桂林信息科技学院 · 电子工程学院。四年从这里开始。</p>
         </article>
-        <article class="tr-node" style="left:18%;top:68%" data-t="0" data-x="18" data-y="68" data-side="down">
+        <article class="tr-node" style="left:18%;top:72%" data-t="0" data-x="18" data-y="72" data-side="down">
           <span class="tr-year">2024.01 – 11</span>
           <h3 data-i18n data-en="Sensor nodes &amp; line-test scripts">低功耗传感节点与产线测试脚本</h3>
           <p data-i18n data-en="Python/PySerial automated test scripts; MQTT uplink frames verified packet by packet in Wireshark.">Python/PySerial 自动化测试脚本；用 Wireshark 逐包核对 MQTT 上行报文。</p>
         </article>
-        <article class="tr-node" style="left:30%;top:73%" data-t="0" data-x="30" data-y="73" data-side="up">
+        <article class="tr-node" style="left:30%;top:68%" data-t="0" data-x="30" data-y="68" data-side="up">
           <span class="tr-year">2025.06 – 2026.02</span>
           <h3 data-i18n data-en="Multi-protocol edge gateway">多协议物联网边缘网关</h3>
           <p data-i18n data-en="ESP8266 and ZigBee CC2530 access, power design and bring-up on embedded Linux.">ESP8266 与 ZigBee CC2530 接入、供电设计，在嵌入式 Linux 上跑通。</p>
         </article>
-        <article class="tr-node" style="left:41%;top:56%" data-t="0" data-x="41" data-y="56" data-side="down">
+        <article class="tr-node" style="left:41%;top:62%" data-t="0" data-x="41" data-y="62" data-side="down">
           <span class="tr-year">2026.07</span>
           <h3 data-i18n data-en="Java intern — Dihua, 4 weeks">江西迪华 · Java 开发实习</h3>
           <p data-i18n data-en="Delivered an OA leave-management system solo; fixed 5 defect classes; 15 test cases executed.">独立交付 OA 请假系统；修 5 类缺陷；15 条用例全部执行。</p>
         </article>
-        <article class="tr-node" style="left:53%;top:61%" data-t="0" data-x="53" data-y="61" data-side="up">
+        <article class="tr-node" style="left:53%;top:56%" data-t="0" data-x="53" data-y="56" data-side="up">
           <span class="tr-year">2026.09 – 11</span>
           <h3 data-i18n data-en="Thesis — health monitor">毕业设计 · 四参数终端</h3>
           <p data-i18n data-en="Hardware, firmware, cloud link and Android client — all verified on real devices.">硬件 → 固件 → 云端 → Android 客户端，全部实机跑通并实测验证。</p>
         </article>
-        <article class="tr-node" style="left:64%;top:44%" data-t="0" data-x="64" data-y="44" data-side="down">
+        <article class="tr-node" style="left:64%;top:48%" data-t="0" data-x="64" data-y="48" data-side="down">
           <span class="tr-year">2026.10</span>
           <h3 data-i18n data-en="Commissioned — infusion monitor">受托开发 · 输液监测</h3>
           <p data-i18n data-en="Weighing plus drop-rate sensing; calibration re-checked to ±0.1 g across 13 firmware builds.">称重加滴速检测；13 段固件迭代后，标定复核到 ±0.1 g。</p>
         </article>
-        <article class="tr-node" style="left:76%;top:33%" data-t="0" data-x="76" data-y="33" data-side="up">
+        <article class="tr-node" style="left:76%;top:38%" data-t="0" data-x="76" data-y="38" data-side="up">
           <span class="tr-year">2026.11</span>
           <h3 data-i18n data-en="WeChat mini program — full stack">微信小程序 · 全栈</h3>
           <p data-i18n data-en="Native WXML / WXSS / JS, no third-party UI or chart library. Four pages, two data paths (LAN TCP direct and cloud relay), dual-axis charts drawn on Canvas 2D, 37/37 protocol tests passing.">原生 WXML / WXSS / JS，不引第三方 UI 与图表库。四个页面，局域网 TCP 直连与云中转两条取数链路，Canvas 2D 自绘双 Y 轴折线，37 项协议单测全过。</p>
         </article>
-        <article class="tr-node" style="left:88%;top:20%" data-t="0" data-x="88" data-y="20" data-side="up">
+        <article class="tr-node" style="left:88%;top:33%" data-t="0" data-x="88" data-y="33" data-side="down">
           <span class="tr-year">2026.11</span>
           <h3 data-i18n data-en="Open source &amp; this site">开源 · 与这个站点</h3>
           <p data-i18n data-en="iot-llm-platform goes open source; the portfolio you are reading ships in the same session.">iot-llm-platform 开源；你正在读的这个站点，也在同一条流水线里上线。</p>
@@ -564,29 +577,17 @@ s.parentNode.insertBefore(hm, s);
       </div>
     </div>
     <div class="foot-name" aria-hidden="true"><span>LAI</span><span>ZHENXIONG</span></div>
-    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS / WebGL · Hosted on GitHub Pages">手写 HTML / CSS / JS / WebGL · 托管于 GitHub Pages</span><br><span data-i18n data-en="Third-party components and licences are listed on the AI Lab page.">第三方组件与授权清单见 AI 实验室页。</span></p>
+    <p class="fine">© <span class="year">2026</span> 赖振雄 · <span data-i18n data-en="Hand-written HTML / CSS / JS / WebGL · Hosted on GitHub Pages">手写 HTML / CSS / JS / WebGL · 托管于 GitHub Pages</span><br><span data-i18n data-en="Every figure on this page comes from on-device measurement and test logs — each one can be checked on its project page.">本页每个数字都来自实机实测与测试记录，可在对应项目页逐条核对。</span></p>
   </div>
 </footer>
-
-<div class="dome-viewer" id="domeViewer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="作品照片预览">
-  <button class="dome-viewer-close" type="button" aria-label="关闭">✕</button>
-  <figure class="dome-viewer-fig">
-    <img class="dome-viewer-img" src="" alt="">
-    <figcaption class="dome-viewer-cap">
-      <span class="dome-viewer-tag"></span>
-      <h3 class="dome-viewer-title"></h3>
-    </figcaption>
-    <a class="dome-viewer-link" href="#" data-cursor="hot" data-label="OPEN"><span data-i18n data-en="Open the full breakdown">打开完整拆解</span><i>↗</i></a>
-  </figure>
-</div>
 
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="assets/js/app.js?v=25"></script>
 <script src="assets/js/planet.js?v=103"></script>
-<script src="assets/js/visuals.js?v=32"></script>
+<script src="assets/js/visuals.js?v=33"></script>
 <script src="assets/js/cosmic.js?v=8"></script>
-<script src="assets/js/dome.js?v=7"></script>
+<script src="assets/js/dome.js?v=8"></script>
 <script src="assets/js/analytics.js?v=25"></script>
 <script src="assets/js/sw-register.js?v=2"></script>
 <script>

@@ -130,7 +130,12 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 /* 主视觉：真实天体照片 + 星环 */
 .core-wrap {
   position: relative; width: min(76vh, 680px); height: min(76vh, 680px);
-  z-index: 2; pointer-events: none; justify-self: end; margin-right: -2%;
+  z-index: 2; pointer-events: none; justify-self: end;
+  /* 容器有 max-width: 1200px，视口越宽容器右侧的空档越大，星球会缩回中间。
+     超过 1500px 后按比例多往右推一些，让星球在超宽屏上依然贴近右缘
+     （小窗时它就是贴右的，那个观感是对的）。系数 0.16 是按实测标定的：
+     1920px 时星球中心落在视口 70%，2560px 时 69%，星环都不会被裁掉。 */
+  margin-right: calc(-2% - clamp(0px, (100vw - 1500px) * 0.16, 220px));
   will-change: transform;
 }
 /* 无 WebGL 时的兜底星球，也是 three.js 加载完成前用户看到的画面。
@@ -952,16 +957,17 @@ html.static #starfield { display: none; }
 }
 
 /* ---------- 点击放大层：直接铺满的大图 + 右下角跳转链接 ---------- */
+/* ---------- 点击放大：只在球带组件框内原地放大，页面其余部分保持可见 ---------- */
 .dome-viewer {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 120;
+  z-index: 8;
   display: grid;
   place-items: center;
-  padding: 3vh 3vw;
-  background: rgba(2, 4, 12, 0.90);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding: 22px;
+  background: rgba(4, 6, 14, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.24s ease, visibility 0.24s ease;
@@ -971,42 +977,57 @@ html.static #starfield { display: none; }
 .dome-viewer-fig {
   position: relative;
   margin: 0;
-  max-width: 94vw;
-  max-height: 94vh;
-  border-radius: 16px;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(160, 205, 255, 0.20);
+  border: 1px solid rgba(160, 205, 255, 0.22);
   background: #04060d;
-  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  /* 放大动效：从瓦片大小长到满框 */
+  animation: domeZoom 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+@keyframes domeZoom {
+  from { transform: scale(0.72); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.dome-viewer.is-open .dome-viewer-fig { animation-play-state: running; }
+html.static .dome-viewer-fig { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dome-viewer-fig { animation: none; } }
+
 .dome-viewer-img {
   display: block;
   width: auto;
   height: auto;
-  max-width: 94vw;
-  max-height: 94vh;
+  /* 高度上限按 .dome 的实际高度算（桌面 min(74vh,720px) / 移动 min(62vh,520px)），
+     不依赖父级百分比 —— 父级高度是内容撑开的，百分比 max-height 会失效。 */
+  max-width: min(100%, 1100px);
+  max-height: calc(min(74vh, 720px) - 44px);
   object-fit: contain;
   background: #04060d;
 }
-/* 标题叠在图片左下，链接叠在图片右下 —— 都在放大图里面，不占额外高度 */
+/* 标题叠在图片左下，详情链接叠在图片右下 —— 都在放大图里面 */
 .dome-viewer-cap {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  padding: 46px 210px 20px 22px;
-  background: linear-gradient(to top, rgba(2, 4, 12, 0.94) 0%, rgba(2, 4, 12, 0.66) 52%, transparent 100%);
+  padding: 40px 190px 18px 20px;
+  background: linear-gradient(to top, rgba(2, 4, 12, 0.94) 0%, rgba(2, 4, 12, 0.62) 52%, transparent 100%);
   pointer-events: none;
 }
 .dome-viewer-tag {
   display: block;
   font-family: var(--mono);
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgba(111, 230, 255, 0.92);
 }
 .dome-viewer-title {
-  margin: 4px 0 0;
-  font-size: 1rem;
+  margin: 3px 0 0;
+  font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.4;
   color: #eef5ff;
@@ -1014,14 +1035,14 @@ html.static #starfield { display: none; }
 }
 .dome-viewer-link {
   position: absolute;
-  right: 20px; bottom: 20px;
+  right: 18px; bottom: 18px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 20px;
+  padding: 9px 20px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: #06122b;
   background: linear-gradient(135deg, #9fd4ff, #c7b6ff);
   text-decoration: none;
@@ -1032,23 +1053,22 @@ html.static #starfield { display: none; }
 .dome-viewer-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
 .dome-viewer-close {
   position: absolute;
-  top: 2.2vh; right: 2.2vw;
+  top: 16px; right: 16px;
   z-index: 3;
-  width: 38px; height: 38px;
+  width: 36px; height: 36px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 1px solid rgba(160, 205, 255, 0.30);
-  background: rgba(6, 10, 22, 0.88);
+  background: rgba(6, 10, 22, 0.90);
   color: rgba(226, 241, 255, 0.94);
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .dome-viewer-close:hover { background: rgba(30, 50, 96, 0.92); border-color: rgba(170, 220, 255, 0.62); }
 
-html.dome-locked, html.dome-locked body { overflow: hidden; }
 
 /* ---------- 降级：静态 / 减少动效 / 无 CSS 3D → 纯照片网格 ---------- */
 .dome.is-fallback { height: auto; min-height: 0; padding: 20px; }
@@ -1077,14 +1097,14 @@ html.dome-locked, html.dome-locked body { overflow: hidden; }
   .dome { height: min(62vh, 520px); min-height: 340px; margin-bottom: 40px; }
   .dome-img { inset: 5px; border-radius: 9px; }
   .dome-tag { left: 6px; bottom: 6px; font-size: 0.5rem; padding: 2px 5px; }
-  .dome-viewer { padding: 2vh 3vw; }
-  .dome-viewer-fig { max-width: 94vw; max-height: 88vh; }
-  .dome-viewer-img { max-width: 94vw; max-height: 88vh; }
+  .dome-viewer { padding: 12px; }
+  .dome-viewer-fig { max-width: 100%; max-height: 100%; }
+  .dome-viewer-img { max-width: 100%; max-height: calc(min(62vh, 520px) - 24px); }
   /* 窄屏：链接仍然叠在右下角，标题区留出它的宽度 */
-  .dome-viewer-cap { padding: 40px 16px 62px 16px; }
-  .dome-viewer-title { font-size: 0.9rem; }
-  .dome-viewer-link { right: 14px; bottom: 14px; padding: 9px 16px; font-size: 0.78rem; }
-  .dome-viewer-close { top: 1.4vh; right: 3vw; width: 34px; height: 34px; }
+  .dome-viewer-cap { padding: 34px 14px 56px 14px; }
+  .dome-viewer-title { font-size: 0.86rem; }
+  .dome-viewer-link { right: 12px; bottom: 12px; padding: 8px 16px; font-size: 0.76rem; }
+  .dome-viewer-close { top: 10px; right: 10px; width: 32px; height: 32px; }
 }
 
 /* 首页页脚多一列「资质」，只覆盖首页，不影响其余 8 页的三列栅格 */
