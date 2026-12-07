@@ -1166,6 +1166,7 @@ body.cosmic .fine-r {
   background: rgba(255, 255, 255, 0.03);
   color: rgba(214, 228, 248, 0.62);
   padding: 0;
+  cursor: pointer;
   transition: color 0.25s, border-color 0.25s, background 0.25s;
 }
 .bgm-btn:hover { color: #eaf3ff; border-color: rgba(111, 230, 255, 0.45); background: rgba(111, 230, 255, 0.07); }

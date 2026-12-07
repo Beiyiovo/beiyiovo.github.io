@@ -16,6 +16,7 @@
   var audio = null;
   var playing = false;
   var busy = false;
+  var warmed = false;
 
   function ensure() {
     if (audio) return audio;
@@ -23,7 +24,7 @@
     audio.src = SRC;
     audio.loop = true;
     audio.volume = 0.45;
-    audio.preload = 'none';
+    audio.preload = 'auto';
     return audio;
   }
 
@@ -34,6 +35,29 @@
     var en = playing ? 'Mute background music' : 'Play background music';
     btn.setAttribute('aria-label', document.documentElement.dataset.lang === 'en' ? en : zh);
   }
+
+  /* ---------- 后台预热：空闲后把音频拉进缓存，点的时候就是秒开 ----------
+     音频 2.3 MB，不预热的话点下去要等下载完才出声（慢网下几十秒）。
+     预热放在首屏渲染完、用户空闲 8 秒之后，用低优先级 fetch，
+     不和首屏抢带宽；不点音乐的人只是多了一次后台下载。 */
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    try {
+      fetch(SRC, { priority: 'low' }).catch(function () {});
+    } catch (e) {
+      var x = new XMLHttpRequest();
+      x.open('GET', SRC);
+      x.send();
+    }
+  }
+  function idle(fn) {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 12000 });
+    else setTimeout(fn, 8000);
+  }
+  window.addEventListener('load', function () {
+    setTimeout(function () { idle(warm); }, 8000);
+  });
 
   btn.addEventListener('click', function () {
     if (busy) return;

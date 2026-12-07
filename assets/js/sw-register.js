@@ -46,6 +46,8 @@
     for (var j = 0; j < rows.length; j++) urls.push(rows[j].getAttribute('data-img'));
     var earth = ['earth_day', 'earth_night', 'earth_bump', 'earth_water', 'earth_clouds'];
     for (var k = 0; k < earth.length; k++) urls.push('assets/media/cosmos/' + earth[k] + '.jpg');
+    /* 背景音乐也预热：点音乐按钮时不用等下载 */
+    urls.push('assets/media/bgm/we-never.mp3');
     return urls;
   }
 
