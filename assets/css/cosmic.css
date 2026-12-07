@@ -130,18 +130,20 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 /* 主视觉：真实天体照片 + 星环 */
 .core-wrap {
   position: relative; width: min(76vh, 680px); height: min(76vh, 680px);
-  z-index: 2; pointer-events: none; justify-self: end; margin-right: -9%;
+  z-index: 2; pointer-events: none; justify-self: end; margin-right: -2%;
   will-change: transform;
 }
 .core {
   position: absolute; inset: 11%;
   border-radius: 50%;
-  background: #04060e url("../media/cosmos/earth-disc.jpg") center / 106% no-repeat;
+  background:
+    radial-gradient(circle at 62% 30%, rgba(190, 230, 255, 0.95) 0%, rgba(90, 160, 255, 0.55) 16%, transparent 42%),
+    radial-gradient(circle at 38% 66%, rgba(20, 70, 220, 0.85) 0%, transparent 55%),
+    radial-gradient(circle at 50% 50%, #0a2a8c 0%, #061a5c 52%, #020a2c 100%);
   box-shadow:
-    0 0 70px rgba(96, 170, 255, 0.30),
+    0 0 70px rgba(96, 170, 255, 0.34),
     0 0 190px rgba(120, 90, 255, 0.20),
-    0 0 320px rgba(255, 150, 90, 0.08);
-  filter: saturate(1.04) contrast(1.02);
+    0 0 320px rgba(90, 150, 255, 0.10);
 }
 .core-halo {
   position: absolute; inset: -18%; border-radius: 50%; z-index: 2;
@@ -185,67 +187,23 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   box-shadow: 0 0 70px rgba(110, 190, 255, 0.32), inset 0 0 46px rgba(110, 190, 255, 0.14);
   pointer-events: none;
 }
-.ring-system { position: absolute; inset: -16%; z-index: 1; pointer-events: none; }
-.ring-system .rs-in { position: absolute; inset: 0; transform: rotateX(76deg); }
-.ring-system i { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); display: block; }
-.ring-system .r1 { width: 86%; height: 86%; border: 1px solid rgba(255, 226, 190, 0.52); box-shadow: 0 0 18px rgba(255, 170, 120, 0.42); }
-.ring-system .r2 { width: 96%; height: 96%; border: 1px solid rgba(255, 205, 165, 0.20); }
-.ring-system .r3 { width: 106%; height: 106%; border: 1px solid rgba(205, 225, 255, 0.18); }
-.ring-system .r4 { width: 115%; height: 115%; border: 1px solid rgba(255, 220, 190, 0.08); }
-.ring-system.ring-front { clip-path: inset(50% 0 0 0); z-index: 4; }
-.sat {
-  position: absolute; width: 6px; height: 6px; border-radius: 50%;
-  background: #fff3dc; box-shadow: 0 0 12px 3px rgba(255, 205, 160, 0.85);
-  z-index: 5; transform: translate(-50%, -50%); pointer-events: none;
-}
-.sat-b { width: 4px; height: 4px; background: #cfe9ff; box-shadow: 0 0 10px 2px rgba(150, 210, 255, 0.85); }
 .planet-canvas { position: absolute; left: -30%; top: -30%; right: auto; bottom: auto; width: 160%; height: 160%; max-width: none; max-height: none; z-index: 3; display: none; touch-action: pan-y; cursor: none; }
 .core-wrap.has-3d .planet-canvas { display: block; }
-/* 土星环：远侧弧画在球后、近侧弧画在球前，两者合成完整闭合的一圈 */
-.star-ring, .star-ring-front {
-  position: absolute; left: 50%; top: 50%; pointer-events: none;
-  width: 104%; height: 104%;
-  transform: translate(-50%, -50%);
-  overflow: visible;
-}
-/* 地球模式加载提示：贴图到位前给明确反馈，避免看起来像坏球 */
+/* 地球贴图加载提示：仅在 earth-loading 期间出现，贴在星球正下方 */
 .earth-hint {
-  position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
   z-index: 6; pointer-events: none; white-space: nowrap;
   font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.22em;
   color: rgba(205, 228, 255, 0.78); text-transform: uppercase;
   opacity: 0; transition: opacity 0.4s;
 }
 .core-wrap.earth-loading .earth-hint { opacity: 1; animation: hintPulse 1.6s ease-in-out infinite; }
-/* 地球贴图未就绪时，用 .core 里的静态地球垫底，WebGL 画布先淡出，避免出现黑球 */
-.core-wrap.has-3d.earth-loading .core { display: block; }
-.core-wrap.has-3d.earth-loading .planet-canvas { opacity: 0; transition: opacity 0.5s; }
-
-/* 地球模式：静态渲染球面 + 土星环（不跑 WebGL） */
-.core-wrap.earth-mode .core {
-  background: radial-gradient(circle at 44% 36%, #1a4a86 0%, #0a1e3e 60%, #040d18 100%);
-  box-shadow: 0 0 70px rgba(90, 170, 255, 0.30), 0 0 190px rgba(120, 90, 255, 0.14);
+@keyframes hintPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+html.static .core-wrap.earth-loading .earth-hint { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .core-wrap.earth-loading .earth-hint { animation: none; opacity: 1; }
 }
-.core-wrap.earth-mode .core-halo { opacity: 0; }
-.core-wrap.earth-mode .ring-system,
-.core-wrap.earth-mode .sat { display: none; }
-@keyframes hintPulse { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
-
-.star-ring { z-index: 1; opacity: 0.97; filter: drop-shadow(0 0 6px rgba(148, 198, 255, 0.24)); }
-.star-ring-front { z-index: 4; opacity: 0.99; filter: drop-shadow(0 0 7px rgba(160, 208, 255, 0.30)); }
-.core-wrap.has-3d .star-ring,
-.core-wrap.has-3d .star-ring-front { display: block; }
-.core-wrap:not(.has-3d) .star-ring,
-.core-wrap:not(.has-3d) .star-ring-front { display: none; }
-/* 地球模式没有 has-3d，需要重新放行星环（必须放在上面的 none 之后） */
-.core-wrap.earth-mode .star-ring,
-.core-wrap.earth-mode .star-ring-front { display: block; }
-
-/* 环上冰尘：沿椭圆切向的细碎虚线，缓慢漂移（不再是圆点，避免像小卫星） */
-.ring-dust { animation: ringDrift 22s linear infinite; }
-@keyframes ringDrift { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -9; } }
-
-
+/* 星环：远侧弧在球后、近侧弧在球前 —— 由 planet.js 的 3D 环带 + 深度测试保证完整闭合的一圈 */
 /* 星穹光尘：铺在首屏天空背景层，缓慢漂移 + 呼吸闪烁 */
 .sky-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .sky-dust i {
@@ -263,10 +221,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 @keyframes dustDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(9px, -17px, 0); } }
 @keyframes dustTwinkle { from { opacity: 0.28; } to { opacity: 1; } }
 
-html.static .sky-dust i,
-html.static .ring-dust { animation: none; }
+html.static .sky-dust i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sky-dust i, .ring-dust { animation: none; }
+  .sky-dust i { animation: none; }
 }
 .core-wrap.has-3d::before {
   content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;
@@ -286,9 +243,7 @@ html.static .ring-dust { animation: none; }
   box-shadow: 0 0 70px 8px rgba(90, 170, 255, 0.30), 0 0 180px 26px rgba(70, 110, 255, 0.16);
 }
 .core-wrap.has-3d .core,
-.core-wrap.has-3d .core-atmo,
-.core-wrap.has-3d .ring-system,
-.core-wrap.has-3d .sat { display: none; }
+.core-wrap.has-3d .core-atmo { display: none; }
 
 /* HUD */
 .hud { position: absolute; z-index: 6; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: rgba(190, 205, 230, 0.5); text-transform: uppercase; }
@@ -815,4 +770,290 @@ html.static #starfield { display: none; }
   .sec-trace .tr-node p { display: block; font-size: 0.84rem; line-height: 1.7; margin-top: 7px; }
   .sec-trace .tr-node .tr-year { font-size: 0.64rem; color: #ffb98a; }
   .sec-trace .tr-node::before { background: #ffcf9a; box-shadow: 0 0 10px rgba(255, 170, 120, 0.9); }
+}
+
+/* ============================================================
+   02 ARCHIVE · 3D 球带照片画廊
+   原生移植自 ReactBits DomeGallery（MIT + Commons Clause）：
+   纯 CSS 3D，无 WebGL、无 three.js。瓦片以
+   rotateY(θ) rotateX(φ) translateZ(R) 贴在球面上，
+   靠 backface-visibility 只露出朝向观众的前半球。
+   ============================================================ */
+.dome {
+  position: relative;
+  width: 100%;
+  height: min(74vh, 720px);
+  min-height: 420px;
+  margin: 0 0 56px;
+  --radius: 520px;
+  --segments: 16;
+  --arc: calc(var(--radius) * 6.2831853 / var(--segments));
+  --rot-y: calc((360deg / var(--segments)) / 2);
+  --rot-x: calc((360deg / var(--segments)) / 2);
+  --item-w: calc(var(--arc) * 0.88);
+  --item-h: calc(var(--arc) * 0.88);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(150, 200, 255, 0.14);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(60, 110, 255, 0.12), transparent 62%),
+    radial-gradient(90% 80% at 50% 100%, rgba(96, 84, 255, 0.10), transparent 66%),
+    #05070f;
+  contain: layout paint;
+}
+
+.dome-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--radius) * 2);
+  perspective-origin: 50% 50%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.dome.is-dragging .dome-stage { cursor: grabbing; }
+
+.dome-sphere {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.dome-item {
+  position: absolute;
+  top: -999px; bottom: -999px; left: -999px; right: -999px;
+  margin: auto;
+  width: var(--item-w);
+  height: var(--item-h);
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* --ox: 列偏移（步长 2），--oy: 行偏移（步长 2） */
+  transform:
+    rotateY(calc(var(--rot-y) * var(--ox)))
+    rotateX(calc(var(--rot-x) * var(--oy)))
+    translateZ(var(--radius));
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dome-img {
+  position: absolute;
+  inset: 7px;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0d18;
+  box-shadow: 0 0 0 1px rgba(160, 205, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.5);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, filter 0.28s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: pointer;
+}
+.dome-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 竖屏小程序截图按顶部对齐，保住界面标题栏 */
+  object-position: 50% 18%;
+  pointer-events: none;
+  filter: saturate(0.92) brightness(0.88);
+  transition: filter 0.28s ease, transform 0.5s ease;
+}
+.dome-tag {
+  position: absolute;
+  left: 9px; bottom: 8px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(226, 241, 255, 0.94);
+  background: rgba(4, 8, 20, 0.72);
+  border: 1px solid rgba(160, 205, 255, 0.22);
+  pointer-events: none;
+}
+.dome-item:hover .dome-img,
+.dome-item:focus-visible .dome-img {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 1px rgba(170, 220, 255, 0.55), 0 0 26px rgba(110, 180, 255, 0.42), 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+.dome-item:hover .dome-img img,
+.dome-item:focus-visible .dome-img img {
+  filter: saturate(1.06) brightness(1.02);
+  transform: scale(1.04);
+}
+.dome-item:focus { outline: none; }
+
+/* 上下边缘淡出，让球体像是从画面里「探出来」 */
+.dome-fade {
+  position: absolute;
+  left: 0; right: 0;
+  height: 96px;
+  z-index: 4;
+  pointer-events: none;
+}
+.dome-fade--top {
+  top: 0;
+  background: linear-gradient(to bottom, #05070f 8%, rgba(5, 7, 15, 0.72) 46%, transparent);
+}
+.dome-fade--bottom {
+  bottom: 0;
+  height: 132px;
+  background: linear-gradient(to top, #05070f 22%, rgba(5, 7, 15, 0.86) 52%, transparent);
+}
+.dome-hint {
+  position: absolute;
+  left: 50%; bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(214, 232, 255, 0.88);
+  background: rgba(4, 7, 16, 0.78);
+  border: 1px solid rgba(160, 205, 255, 0.18);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- 点击放大层 ---------- */
+.dome-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 5vw;
+  background: rgba(2, 4, 12, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.dome-viewer.is-open { opacity: 1; visibility: visible; }
+
+.dome-viewer-card {
+  position: relative;
+  max-width: min(980px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(160, 205, 255, 0.22);
+  background: rgba(8, 12, 26, 0.94);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+  transform: translateY(14px) scale(0.98);
+  transition: transform 0.32s ease;
+}
+.dome-viewer.is-open .dome-viewer-card { transform: none; }
+
+.dome-viewer-img {
+  display: block;
+  width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #04060d;
+}
+.dome-viewer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.dome-viewer-tag {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(111, 230, 255, 0.9);
+}
+.dome-viewer-title {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #eef5ff;
+}
+.dome-viewer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: #06122b;
+  background: linear-gradient(135deg, #9fd4ff, #c7b6ff);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.dome-viewer-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.dome-viewer-close {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 34px; height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(160, 205, 255, 0.28);
+  background: rgba(6, 10, 22, 0.86);
+  color: rgba(226, 241, 255, 0.92);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.dome-viewer-close:hover { background: rgba(30, 50, 96, 0.9); border-color: rgba(170, 220, 255, 0.6); }
+
+html.dome-locked, html.dome-locked body { overflow: hidden; }
+
+/* ---------- 降级：静态 / 减少动效 / 无 CSS 3D → 纯照片网格 ---------- */
+.dome.is-fallback { height: auto; min-height: 0; padding: 20px; }
+.dome.is-fallback .dome-stage {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  perspective: none;
+  cursor: default;
+}
+.dome.is-fallback .dome-sphere { transform: none !important; display: contents; }
+.dome.is-fallback .dome-item {
+  position: static;
+  width: auto; height: auto;
+  margin: 0;
+  transform: none !important;
+  backface-visibility: visible;
+}
+.dome.is-fallback .dome-img { position: relative; inset: auto; aspect-ratio: 4 / 3; }
+.dome.is-fallback .dome-fade,
+.dome.is-fallback .dome-hint { display: none; }
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 900px) {
+  .dome { height: min(62vh, 520px); min-height: 340px; margin-bottom: 40px; }
+  .dome-img { inset: 5px; border-radius: 9px; }
+  .dome-tag { left: 6px; bottom: 6px; font-size: 0.5rem; padding: 2px 5px; }
+  .dome-viewer { padding: 4vh 4vw; }
+  .dome-viewer-card { padding: 14px; }
+  .dome-viewer-title { font-size: 0.95rem; }
+  .dome-viewer-link { width: 100%; justify-content: center; }
 }

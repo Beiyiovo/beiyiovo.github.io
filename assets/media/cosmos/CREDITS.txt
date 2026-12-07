@@ -1,24 +1,68 @@
 Cosmic assets credits
 =====================
 
-sun_pot.jpg
-  Solar surface texture (1024x512, power-of-two), used as the blue star's
-  photosphere texture. Downscaled from the original 2048x1024 source to cut
-  first-paint payload.
-  Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
-  License: CC BY 4.0 — attribution required, credited in the site footer.
+Hero orb (assets/js/planet.js)
+------------------------------
+The blue supergiant is FULLY PROCEDURAL: granulation (Worley F1), domain-warped
+plasma filaments (ridged fbm), active regions and white-hot knots are all
+computed in the fragment shader. No star texture is sampled any more, which is
+why the former sun_pot.jpg / earth_pot.jpg were removed.
+
+The Earth mode samples five textures (see below) and shades them in real time:
+screen-space-free tangent-space bump mapping, ocean specular, cloud layer with
+its own drift, city lights on the night side, terminator warm band and a
+Rayleigh-style atmosphere rim.
+
+Earth textures (assets/media/cosmos/)
+-------------------------------------
+earth_day.jpg     2048x1024  day map        NASA Blue Marble
+earth_night.jpg   2048x1024  city lights   NASA Black Marble
+earth_bump.jpg    2048x1024  elevation     NASA
+earth_water.jpg   1024x512   water mask    NASA
+earth_clouds.jpg  2048x1024  cloud cover   three.js example asset
+
+  Source: NASA Earth Observatory / Visible Earth (Blue Marble, Black Marble,
+          topography, cloud map) — public domain.
+  Distribution: obtained through the three-globe (MIT) and three.js (MIT)
+          example asset sets.
+  License: public domain (NASA imagery is not copyrighted). Credit is given
+          as a courtesy, not as a legal requirement.
 
 earth-disc.jpg
-  Earth disk, used only as the no-WebGL fallback of the hero orb.
+  Earth disk, 768x768. Reserved as the static fallback asset; the hero orb
+  currently falls back to a CSS gradient when WebGL2 is unavailable, so this
+  file is not referenced by any page at the moment.
   Source: NASA / Apollo 17 "Blue Marble" (PIA18033), public domain.
 
-Rendering: both are shaded, re-coloured and lit in real time by a hand-written
-WebGL shader (assets/js/planet.js); the source images are never shown as-is.
+Third-party code
+----------------
+three.js r170 — MIT License
+  Copyright (c) 2010-2024 three.js authors
+  Self-hosted at assets/vendor/three/ (three.module.min.js plus the
+  postprocessing addons EffectComposer / RenderPass / ShaderPass / MaskPass /
+  Pass / UnrealBloomPass / OutputPass and the shaders CopyShader /
+  LuminosityHighPassShader / OutputShader). No CDN is used.
 
-earth_pot.jpg
-  Earth day map (equirectangular, 1024x512). MUST stay power-of-two: WebGL1
-  marks a non-power-of-two texture with TEXTURE_WRAP_S=REPEAT as incomplete
-  and samples it as black, which showed up as a dark empty sphere.
-  Used by the ?earth=1 mode of the hero orb.
-  Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
-  License: CC BY 4.0, same source and attribution as the star texture.
+ReactBits DomeGallery — MIT License + Commons Clause Condition v1.0
+  Copyright (c) 2026 David Haz
+  The 3D photo sphere band in assets/js/dome.js is a native JavaScript port of
+  the DomeGallery component: the lat/long tile layout, the CSS 3D transform
+  chain (rotateY/rotateX/translateZ on a sphere translated back by its radius)
+  and the drag-with-inertia behaviour follow that implementation. No React,
+  TypeScript or build step is used.
+  Commons Clause: the components may be used as part of a website or
+  application, but the components themselves may not be sold, sublicensed or
+  redistributed on their own. This site is an end product, which the licence
+  permits.
+
+Aceternity UI — Aceternity License
+  The Earth mode's asset set (the five NASA textures above) and its atmosphere
+  approach (back-face shell with a Fresnel rim) are ported from the Aceternity
+  "3D Globe" component. The licence permits building end products, including
+  commercial websites, and forbids redistributing the source as a template or
+  component package. This site is an end product.
+
+Rendering note
+--------------
+Every texture above is shaded, re-lit and re-coloured in real time by the
+shaders in assets/js/planet.js; the source images are never shown as-is.

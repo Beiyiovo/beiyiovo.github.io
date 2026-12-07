@@ -757,17 +757,22 @@
     if (!d.hidden) last = performance.now();
   });
 
-  /* 3D 星球 */
+  /* 3D 星球（three.js 异步加载，完成后再挂到首屏） */
   var planetCanvas = d.getElementById('planetCanvas');
   var planet = null;
   if (planetCanvas && window.Planet3D && animated) {
-    try { planet = window.Planet3D.create(planetCanvas); } catch (e) { planet = null; }
-    if (planet) {
+    window.Planet3D.create(planetCanvas).then(function (p) {
+      planet = p;
+      window.__planet = p;
       coreWrap.classList.add('has-3d');
-      if ('ResizeObserver' in window) new ResizeObserver(function () { planet.resize(); }).observe(planetCanvas);
-    }
+      if ('ResizeObserver' in window) new ResizeObserver(function () { p.resize(); }).observe(planetCanvas);
+      p.resize();
+    }).catch(function () {
+      planetCanvas.style.display = 'none';
+    });
+  } else if (planetCanvas) {
+    planetCanvas.style.display = 'none';
   }
-  if (!planet && planetCanvas) planetCanvas.style.display = 'none';
 
   /* 启动 */
   initGL();
