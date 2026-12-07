@@ -509,12 +509,22 @@
     function scrollProgress() {
       var r = stage.getBoundingClientRect();
       var vh = window.innerHeight || 800;
-      /* p=0：整条星轨刚好完整进入视野（舞台底部贴住视口底部）
-         p=1：只剩一半舞台可见（舞台顶部到视口上方半个身位）
-         这样用户先看全整条星轨，再开始走线；走到一半离场时正好收尾 */
       var H = r.height;
-      var y0 = vh - H;
-      var y1 = -H * 0.18;
+      /* 进度按节点标签的可见性对齐，而不是按舞台整体：
+         p=0：第一个节点（「入学」）的标签刚露出来
+         p=1：最后一个节点（「下一站 · 无限进步」）的标签快要离开视口顶部
+         这样用户一看到「入学」线就开始走，走到最后一站离场时正好走完。 */
+      var first = nodes[0];
+      var last = nodes[nodes.length - 1];
+      /* 标签上下沿相对舞台顶部：up 侧标签整体在锚点上方（16px 间距 + 约 40px 高），
+         down 侧整体在锚点下方 18px */
+      var fy = parseFloat(first.dataset.y) / 100 * H;
+      var ly = parseFloat(last.dataset.y) / 100 * H;
+      var firstLabelTop = first.dataset.side === 'up' ? fy - 56 : fy + 18;
+      var lastLabelBottom = last.dataset.side === 'up' ? ly - 16 : ly + 58;
+
+      var y0 = vh - firstLabelTop;      /* 第一个标签刚露头时的 r.top */
+      var y1 = -lastLabelBottom;        /* 最后一个标签底部离场时的 r.top */
       var span = Math.max(220, y0 - y1);
       target = clamp((y0 - r.top) / span, 0, 1);
       if (target >= 0.999) progress = 1;

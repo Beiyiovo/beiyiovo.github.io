@@ -1134,3 +1134,48 @@ body.cosmic .footer-inner { grid-template-columns: 1.5fr 0.7fr 0.9fr 1.1fr; }
 /* 导语里的加粗短语整体不拆行：避免「硬件」被断成「硬 / 件」 */
 .hero-lead b { white-space: nowrap; }
 @media (max-width: 520px) { .hero-lead b { white-space: normal; } }
+
+/* 首页页脚底栏：版权与备案在左，诗句在右下 */
+body.cosmic .fine {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+}
+body.cosmic .fine-l { margin: 0; }
+body.cosmic .fine-r {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  color: rgba(214, 228, 248, 0.82);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 900px) {
+  body.cosmic .fine { flex-direction: column; align-items: flex-start; gap: 12px; }
+  body.cosmic .fine-r { text-align: left; white-space: normal; }
+}
+
+/* ---------- 背景音乐开关：位于语言切换下方，右上角 ---------- */
+.nav-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.bgm-btn {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(214, 228, 248, 0.62);
+  padding: 0;
+  transition: color 0.25s, border-color 0.25s, background 0.25s;
+}
+.bgm-btn:hover { color: #eaf3ff; border-color: rgba(111, 230, 255, 0.45); background: rgba(111, 230, 255, 0.07); }
+.bgm-ico { width: 16px; height: 16px; display: block; }
+/* 静音时音符上有一条斜杠；播放时去掉 */
+.bgm-btn .bgm-slash { transition: opacity 0.25s; opacity: 1; }
+.bgm-btn[aria-pressed="true"] .bgm-slash { opacity: 0; }
+.bgm-btn[aria-pressed="true"] { color: var(--cy); border-color: rgba(111, 230, 255, 0.55); background: rgba(111, 230, 255, 0.10); }
+/* 缓冲中：轻微呼吸，提示「点了，正在下」 */
+.bgm-btn.is-loading { animation: bgmPulse 1.1s ease-in-out infinite; }
+@keyframes bgmPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+html.static .bgm-btn.is-loading { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bgm-btn.is-loading { animation: none; } }
