@@ -388,7 +388,21 @@
     /* 地球模式：用离线渲染的静态球面图，不跑 WebGL（避免慢网/纹理上传问题），星环与星穹由 CSS/SVG 负责 */
     if (location.search.indexOf('earth=1') > -1) {
       var w = document.getElementById('coreWrap');
-      if (w) w.classList.add('earth-mode');
+      if (w) {
+        w.classList.add('earth-mode');
+        w.classList.add('earth-loading');
+        /* 轮询而不是 onload：headless/慢网下 onload 偶发丢失 */
+        var hi = new Image();
+        hi.src = 'assets/media/cosmos/earth-hero.webp';
+        var htries = 0;
+        var htm = setInterval(function () {
+          htries++;
+          if ((hi.complete && hi.naturalWidth > 0) || htries > 300) {
+            clearInterval(htm);
+            w.classList.remove('earth-loading');
+          }
+        }, 100);
+      }
       return null;
     }
     var gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true });

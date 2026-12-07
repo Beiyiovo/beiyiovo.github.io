@@ -220,9 +220,13 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 
 /* 地球模式：静态渲染球面 + 土星环（不跑 WebGL） */
 .core-wrap.earth-mode .core {
-  background: transparent url("../media/cosmos/earth-hero.webp") center / contain no-repeat;
+  background-image: url("../media/cosmos/earth-hero.webp"), radial-gradient(circle at 45% 38%, #16407e 0%, #0a1c3c 62%, #05101f 100%);
+  background-size: contain, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   box-shadow: 0 0 70px rgba(90, 170, 255, 0.32), 0 0 190px rgba(120, 90, 255, 0.16);
 }
+.core-wrap.earth-mode.earth-loading .earth-hint { opacity: 1; animation: hintPulse 1.6s ease-in-out infinite; }
 .core-wrap.earth-mode .core-halo { opacity: 0; }
 .core-wrap.earth-mode .ring-system,
 .core-wrap.earth-mode .sat { display: none; }
