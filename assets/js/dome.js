@@ -132,9 +132,11 @@
         inner.className = 'dome-img';
 
         var img = document.createElement('img');
-        img.src = p.src;
+        /* 不能用 loading="lazy"：瓦片的布局位置在 -999px（靠 3D 变换才出现在屏幕上），
+           浏览器会把它们判定为远离视口而永不加载。改为由 IntersectionObserver
+           在球带接近视口时统一注入 src。 */
+        img.setAttribute('data-src', p.src);
         img.alt = '';
-        img.loading = 'lazy';
         img.decoding = 'async';
         inner.appendChild(img);
 
@@ -153,8 +155,30 @@
 
   var count = buildItems();
 
+  /* ---------- 图片注入：球带接近视口时一次性加载 ----------
+     33 张真实项目照片约 5 MB，不能进首屏；但也不能靠 loading="lazy"（见上）。
+     球带进入视口前 600px 就开始加载，滚到时已经就绪。 */
+  var imgsLoaded = false;
+  function loadImages() {
+    if (imgsLoaded) return;
+    imgsLoaded = true;
+    var list = sphere.querySelectorAll('img[data-src]');
+    for (var i = 0; i < list.length; i++) {
+      list[i].src = list[i].getAttribute('data-src');
+      list[i].removeAttribute('data-src');
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (ents, obs) {
+      if (ents[0].isIntersecting) { loadImages(); obs.disconnect(); }
+    }, { rootMargin: '600px 0px' }).observe(root);
+  } else {
+    loadImages();
+  }
+
   /* 降级：只保留照片网格，不跑 3D 旋转与交互 */
   if (FALLBACK) {
+    loadImages();
     root.classList.add('is-fallback');
     return;
   }
