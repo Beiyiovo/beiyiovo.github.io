@@ -144,9 +144,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   filter: saturate(1.04) contrast(1.02);
 }
 .core-halo {
-  position: absolute; inset: -16%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(80, 170, 255, 0.34) 0%, rgba(60, 110, 255, 0.18) 34%, rgba(120, 90, 255, 0.10) 52%, transparent 70%);
-  filter: blur(32px);
+  position: absolute; inset: -18%; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle, rgba(70, 165, 255, 0.42) 0%, rgba(50, 110, 255, 0.24) 32%, rgba(96, 84, 255, 0.12) 54%, transparent 74%);
+  filter: blur(38px);
 }
 .core-flare {
   position: absolute; inset: -22%; z-index: 2; pointer-events: none;
@@ -223,26 +223,16 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 
 /* 地球模式：静态渲染球面 + 土星环（不跑 WebGL） */
 .core-wrap.earth-mode .core {
-  background-image: url("../media/cosmos/earth-hero.webp"), radial-gradient(circle at 45% 38%, #16407e 0%, #0a1c3c 62%, #05101f 100%);
-  background-size: contain, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
-  box-shadow: 0 0 70px rgba(90, 170, 255, 0.32), 0 0 190px rgba(120, 90, 255, 0.16);
+  background: radial-gradient(circle at 44% 36%, #1a4a86 0%, #0a1e3e 60%, #040d18 100%);
+  box-shadow: 0 0 70px rgba(90, 170, 255, 0.30), 0 0 190px rgba(120, 90, 255, 0.14);
 }
-.core-wrap.earth-mode.earth-loading .earth-hint { opacity: 1; animation: hintPulse 1.6s ease-in-out infinite; }
-.earth-frame {
-  position: absolute; inset: 11%; border-radius: 50%; z-index: 1;
-  background-position: center; background-size: contain; background-repeat: no-repeat;
-  display: none; pointer-events: none;
-}
-.core-wrap.earth-mode .earth-frame { display: block; }
 .core-wrap.earth-mode .core-halo { opacity: 0; }
 .core-wrap.earth-mode .ring-system,
 .core-wrap.earth-mode .sat { display: none; }
 @keyframes hintPulse { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
 
-.star-ring { z-index: 1; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.26)); }
-.star-ring-front { z-index: 4; opacity: 0.95; filter: drop-shadow(0 0 5px rgba(150, 200, 255, 0.22)); }
+.star-ring { z-index: 1; opacity: 0.97; filter: drop-shadow(0 0 6px rgba(148, 198, 255, 0.24)); }
+.star-ring-front { z-index: 4; opacity: 0.99; filter: drop-shadow(0 0 7px rgba(160, 208, 255, 0.30)); }
 .core-wrap.has-3d .star-ring,
 .core-wrap.has-3d .star-ring-front { display: block; }
 .core-wrap:not(.has-3d) .star-ring,
@@ -251,15 +241,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 .core-wrap.earth-mode .star-ring,
 .core-wrap.earth-mode .star-ring-front { display: block; }
 
-/* 环上冰粒碎屑：错峰明暗闪烁，模拟环内冰块反射 */
-.ring-sparks circle {
-  animation: ringSpark 3.4s ease-in-out infinite alternate;
-  animation-delay: var(--d, 0s);
-}
-@keyframes ringSpark {
-  from { filter: drop-shadow(0 0 1px rgba(170, 215, 255, 0.35)) brightness(0.55); }
-  to { filter: drop-shadow(0 0 4px rgba(205, 232, 255, 0.95)) brightness(1.45); }
-}
+/* 环上冰尘：沿椭圆切向的细碎虚线，缓慢漂移（不再是圆点，避免像小卫星） */
+.ring-dust { animation: ringDrift 22s linear infinite; }
+@keyframes ringDrift { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -9; } }
 
 
 /* 星穹光尘：铺在首屏天空背景层，缓慢漂移 + 呼吸闪烁 */
@@ -280,9 +264,9 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
 @keyframes dustTwinkle { from { opacity: 0.28; } to { opacity: 1; } }
 
 html.static .sky-dust i,
-html.static .ring-sparks circle { animation: none; }
+html.static .ring-dust { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sky-dust i, .ring-sparks circle { animation: none; }
+  .sky-dust i, .ring-dust { animation: none; }
 }
 .core-wrap.has-3d::before {
   content: ""; position: absolute; inset: -165%; z-index: 0; pointer-events: none;

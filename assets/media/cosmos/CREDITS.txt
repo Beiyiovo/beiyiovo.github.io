@@ -15,10 +15,10 @@ earth-disc.jpg
 Rendering: both are shaded, re-coloured and lit in real time by a hand-written
 WebGL shader (assets/js/planet.js); the source images are never shown as-is.
 
-earth-hero.webp / earth-spin-00..15.webp
-  Earth spheres baked offline for the ?earth=1 hero mode: the 1024x512
-  equirectangular day map is projected orthographically with simple lambert
-  shading and an atmosphere rim; 16 frames (22.5 deg apart, 256x256 WebP)
-  drive the rotation, one 512x512 still acts as the placeholder.
+earth_pot.jpg
+  Earth day map (equirectangular, 1024x512). MUST stay power-of-two: WebGL1
+  marks a non-power-of-two texture with TEXTURE_WRAP_S=REPEAT as incomplete
+  and samples it as black, which showed up as a dark empty sphere.
+  Used by the ?earth=1 mode of the hero orb.
   Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
   License: CC BY 4.0, same source and attribution as the star texture.
