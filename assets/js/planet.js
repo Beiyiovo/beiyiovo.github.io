@@ -517,10 +517,9 @@
     }
     if (EARTH) {
       loadEarth();
-    } else if (window.requestIdleCallback) {
-      requestIdleCallback(function () { loadEarth(); }, { timeout: 7000 });
     } else {
-      setTimeout(loadEarth, 4000);
+      /* 首屏渲染完再偷偷预载地球贴图（约 70KB），点击切换时已就绪 */
+      setTimeout(loadEarth, 1200);
     }
     applyMode(mode);
     (function () {
