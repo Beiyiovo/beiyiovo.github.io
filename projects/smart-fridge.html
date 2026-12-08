@@ -16,8 +16,9 @@
 <meta property="og:url" content="https://beiyiovo.github.io/projects/smart-fridge.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=25">
+<link rel="stylesheet" href="../assets/css/main.css?v=26">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
+<link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -66,7 +67,7 @@ s.parentNode.insertBefore(hm, s);
   </section>
 
   <div class="p-cover-wrap container reveal">
-    <img class="p-cover" src="../assets/media/sf-cover.jpg" alt="SmartFridge 运行画面" loading="lazy">
+    <img class="p-cover" fetchpriority="high" src="../assets/media/sf-cover.webp" alt="SmartFridge 运行画面" loading="lazy" width="1600" height="900">
     <p class="figcap" data-i18n data-en="Frame from the 92-second development recording">开发实录视频画面（92 秒版）</p>
   </div>
 
@@ -94,7 +95,7 @@ s.parentNode.insertBefore(hm, s);
         <h2 data-i18n data-en="System design">系统设计</h2>
       </div>
       <figure class="reveal">
-        <img loading="lazy" src="../assets/media/sf-arch.jpg" alt="系统总体设计框图" style="max-width:820px;display:block;margin:0 auto;">
+        <img loading="lazy" src="../assets/media/sf-arch.webp" alt="系统总体设计框图" style="max-width:820px;display:block;margin:0 auto;" width="1400" height="1365">
         <figcaption data-i18n data-en="System design diagram from the acceptance document (JSON import, data layer, UI)">验收文档中的系统总体设计框图（JSON 导入 / 数据层 / UI）</figcaption>
       </figure>
     </div>
@@ -107,23 +108,23 @@ s.parentNode.insertBefore(hm, s);
         <p class="kicker">Demo</p>
         <h2 data-i18n data-en="Screens &amp; recording">界面与录像</h2>
       </div>
-      <video class="demo reveal" controls preload="none" poster="../assets/media/sf-cover.jpg" src="../assets/media/sf-demo.mp4"></video>
+      <video class="demo reveal" controls preload="none" poster="../assets/media/sf-cover.webp" src="../assets/media/sf-demo.mp4"></video>
       <p class="figcap" data-i18n data-en="92-second development recording (with BGM). Click to play — it is not loaded until you do.">92 秒开发实录（带 BGM）。点击播放，不点不加载。</p>
       <div class="gallery phone reveal">
         <figure>
-          <img src="../assets/media/sf-1.png" alt="列表页" loading="lazy">
+          <img src="../assets/media/sf-1.webp" alt="列表页" loading="lazy" width="720" height="1600">
           <figcaption data-i18n data-en="Item list with icons">图标化食材列表</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/sf-2.png" alt="详情页" loading="lazy">
+          <img src="../assets/media/sf-2.webp" alt="详情页" loading="lazy" width="720" height="1600">
           <figcaption data-i18n data-en="Detail page with photo">带图详情页</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/sf-3.png" alt="筛选" loading="lazy">
+          <img src="../assets/media/sf-3.webp" alt="筛选" loading="lazy" width="720" height="1600">
           <figcaption data-i18n data-en="Category filter">分类筛选</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/sf-4.png" alt="长按菜单" loading="lazy">
+          <img src="../assets/media/sf-4.webp" alt="长按菜单" loading="lazy" width="720" height="1600">
           <figcaption data-i18n data-en="Long-press action menu">长按操作菜单</figcaption>
         </figure>
       </div>
@@ -166,6 +167,7 @@ s.parentNode.insertBefore(hm, s);
 <script src="../assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="../assets/js/app.js?v=25"></script>
-<script src="assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/sw-register.js?v=6"></script>
 </body>
 </html>

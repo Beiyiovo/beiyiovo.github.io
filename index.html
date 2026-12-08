@@ -27,9 +27,10 @@
 <link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/RenderPass.js">
 <link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/UnrealBloomPass.js">
 <link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/OutputPass.js">
-<link rel="stylesheet" href="assets/css/main.css?v=25">
-<link rel="stylesheet" href="assets/css/cosmic.css?v=59">
+<link rel="stylesheet" href="assets/css/main.css?v=26">
+<link rel="stylesheet" href="assets/css/cosmic.css?v=60">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
+<link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -181,8 +182,6 @@ s.parentNode.insertBefore(hm, s);
           <a class="scroll-cue" href="#orbit"><span data-i18n data-en="Scroll down">向下浏览</span><span class="track"><i></i></span></a>
         </div>
       </div>
-
-      <div class="warp-flash" id="warpFlash" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -298,7 +297,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="Four-parameter Health Monitor + WeChat Mini Program">四参数生理监测终端 + 微信小程序</h3>
             <p data-i18n data-en="One carrier board, two uplinks, two clients written from scratch.">一块底板、两条上行链路、两个从零手写的客户端。</p>
-            <img class="cat-thumb" src="assets/media/p1-device-hero.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>STM32F103</span><span>ESP32-C3</span><span>Android</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="Thesis">毕业设计</span></span>
@@ -310,7 +308,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="IoT Access and AI Diagnosis Platform">IoT 设备接入与智能诊断平台</h3>
             <p data-i18n data-en="Devices onboard, debounced alerts, diagnosis with a graceful fallback.">设备接入、告警防抖、诊断带降级。</p>
-            <img class="cat-thumb" src="assets/media/iot-dashboard.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>Java 21</span><span>Spring Boot 3</span><span>MQTT</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="Open source">开源</span></span>
@@ -322,7 +319,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="Infusion Status Monitor">输液状态无线监测装置</h3>
             <p data-i18n data-en="Weighing re-checked to ±0.1 g — twenty times tighter than spec.">称重复核到 ±0.1 g——比指标严二十倍。</p>
-            <img class="cat-thumb" src="assets/media/p2-cover.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>STM32</span><span>HX711</span><span>IR</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="Commissioned">受托开发</span></span>
@@ -334,7 +330,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="SmartFridge — Food Management App">SmartFridge 智能冰箱 App</h3>
             <p data-i18n data-en="Ninety-two seconds to watch a full AI pair-programming session.">92 秒，看完一次完整的 AI 结对开发。</p>
-            <img class="cat-thumb" src="assets/media/sf-cover.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>Android</span><span>Java</span><span>VibeCoding</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="AI pairing">AI 结对</span></span>
@@ -346,7 +341,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="OA Leave Management System">OA 请假管理系统</h3>
             <p data-i18n data-en="Four weeks, one person, end to end — verified by 15 test cases.">四周实习，一个人交付；15 条用例收尾。</p>
-            <img class="cat-thumb" src="assets/media/oa-cover.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>Java 21</span><span>Spring Boot 3</span><span>MySQL</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="Internship">实习</span></span>
@@ -358,7 +352,6 @@ s.parentNode.insertBefore(hm, s);
           <div class="cat-main">
             <h3 data-i18n data-en="AI Lab — models, agents, experiments">AI 实验室 · 模型、Agent 与实验</h3>
             <p data-i18n data-en="Models split by strength, agents in the pipeline — this site is one of the artifacts.">模型按场景分工，Agent 常驻流程——本站本身就是产物之一。</p>
-            <img class="cat-thumb" src="assets/media/iot-ai.jpg" alt="" loading="lazy">
           </div>
           <span class="cat-tags"><span>Claude</span><span>DeepSeek</span><span>Agent</span></span>
           <span class="cat-year">2026 · <span data-i18n data-en="Toolchain">工具链</span></span>
@@ -589,16 +582,14 @@ s.parentNode.insertBefore(hm, s);
   </div>
 </footer>
 
-<script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
-<script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="assets/js/app.js?v=25"></script>
-<script src="assets/js/planet.js?v=103"></script>
-<script src="assets/js/visuals.js?v=35"></script>
-<script src="assets/js/cosmic.js?v=8"></script>
-<script src="assets/js/dome.js?v=9"></script>
+<script src="assets/js/planet.js?v=105"></script>
+<script src="assets/js/visuals.js?v=37"></script>
+<script src="assets/js/cosmic.js?v=10"></script>
+<script src="assets/js/dome.js?v=10"></script>
 <script src="assets/js/analytics.js?v=25"></script>
 <script src="assets/js/bgm.js?v=4"></script>
-<script src="assets/js/sw-register.js?v=4"></script>
+<script src="assets/js/sw-register.js?v=6"></script>
 <script>
 /* 兜底：任何脚本异常时，3 秒后强制显示内容 */
 setTimeout(function () {

@@ -16,10 +16,11 @@
 <meta property="og:url" content="https://beiyiovo.github.io/projects/health-assistant.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070c">
-<link rel="preload" as="image" href="../assets/media/p1-device.jpg">
+<link rel="preload" as="image" href="../assets/media/p1-device.webp">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=25">
+<link rel="stylesheet" href="../assets/css/main.css?v=26">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
+<link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -74,7 +75,7 @@ s.parentNode.insertBefore(hm, s);
   </section>
 
   <div class="p-cover-wrap container reveal">
-    <img class="p-cover" src="../assets/media/p1-device.jpg" alt="整机实物照片">
+    <img class="p-cover" fetchpriority="high" src="../assets/media/p1-device.webp" alt="整机实物照片" width="1400" height="1127">
     <p class="figcap" data-i18n data-en="The finished device — custom PCB carrier board, OLED Chinese UI, ESP32-C3 on board (real photo)">整机实物：自制 PCB 底板 + OLED 中文界面 + 板载 ESP32-C3（真机拍摄）</p>
   </div>
 
@@ -103,11 +104,11 @@ s.parentNode.insertBefore(hm, s);
         <h2 data-i18n data-en="System architecture">系统架构</h2>
       </div>
       <figure class="reveal">
-        <img src="../assets/media/p1-block.png" alt="系统总体框图" loading="lazy">
+        <img src="../assets/media/p1-block.webp" alt="系统总体框图" loading="lazy" width="1200" height="651">
         <figcaption data-i18n data-en="System block diagram: sensors → STM32 (sampling + algorithms) → ESP32-C3 → dual links → Android / mini program / cloud">系统总体框图：传感器 → STM32（采集与算法）→ ESP32-C3 → 双链路 → Android / 小程序 / 云端</figcaption>
       </figure>
       <figure>
-        <img src="../assets/media/p1-flow.png" alt="主流程图" loading="lazy">
+        <img src="../assets/media/p1-flow.webp" alt="主流程图" loading="lazy" width="1200" height="1096">
         <figcaption data-i18n data-en="Main flow: init → sample → algorithm → upload → alert">主流程图：初始化 → 采样 → 算法 → 上报 → 报警</figcaption>
       </figure>
       <p class="reveal" data-i18n data-en="Data path: the STM32 samples all sensors, applies the PPG algorithm, and emits a CRC-8-checked text frame. The ESP32-C3 either serves it over its own AP as a TCP server (192.168.4.1:8266) or publishes it to a Bemfa cloud topic. Clients parse the same protocol and render live curves; event frames carry device uptime, from which clients compute absolute timestamps, so backfilled frames after a disconnect never reorder history.">数据链路：STM32 采集全部传感器、运行 PPG 算法，输出带 CRC-8 校验的文本帧；ESP32-C3 既可作为 AP 内的 TCP 服务端（192.168.4.1:8266）直连手机，也可把数据发布到巴法云主题。客户端以同一套协议解析并渲染实时曲线；事件帧用「手机时间 −（开机秒数 − 事件秒数）」换算绝对时间，断线补发的数据也不会打乱历史时序。</p>
@@ -176,39 +177,39 @@ s.parentNode.insertBefore(hm, s);
       </div>
       <div class="gallery reveal">
         <figure>
-          <img src="../assets/media/p1-system.jpg" alt="OLED 系统信息页" loading="lazy">
+          <img src="../assets/media/p1-system.webp" alt="OLED 系统信息页" loading="lazy" width="1200" height="1120">
           <figcaption data-i18n data-en="OLED system-info page (real photo, toggled by KEY3)">OLED 系统信息页实拍（KEY3 键切换）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/p1-measure.jpg" alt="测量过程" loading="lazy">
+          <img src="../assets/media/p1-measure.webp" alt="测量过程" loading="lazy" width="1400" height="1288">
           <figcaption data-i18n data-en="Measuring SpO2 — MAX30102 in action">实测过程：手指按压 MAX30102 测量血氧</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/p1-app-main.png" alt="App 主界面" loading="lazy">
+          <img src="../assets/media/p1-app-main.webp" alt="App 主界面" loading="lazy" width="720" height="1582">
           <figcaption data-i18n data-en="Android app: four metric cards + dual-axis live trend (last 60 samples)">Android App：四参数卡片 + 双轴实时趋势（最近 60 采样）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/p1-app-history.png" alt="App 历史页" loading="lazy">
+          <img src="../assets/media/p1-app-history.webp" alt="App 历史页" loading="lazy" width="720" height="1582">
           <figcaption data-i18n data-en="History page: multi-day trends and alert records">历史页：多日趋势与告警记录</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/mp-device.jpg" alt="小程序设备页" loading="lazy">
+          <img src="../assets/media/mp-device.webp" alt="小程序设备页" loading="lazy" width="720" height="1582">
           <figcaption data-i18n data-en="Mini program — device page (local/cloud switch, connection guide)">小程序 · 设备页（本地/远程切换、连接引导）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/mp-about.jpg" alt="小程序关于页" loading="lazy">
+          <img src="../assets/media/mp-about.webp" alt="小程序关于页" loading="lazy" width="720" height="1582">
           <figcaption data-i18n data-en="Mini program — about page (protocol &amp; data policy)">小程序 · 关于页（协议与数据策略）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/mp-live.jpg" alt="小程序实时页界面预览" loading="lazy">
+          <img src="../assets/media/mp-live.webp" alt="小程序实时页界面预览" loading="lazy" width="780" height="1800">
           <figcaption data-i18n data-en="Mini program — live page (UI preview rebuilt from source, sample data)">小程序 · 实时页界面预览（按源码还原，样例数据）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/mp-history.jpg" alt="小程序历史页界面预览" loading="lazy">
+          <img src="../assets/media/mp-history.webp" alt="小程序历史页界面预览" loading="lazy" width="780" height="1800">
           <figcaption data-i18n data-en="Mini program — history page (UI preview rebuilt from source, sample data)">小程序 · 历史页界面预览（按源码还原，样例数据）</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/p1-pcb.jpg" alt="PCB" loading="lazy">
+          <img src="../assets/media/p1-pcb.webp" alt="PCB" loading="lazy" width="1600" height="1531">
           <figcaption data-i18n data-en="PCB layout">PCB 布局</figcaption>
         </figure>
       </div>
@@ -241,7 +242,7 @@ s.parentNode.insertBefore(hm, s);
         </div>
       </div>
       <figure class="reveal">
-        <img loading="lazy" src="../assets/media/p1-algo.png" alt="心率三算法对比" style="max-width:720px;display:block;margin:0 auto;">
+        <img loading="lazy" src="../assets/media/p1-algo.webp" alt="心率三算法对比" style="max-width:720px;display:block;margin:0 auto;" width="1200" height="462">
         <figcaption data-i18n data-en="Heart-rate algorithm comparison: peak finding vs valley finding vs Hamming window">心率三算法对比：找峰 / 找谷 / 汉明窗</figcaption>
       </figure>
     </div>
@@ -367,6 +368,7 @@ s.parentNode.insertBefore(hm, s);
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="../assets/js/app.js?v=25"></script>
 <script src="../assets/js/flow-anim.js?v=25"></script>
-<script src="assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/sw-register.js?v=6"></script>
 </body>
 </html>

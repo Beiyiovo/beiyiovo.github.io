@@ -172,38 +172,6 @@ body.cosmic .nav-links a.active::after { background: linear-gradient(90deg, var(
   background: radial-gradient(circle, rgba(70, 165, 255, 0.42) 0%, rgba(50, 110, 255, 0.24) 32%, rgba(96, 84, 255, 0.12) 54%, transparent 74%);
   filter: blur(38px);
 }
-.core-flare {
-  position: absolute; inset: -22%; z-index: 2; pointer-events: none;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(160, 215, 255, 0.22) 0deg 1.1deg, transparent 1.1deg 6deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 40%, #000 48%, #000 56%, transparent 72%);
-  mask-image: radial-gradient(circle, transparent 40%, #000 48%, #000 56%, transparent 72%);
-  filter: blur(10px) saturate(1.2);
-  mix-blend-mode: screen;
-  opacity: 0.55;
-  animation: flareSpin 160s linear infinite;
-}
-@keyframes flareSpin { to { transform: rotate(360deg); } }
-.core-orbit {
-  position: absolute; inset: 2.5%; z-index: 4; border-radius: 50%;
-  border: 1px solid rgba(165, 210, 255, 0.19);
-  box-shadow: 0 0 30px rgba(110, 170, 255, 0.13);
-  pointer-events: none;
-  animation: orbitPulse 11s ease-in-out infinite;
-}
-.core-orbit::before {
-  content: ""; position: absolute; inset: -7.5%; border-radius: 50%;
-  border: 1px dashed rgba(150, 200, 255, 0.07);
-}
-.core-orbit i {
-  position: absolute; inset: -1px; border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 64%, rgba(195, 228, 255, 0.75) 74%, transparent 84%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.1px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.1px));
-  animation: orbitSpin 24s linear infinite;
-}
-@keyframes orbitPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
-@keyframes orbitSpin { to { transform: rotate(360deg); } }
 .core-atmo {
   position: absolute; inset: 9%; border-radius: 50%;
   box-shadow: 0 0 70px rgba(110, 190, 255, 0.32), inset 0 0 46px rgba(110, 190, 255, 0.14);
@@ -408,13 +376,6 @@ html[lang="en"] .hs-lbl { font-size: 0.5rem; letter-spacing: 0.08em; }
   pointer-events: none;
 }
 
-/* 曲速白闪 */
-.warp-flash {
-  position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at 50% 47%, rgba(255, 240, 220, 0.85), rgba(255, 160, 120, 0.25) 30%, transparent 62%);
-  mix-blend-mode: screen;
-}
-
 /* ============================================================
    01 · 轨道
    ============================================================ */
@@ -438,7 +399,12 @@ html[lang="en"] .hs-lbl { font-size: 0.5rem; letter-spacing: 0.08em; }
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #ffffff, #dff4ff 26%, #7fc8ff 52%, #2a62d8 74%, #101a4a 100%);
   box-shadow: 0 0 26px rgba(140, 210, 255, 0.75), 0 0 70px rgba(80, 140, 255, 0.45);
+  /* main.css 里同名的 .orb-core（lab.html 用）带着 breathe 动画，
+     关键帧里改的是 box-shadow —— 不可合成，会让整页每帧重算样式并重绘。
+     这里换成只动 transform 的版本，观感一致但走合成线程。 */
+  animation: coreBreath 8s ease-in-out infinite;
 }
+@keyframes coreBreath { 50% { transform: scale(1.045); } }
 .orb-core::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 150%;
   transform: translate(-50%, -50%); border-radius: 50%;
@@ -521,7 +487,6 @@ html:not(.js) .orb-planet { opacity: 1; }
 .cat-year { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-3); text-align: right; }
 .cat-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: var(--ink-2); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); justify-self: end; }
 .cat-row:hover .cat-arrow { background: rgba(255, 154, 90, 0.14); border-color: rgba(255, 154, 90, 0.5); color: #fff; transform: rotate(45deg) scale(1.08); }
-.cat-thumb { display: none; }
 
 .cat-preview {
   position: fixed; left: 0; top: 0; z-index: 75; width: 330px; height: 216px;
@@ -782,7 +747,6 @@ body.cosmic.cursor-ready .cx-dot, body.cosmic.cursor-ready .cx-ring { opacity: 1
   .cat-row { grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; padding: 22px 4px; }
   .cat-year, .cat-tags { display: none; }
   .cat-main p { font-size: 0.76rem; }
-  .cat-thumb { display: none; }
   .cat-main { min-width: 0; }
   .stack-grid { grid-template-columns: 1fr; }
   .stack-col { border-left: 0; padding: 28px 0 6px; }
@@ -1196,3 +1160,14 @@ body.cosmic .fine-r {
 @keyframes bgmPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 html.static .bgm-btn.is-loading { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bgm-btn.is-loading { animation: none; } }
+
+/* ---------- 离屏暂停 ----------
+   这些无限动画在滚出视口后继续跑，会白占合成器与 GPU 线程。
+   cosmic.js 用 IntersectionObserver 给容器挂 .is-off，这里统一暂停。 */
+.cosmos-hero.is-off .sky-dust i,
+.cosmos-hero.is-off .hud-dot,
+.cosmos-hero.is-off .scroll-cue .track i,
+.orb-stage.is-off .orb-core,
+.orb-stage.is-off .orb-core::after,
+.feed.is-off .feed-track,
+.foot-name.is-off { animation-play-state: paused; }

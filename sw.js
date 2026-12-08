@@ -15,13 +15,52 @@
    策略：
    - HTML 页面：网络优先，失败回退缓存（保证内容永远是最新的）
    - 带 ?v=N 的资源：缓存优先。版本号变了 URL 就变了，所以缓存优先是安全的
-   - 其余静态资源：缓存优先 + 后台更新（stale-while-revalidate）
+   - 其余静态资源：缓存优先 + 后台更新（stale-while-revalidate），
+     但缓存里的响应未满 6 小时就直接用，不发校验请求 —— 否则第二次打开
+     要为几十个图片 / 字体各发一次 304，白等几百毫秒
    - 第三方（百度统计等）：不拦截
    - 同文件换版本后自动清掉旧版本，缓存不会无限增长
    ============================================================ */
 const CACHE = 'beiyiovo-static-v1';
-/* 已经被换掉、不再引用的资源：激活时顺手从缓存里清掉 */
-const LEGACY = ['assets/media/bgm/we-never.mp3'];
+/* 已经被换掉、不再引用的资源：激活时顺手从缓存里清掉。
+   下面这批是转 WebP 之前的原图（合计约 5 MB），老访客的缓存里还留着。 */
+const LEGACY = [
+  'assets/media/bgm/we-never.mp3',
+  'assets/media/ep01-cover.jpg',
+  'assets/media/interview-30.jpg',
+  'assets/media/iot-ai.jpg',
+  'assets/media/iot-api.jpg',
+  'assets/media/iot-dashboard.jpg',
+  'assets/media/letter-30.jpg',
+  'assets/media/loading-30.jpg',
+  'assets/media/mp-about.jpg',
+  'assets/media/mp-device.jpg',
+  'assets/media/mp-history.jpg',
+  'assets/media/mp-live.jpg',
+  'assets/media/oa-cover.jpg',
+  'assets/media/p1-algo.png',
+  'assets/media/p1-app-history.png',
+  'assets/media/p1-app-main.png',
+  'assets/media/p1-block.png',
+  'assets/media/p1-device-hero.jpg',
+  'assets/media/p1-device.jpg',
+  'assets/media/p1-flow.png',
+  'assets/media/p1-measure.jpg',
+  'assets/media/p1-pcb.jpg',
+  'assets/media/p1-system.jpg',
+  'assets/media/p2-app.png',
+  'assets/media/p2-cover.jpg',
+  'assets/media/p2-oled.png',
+  'assets/media/p2-schematic.jpg',
+  'assets/media/sf-1.png',
+  'assets/media/sf-2.png',
+  'assets/media/sf-3.png',
+  'assets/media/sf-4.png',
+  'assets/media/sf-arch.jpg',
+  'assets/media/sf-cover.jpg'
+];
+/* 未版本化资源多久之后才需要后台校验一次 */
+const REVALIDATE_AFTER = 6 * 60 * 60 * 1000;
 
 self.addEventListener('install', function (e) {
   /* 不做预缓存，立刻进入 active，避免和首屏抢带宽 */
@@ -70,6 +109,14 @@ function put(req, res) {
   return res;
 }
 
+/* 缓存里的响应是否还「够新」：按响应头里的 Date 算，没到时间就不必联网校验 */
+function freshEnough(res) {
+  const date = res.headers.get('date');
+  if (!date) return false;
+  const t = Date.parse(date);
+  return !isNaN(t) && (Date.now() - t) < REVALIDATE_AFTER;
+}
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -115,9 +162,10 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* 其余：缓存优先，同时后台更新 */
+  /* 其余：缓存优先，同时后台更新（缓存够新就跳过更新） */
   e.respondWith(
     caches.match(req).then(function (hit) {
+      if (hit && freshEnough(hit)) return hit;
       const net = fetch(req).then(function (res) { return put(req, res); })
                            .catch(function () { return hit; });
       return hit || net;

@@ -1,7 +1,6 @@
 /* ============================================================
    visuals.js — 首页专用视觉
-   1) Hero 实机仪表：PPG 波形 + 指针视差
-   2) 轨迹：星轨 / 光点留痕 + 滚动叙事
+   轨迹：星轨 / 光点留痕 + 滚动叙事
    全部可降级：?static=1 / prefers-reduced-motion → 静态终态
    ============================================================ */
 (function () {
@@ -10,150 +9,6 @@
   var S = window.SITE || { animated: true, static: false };
   var animated = S.animated !== false;
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-  /* ==========================================================
-     1. Hero PPG 波形
-     ========================================================== */
-  (function heroWave() {
-    var cv = d.getElementById('hvWave');
-    if (!cv) return;
-    var ctx = cv.getContext('2d');
-    var w = 0, h = 0, running = false, raf = 0;
-
-    // PPG 合成波：主峰 + 舒张期反射波 + 基线漂移
-    function ppg(phase) {
-      var p = phase % 1;
-      var main = Math.exp(-Math.pow((p - 0.18) / 0.075, 2));
-      var refl = 0.26 * Math.exp(-Math.pow((p - 0.46) / 0.10, 2));
-      var wave = 0.06 * Math.sin(p * Math.PI * 2 - 0.6);
-      return main + refl + wave;
-    }
-
-    function resize() {
-      var r = cv.getBoundingClientRect();
-      if (!r.width) return;
-      w = r.width; h = r.height;
-      cv.width = Math.round(w * DPR);
-      cv.height = Math.round(h * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-
-    function draw(time) {
-      if (!w) resize();
-      if (!w) return;
-      ctx.clearRect(0, 0, w, h);
-
-      var period = 60 / 73;              // 73 bpm
-      var pxPerSec = w / 8.0;            // 窗口约 8 秒
-      var baseY = h * 0.72;
-      var amp = h * 0.52;
-      var offset = animated ? (time / 1000) * pxPerSec : 0;
-
-      // 填充
-      var gradFill = ctx.createLinearGradient(0, 0, 0, h);
-      gradFill.addColorStop(0, 'rgba(95,216,245,0.20)');
-      gradFill.addColorStop(1, 'rgba(95,216,245,0)');
-
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (var x = 0; x <= w; x += 2) {
-        var sec = (x + offset) / pxPerSec;
-        var cyc = sec / period;
-        var y = baseY - ppg(cyc + 0.035 * Math.sin(cyc * 0.7)) * amp * (1 + 0.09 * Math.sin(cyc * 0.43 + 1.2));
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = gradFill;
-      ctx.fill();
-
-      // 主曲线
-      ctx.beginPath();
-      for (var x2 = 0; x2 <= w; x2 += 1.5) {
-        var s2 = (x2 + offset) / pxPerSec;
-        var c2 = s2 / period;
-        var y2 = baseY - ppg(c2 + 0.035 * Math.sin(c2 * 0.7)) * amp * (1 + 0.09 * Math.sin(c2 * 0.43 + 1.2));
-        if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
-      }
-      var grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, 'rgba(76,125,255,0.25)');
-      grad.addColorStop(0.35, 'rgba(95,216,245,0.75)');
-      grad.addColorStop(1, 'rgba(180,245,255,1)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.6;
-      ctx.shadowColor = 'rgba(95,216,245,0.85)';
-      ctx.shadowBlur = 10;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      // 扫描头
-      var headX = w - 2;
-      var hc = ((headX + offset) / pxPerSec) / period;
-      var headY = baseY - ppg(hc + 0.035 * Math.sin(hc * 0.7)) * amp * (1 + 0.09 * Math.sin(hc * 0.43 + 1.2));
-      ctx.beginPath();
-      ctx.arc(headX, headY, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#dffaff';
-      ctx.shadowColor = '#5fd8f5';
-      ctx.shadowBlur = 16;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-
-    function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
-
-    function start() {
-      if (running || !animated) return;
-      running = true;
-      raf = requestAnimationFrame(loop);
-    }
-    function stop() { running = false; cancelAnimationFrame(raf); }
-
-    resize();
-    if (animated) {
-      draw(0);
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-          es.forEach(function (e) { e.isIntersecting ? start() : stop(); });
-        }, { threshold: 0.05 }).observe(cv);
-      } else { start(); }
-    window.addEventListener('resize', function () { resize(); draw(animated ? performance.now() : 0); });
-    }
-  })();
-
-  /* ==========================================================
-     Hero 指针视差
-     ========================================================== */
-  (function tilt() {
-    var stage = d.getElementById('hvStage');
-    var panel = d.getElementById('hvPanel');
-    if (!stage || !panel) return;
-    if (!animated || !window.matchMedia('(hover:hover)').matches) return;
-
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, active = false;
-
-    function render() {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      panel.style.transform = 'perspective(1100px) rotateY(' + cx.toFixed(2) + 'deg) rotateX(' + cy.toFixed(2) + 'deg) translateZ(0)';
-      if (Math.abs(tx - cx) > 0.01 || Math.abs(ty - cy) > 0.01 || active) {
-        raf = requestAnimationFrame(render);
-      } else { raf = 0; }
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(render); }
-
-    stage.addEventListener('pointermove', function (e) {
-      var r = stage.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width - 0.5;
-      var py = (e.clientY - r.top) / r.height - 0.5;
-      tx = px * 9;
-      ty = -py * 7;
-      active = true;
-      kick();
-    });
-    stage.addEventListener('pointerleave', function () {
-      tx = 0; ty = 0; active = false; kick();
-    });
-  })();
 
   /* ==========================================================
      2. 轨迹：星轨 / 光点留痕
@@ -177,6 +32,11 @@
     var stars = [];
     var bg = d.createElement('canvas');
     var bgc = bg.getContext('2d');
+    /* 已点亮路径单独缓存：进度不变时不必每帧重描两条 600+ 点的曲线 */
+    var litLayer = d.createElement('canvas');
+    var litCtx = litLayer.getContext('2d');
+    var litProgress = -1;
+    var halos = [];       // 每个节点的光晕渐变，按「当前 / 非当前」各备一份
     var visible = false, raf = 0, last = 0;
     var progress = 0, target = 0;
     var activeIndex = 0;
@@ -265,6 +125,29 @@
         bgc.fill();
       });
 
+      // 完整路径的暗底（不随进度变化，直接并进背景缓存）
+      bgc.beginPath();
+      bgc.moveTo(pts[0].x, pts[0].y);
+      for (var q = 1; q < pts.length; q++) bgc.lineTo(pts[q].x, pts[q].y);
+      bgc.strokeStyle = 'rgba(130,175,220,0.10)';
+      bgc.lineWidth = 1;
+      bgc.stroke();
+
+      litLayer.width = Math.round(W * DPR);
+      litLayer.height = Math.round(H * DPR);
+      litCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      litProgress = -1;
+
+      halos = nodePos.map(function (p) {
+        var mk = function (a) {
+          var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26);
+          g.addColorStop(0, 'rgba(95,216,245,' + a + ')');
+          g.addColorStop(1, 'rgba(95,216,245,0)');
+          return g;
+        };
+        return { on: mk(0.42), off: mk(0.22) };
+      });
+
       comets = [];
       for (var c = 0; c < COMETS; c++) {
         comets.push({ p: Math.random(), speed: 0.000045 + Math.random() * 0.00005, len: 26 + Math.random() * 18 });
@@ -280,50 +163,50 @@
       return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
     }
 
-    function drawPath(limit) {
+    function drawPath(c, limit) {
       var total = pts.length - 1;
       var end = Math.floor(limit * total);
-      var grad = ctx.createLinearGradient(0, 0, W, 0);
+      var grad = c.createLinearGradient(0, 0, W, 0);
       grad.addColorStop(0, 'rgba(95,216,245,0.30)');
       grad.addColorStop(0.5, 'rgba(110,220,255,0.85)');
       grad.addColorStop(1, 'rgba(150,205,255,1)');
 
       /* 未走到的部分：虚线，保证整条轨迹随时可读 */
       if (limit < 0.999) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([3, 7]);
-        ctx.lineDashOffset = 0;
+        c.save();
+        c.beginPath();
+        c.setLineDash([3, 7]);
+        c.lineDashOffset = 0;
         var from = Math.max(0, end);
-        ctx.moveTo(pts[from].x, pts[from].y);
-        for (var k = from + 1; k <= total; k++) ctx.lineTo(pts[k].x, pts[k].y);
-        ctx.strokeStyle = 'rgba(140,190,235,0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
+        c.moveTo(pts[from].x, pts[from].y);
+        for (var k = from + 1; k <= total; k++) c.lineTo(pts[k].x, pts[k].y);
+        c.strokeStyle = 'rgba(140,190,235,0.22)';
+        c.lineWidth = 1;
+        c.stroke();
+        c.restore();
       }
 
       if (limit <= 0.002) return;
 
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var i = 1; i <= end; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      c.beginPath();
+      c.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i <= end; i++) c.lineTo(pts[i].x, pts[i].y);
       var lastP = pointAt(limit);
-      ctx.lineTo(lastP.x, lastP.y);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
+      c.lineTo(lastP.x, lastP.y);
+      c.strokeStyle = grad;
+      c.lineWidth = 1.25;
+      c.stroke();
 
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var j = 1; j <= end; j++) ctx.lineTo(pts[j].x, pts[j].y);
-      ctx.lineTo(lastP.x, lastP.y);
-      ctx.strokeStyle = 'rgba(95,216,245,0.14)';
-      ctx.lineWidth = 7;
-      ctx.stroke();
-      ctx.restore();
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.beginPath();
+      c.moveTo(pts[0].x, pts[0].y);
+      for (var j = 1; j <= end; j++) c.lineTo(pts[j].x, pts[j].y);
+      c.lineTo(lastP.x, lastP.y);
+      c.strokeStyle = 'rgba(95,216,245,0.14)';
+      c.lineWidth = 7;
+      c.stroke();
+      c.restore();
     }
 
     function drawComet(c, time, dt) {
@@ -366,15 +249,15 @@
         ctx.globalCompositeOperation = 'lighter';
 
         if (lit) {
-          var halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26);
-          halo.addColorStop(0, 'rgba(95,216,245,' + (isActive ? 0.42 : 0.22) + ')');
-          halo.addColorStop(1, 'rgba(95,216,245,0)');
-          ctx.fillStyle = halo;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          var halo = halos[i];
+          ctx.fillStyle = isActive ? halo.on : halo.off;
           ctx.beginPath();
           ctx.arc(p.x, p.y, 26, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
-        ctx.restore();
 
         // 外圈
         ctx.beginPath();
@@ -426,15 +309,14 @@
         }
       }
 
-      // 完整路径的暗底
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
-      ctx.strokeStyle = 'rgba(130,175,220,0.10)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      // 已点亮路径：进度变了才重画，否则直接贴缓存
+      if (progress !== litProgress) {
+        litCtx.clearRect(0, 0, W, H);
+        drawPath(litCtx, progress);
+        litProgress = progress;
+      }
+      if (litLayer.width) ctx.drawImage(litLayer, 0, 0, W, H);
 
-      drawPath(progress);
       comets.forEach(function (c) { drawComet(c, time, dt); });
       drawDots(time);
 

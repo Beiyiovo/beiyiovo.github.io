@@ -103,6 +103,9 @@ body::after {
 a { color: var(--acc); text-decoration: none; }
 a:hover { text-decoration: none; }
 img, svg, canvas { display: block; max-width: 100%; }
+/* 图片标签上的 width/height 属性会被浏览器当成 aspect-ratio 用来预留位置，
+   但同时也是 height 的呈现提示；不给 height:auto 的话，宽度被 CSS 缩小时会被拉变形。 */
+img { height: auto; }
 button { font: inherit; color: inherit; }
 
 h1, h2, h3, h4 {

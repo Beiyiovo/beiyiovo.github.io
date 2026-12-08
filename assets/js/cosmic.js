@@ -24,6 +24,8 @@
 
   var mouse = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, has: false };
   var vw = window.innerWidth, vh = window.innerHeight;
+  var scrollY = window.scrollY;
+  var heroVisible = true;
 
   /* ==========================================================
      0 · 入场与滚动显现
@@ -63,13 +65,16 @@
     clockEl.textContent = p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds());
   }
   tickClock();
-  setInterval(tickClock, 1000);
+  /* 首屏离屏或标签页在后台时不再每秒改 DOM */
+  setInterval(function () { if (heroVisible && !d.hidden) tickClock(); }, 1000);
 
   /* ==========================================================
      2 · WebGL 星云
      ========================================================== */
   var neb = d.getElementById('nebula');
   var gl = null, glState = null, glOk = false;
+  /* 渲染分辨率系数：自适应画质降档时会调低（见主循环） */
+  var nebScale = 0.62;
 
   var FRAG = [
     'precision highp float;',
@@ -162,7 +167,7 @@
   function resizeGL() {
     if (!glOk) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var scale = dpr * (vw < 760 ? 0.5 : 0.62);
+    var scale = dpr * (vw < 760 ? nebScale * 0.8 : nebScale);
     neb.width = Math.max(2, Math.round(vw * scale));
     neb.height = Math.max(2, Math.round(vh * scale));
     gl.viewport(0, 0, neb.width, neb.height);
@@ -177,6 +182,8 @@
   var stars = [], sprite = null, bursts = [], shock = null;
   var starW = 0, starH = 0;
   var DRAW = true;
+  /* 实际绘制的星点比例：自适应画质降档时调低 */
+  var starLimit = 1;
 
   function makeSprite() {
     var s = 48;
@@ -241,8 +248,9 @@
     ctx.clearRect(0, 0, starW, starH);
     ctx.globalCompositeOperation = 'lighter';
     var cx = starW / 2, cy = starH * 0.47;
+    var count = Math.round(stars.length * starLimit);
 
-    for (var i = 0; i < stars.length; i++) {
+    for (var i = 0; i < count; i++) {
       var s = stars[i];
       var pz = s.z;
       s.z -= speed;
@@ -324,16 +332,8 @@
   var heroFoot = d.querySelector('.hero-foot');
   var coreWrap = d.getElementById('coreWrap');
   var coreOrb = d.getElementById('coreOrb');
-  var flash = d.getElementById('warpFlash');
   var huds = Array.prototype.slice.call(d.querySelectorAll('.hud'));
   var heroProgress = 0;
-
-  function heroP() {
-    if (!hero) return 0;
-    var h = hero.offsetHeight;
-    var y = window.scrollY - hero.offsetTop;
-    return clamp(y / Math.max(1, h - vh), 0, 1);
-  }
 
   /* 点击宇宙：爆炸 + 冲击波 */
   function bindCoreBurst() {
@@ -400,6 +400,7 @@
     startX: 0,
     hovered: false,
     cur: -1,
+    visible: true,
     w: 0, h: 0
   };
   var info = {
@@ -461,6 +462,14 @@
     });
     renderInfo(0, false);
     measureOrbit();
+    updateOrbit(0);
+
+    /* 轨道离屏后不再逐帧改 6 个行星的 transform —— 滚动其它区域时零开销 */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        orbit.visible = en[0].isIntersecting;
+      }, { rootMargin: '200px' }).observe(orbit.el);
+    }
 
     if (!fine) return;
     orbit.el.addEventListener('pointerdown', function (e) {
@@ -518,9 +527,9 @@
       var depth = Math.sin(a);
       var sc = 0.84 + 0.16 * (depth + 1) / 2;
       if (el.classList.contains('is-on')) sc *= 1.1;
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
-      el.style.transform = 'translate(-50%, -31px) scale(' + sc.toFixed(3) + ')';
+      /* 只用 transform 定位：改 left/top 会触发布局，滚动时整页掉帧 */
+      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' +
+                           ' translate(-50%,-31px) scale(' + sc.toFixed(3) + ')';
       el.style.opacity = (0.56 + 0.44 * (depth + 1) / 2).toFixed(2);
       el.style.zIndex = String(10 + Math.round(depth * 10));
     }
@@ -579,6 +588,7 @@
         label.textContent = row.getAttribute('data-label') || '';
         on = true;
         box.classList.add('on');
+        kick();
       });
       row.addEventListener('mouseleave', function () {
         on = false;
@@ -590,17 +600,22 @@
       if (!on) return;
       tx = e.clientX + 210;
       ty = e.clientY;
+      kick();
     }, { passive: true });
 
-    (function loop() {
+    /* 跟随只在悬停期间跑，鼠标不动或移开就停 —— 不再整页常驻一个 rAF */
+    var raf = 0;
+    function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+    function loop() {
+      raf = 0;
       x = lerp(x, tx, 0.12);
       y = lerp(y, ty, 0.12);
       var w = 330, h = 216;
       var px = clamp(x, w / 2 + 12, vw - w / 2 - 12);
       var py = clamp(y, h / 2 + 12, vh - h / 2 - 12);
-      box.style.transform = 'translate(' + (px - w / 2) + 'px,' + (py - h / 2) + 'px)';
-      requestAnimationFrame(loop);
-    })();
+      box.style.transform = 'translate(' + (px - w / 2).toFixed(1) + 'px,' + (py - h / 2).toFixed(1) + 'px)';
+      if (on && (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5)) raf = requestAnimationFrame(loop);
+    }
   })();
 
   /* ==========================================================
@@ -612,11 +627,11 @@
     var ring = d.querySelector('.cx-ring');
     if (!dot || !ring) return;
     var tx = vw / 2, ty = vh / 2, dx = tx, dy = ty, rx = tx, ry = ty;
-    var label = '', state = 0;
+    var label = '', state = 0, raf = 0, ready = false;
 
     d.addEventListener('pointermove', function (e) {
       tx = e.clientX; ty = e.clientY;
-      body.classList.add('cursor-ready');
+      if (!ready) { ready = true; body.classList.add('cursor-ready'); }
       var t = e.target.closest('[data-cursor], a, button, .cat-row, .orb-planet');
       var nextLabel = '', nextState = 0;
       if (t) {
@@ -631,18 +646,24 @@
         ring.classList.toggle('hot', state === 2);
       }
       if (nextLabel !== label) { label = nextLabel; ring.setAttribute('data-label', label); }
+      if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
 
     d.addEventListener('mouseleave', function () { body.classList.remove('cursor-ready'); });
-    d.addEventListener('mouseenter', function () { body.classList.add('cursor-ready'); });
+    d.addEventListener('mouseenter', function () { if (ready) body.classList.add('cursor-ready'); });
 
-    (function loop() {
+    /* 收敛后停掉循环：鼠标静止时不再每帧写两个 transform */
+    function loop() {
+      raf = 0;
       dx = lerp(dx, tx, 0.55); dy = lerp(dy, ty, 0.55);
       rx = lerp(rx, tx, 0.16); ry = lerp(ry, ty, 0.16);
-      dot.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
-      requestAnimationFrame(loop);
-    })();
+      dot.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
+      if (Math.abs(tx - dx) > 0.3 || Math.abs(ty - dy) > 0.3 ||
+          Math.abs(tx - rx) > 0.3 || Math.abs(ty - ry) > 0.3) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
   })();
 
   /* ==========================================================
@@ -706,42 +727,53 @@
      ========================================================== */
   var last = performance.now();
   var camX = 0, camY = 0;
-  var heroVisible = true;
   var coreHover = 0;
+  var lastMx = 999, lastMy = 999;
 
+  /* 首屏离屏：停掉 WebGL / 星流 / 星球，并给 CSS 无限动画加暂停类 */
   if (sticky && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (en) {
       heroVisible = en[0].isIntersecting;
+      if (hero) hero.classList.toggle('is-off', !heroVisible);
     }, { threshold: 0 }).observe(sticky);
   }
+  /* 轨道核心、技术滚动带、页脚名字的无限动画同理：离屏就暂停 */
+  [['orbStage', '.orb-core'], ['feed', '.feed'], ['footName', '.foot-name']].forEach(function (pair) {
+    var el = pair[0] === 'orbStage' ? orbit.el : d.querySelector(pair[1]);
+    if (!el || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (en) {
+      el.classList.toggle('is-off', !en[0].isIntersecting);
+    }, { rootMargin: '120px' }).observe(el);
+  });
 
   d.addEventListener('pointermove', function (e) {
     mouse.x = e.clientX / vw;
     mouse.y = e.clientY / vh;
     mouse.has = true;
   }, { passive: true });
+  d.addEventListener('scroll', function () { scrollY = window.scrollY; }, { passive: true });
 
-  var sats = Array.prototype.slice.call(d.querySelectorAll('.sat'));
-  function updateSats(now) {
-    if (!sats.length || !animated) return;
-    for (var i = 0; i < sats.length; i++) {
-      var el = sats[i];
-      var a = now / 1000 * (i ? 0.16 : 0.11) + (i ? 2.1 : 0);
-      var rx = i ? 47 : 43;
-      var ry = i ? 11.6 : 10.4;
-      el.style.left = (50 + Math.cos(a) * rx).toFixed(2) + '%';
-      el.style.top = (50 + Math.sin(a) * ry).toFixed(2) + '%';
-      el.style.opacity = (0.35 + 0.6 * (Math.sin(a) + 1) / 2).toFixed(2);
-    }
+  /* ---------- 自适应画质 ----------
+     弱显卡（集显 / 手机 / 软件渲染）上，首屏同时跑 bloom 后处理 + 全屏星云着色器 +
+     640 颗星点会掉帧。按实测帧率逐级降档，只降不升，避免来回抖动。 */
+  var quality = 0, qAcc = 0, qFrames = 0, qSkip = 2;
+  var NEB_SCALE = [0.62, 0.5, 0.42, 0.34];
+  var STAR_LIMIT = [1, 0.72, 0.5, 0.34];
+  function applyQuality() {
+    nebScale = NEB_SCALE[quality];
+    starLimit = STAR_LIMIT[quality];
+    resizeGL();
+    if (planet && planet.setQuality) planet.setQuality(quality);
   }
 
   function frame(now) {
-    var dt = Math.min(0.05, (now - last) / 1000);
+    var raw = (now - last) / 1000;
+    var dt = Math.min(0.05, raw);
     last = now;
     mouse.sx = lerp(mouse.sx, mouse.x, 0.06);
     mouse.sy = lerp(mouse.sy, mouse.y, 0.06);
 
-    var p = animated ? clamp(window.scrollY / Math.max(1, vh * 0.72), 0, 1) : 0;
+    var p = animated ? clamp(scrollY / Math.max(1, vh * 0.72), 0, 1) : 0;
     heroProgress = p;
     var warp = Math.pow(p, 1.35) * 0.85;
 
@@ -757,19 +789,30 @@
         gl.uniform1f(glState.uWarp, warp);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
+
+      /* 每 1.5 秒评估一次帧率，低于 40 就降一档 */
+      qAcc += raw; qFrames++;
+      if (qAcc >= 1.5) {
+        var fps = qFrames / qAcc;
+        qAcc = 0; qFrames = 0;
+        if (qSkip > 0) qSkip--;
+        else if (fps < 40 && quality < 3) { quality++; applyQuality(); qSkip = 1; }
+      }
     }
 
-    /* 星球只做轻微鼠标视差，不随滚动缩放 */
-    if (coreWrap) {
-      var mxp = (mouse.sx - 0.5) * 14;
-      var myp = (mouse.sy - 0.5) * 10;
-      coreWrap.style.transform = 'translate3d(' + mxp.toFixed(1) + 'px,' + myp.toFixed(1) + 'px,0)';
+    /* 星球只做轻微鼠标视差，不随滚动缩放；数值没变就不写 DOM */
+    if (coreWrap && heroVisible) {
+      var mxp = Math.round((mouse.sx - 0.5) * 14 * 10) / 10;
+      var myp = Math.round((mouse.sy - 0.5) * 10 * 10) / 10;
+      if (mxp !== lastMx || myp !== lastMy) {
+        lastMx = mxp; lastMy = myp;
+        coreWrap.style.transform = 'translate3d(' + mxp + 'px,' + myp + 'px,0)';
+      }
     }
-    if (flash) flash.style.opacity = '0';
 
     if (planet && heroVisible) planet.draw(now);
 
-    updateOrbit(dt);
+    if (orbit.visible) updateOrbit(dt);
 
     requestAnimationFrame(frame);
   }

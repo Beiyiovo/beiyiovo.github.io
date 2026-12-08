@@ -518,6 +518,7 @@
     var yaw = EARTH ? 1.9 : 0.6, pitch = -0.10, vy = 0, vp = 0;
     var dragging = false, lastX = 0, lastY = 0, moved = false, startX = 0;
     var auto = 1, zoom = 1;
+    var dprCap = 1.6;
     var mode = EARTH ? 'earth' : 'blue';
     /* 地球贴图就绪前 mix 保持 0（继续显示蓝星），避免 uMix=1 且贴图未到时着色器输出纯黑球 */
     var mix = 0, mixTarget = 0;
@@ -619,7 +620,7 @@
     function resize() {
       var r = canvas.getBoundingClientRect();
       if (!r.width) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      var dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       var w = Math.max(2, Math.round(r.width * dpr));
       var h = Math.max(2, Math.round(r.height * dpr));
       renderer.setPixelRatio(1);
@@ -628,6 +629,16 @@
       bloom.resolution.set(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+    }
+
+    /* 自适应画质：cosmic.js 实测帧率过低时逐级降档。
+       只降渲染分辨率和 bloom（bloom 是首屏最贵的一步），色调映射链路保持不变。 */
+    var DPR_CAPS = [1.6, 1.25, 1.0, 0.75];
+    function setQuality(q) {
+      q = Math.max(0, Math.min(DPR_CAPS.length - 1, q | 0));
+      dprCap = DPR_CAPS[q];
+      bloom.enabled = q < DPR_CAPS.length - 1;
+      resize();
     }
 
     canvas.addEventListener('pointerdown', function (e) {
@@ -708,6 +719,7 @@
 
     return {
       draw: draw, resize: resize, setZoom: setZoom, setAuto: setAuto,
+      setQuality: setQuality,
       isDragging: function () { return dragging; },
       setMode: applyMode,
       getMode: function () { return mode; }

@@ -16,8 +16,9 @@
 <meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=25">
+<link rel="stylesheet" href="../assets/css/main.css?v=26">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
+<link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -70,7 +71,7 @@ s.parentNode.insertBefore(hm, s);
   </section>
 
   <div class="p-cover-wrap container reveal">
-    <img class="p-cover" src="../assets/media/p2-schematic.jpg" alt="接线原理图">
+    <img class="p-cover" fetchpriority="high" src="../assets/media/p2-schematic.webp" alt="接线原理图" width="1600" height="1160">
     <p class="figcap" data-i18n data-en="Full wiring schematic: MCU in the middle, 9 peripheral modules, dual power options">系统接线原理图：STM32 居中 + 9 个外设模块 + 双电源方案</p>
   </div>
 
@@ -104,11 +105,11 @@ s.parentNode.insertBefore(hm, s);
       </div>
       <div class="gallery phone reveal">
         <figure>
-          <img src="../assets/media/p2-app.png" alt="App v3 界面" loading="lazy">
+          <img src="../assets/media/p2-app.webp" alt="App v3 界面" loading="lazy" width="720" height="1582">
           <figcaption data-i18n data-en="Android app v3: remaining-weight hero figure, temperature gauge, drop-rate card, 2-min trend">Android App v3：克重主视觉 + 温度表盘 + 滴速卡 + 2 分钟趋势图</figcaption>
         </figure>
         <figure>
-          <img src="../assets/media/p2-oled.png" alt="OLED 界面预览" loading="lazy">
+          <img src="../assets/media/p2-oled.webp" alt="OLED 界面预览" loading="lazy" width="900" height="766">
           <figcaption data-i18n data-en="OLED Chinese UI preview (88-character custom font library)">OLED 中文界面预览（自建 88 字中文字库）</figcaption>
         </figure>
       </div>
@@ -192,6 +193,7 @@ s.parentNode.insertBefore(hm, s);
 <script src="../assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="../assets/js/app.js?v=25"></script>
-<script src="assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/sw-register.js?v=6"></script>
 </body>
 </html>

@@ -19,14 +19,14 @@ ANCHOR_Y = 0.18
 QUALITY = 80
 
 PHOTOS = [
-    "p1-device-hero.jpg", "p1-device.jpg", "p1-pcb.jpg", "p1-block.png",
-    "p1-system.jpg", "p1-flow.png", "p1-algo.png", "p1-measure.jpg",
-    "p1-app-main.png", "p1-app-history.png", "p1-app-hero.webp",
-    "mp-live.jpg", "mp-device.jpg", "mp-history.jpg", "mp-about.jpg",
-    "p2-cover.jpg", "p2-app.png", "p2-oled.png", "p2-schematic.jpg",
-    "iot-dashboard.jpg", "iot-ai.jpg", "iot-api.jpg", "oa-cover.jpg",
-    "sf-cover.jpg", "sf-arch.jpg", "sf-1.png", "sf-2.png", "sf-3.png", "sf-4.png",
-    "ep01-cover.jpg", "interview-30.jpg", "letter-30.jpg", "loading-30.jpg",
+    "p1-device-hero.webp", "p1-device.webp", "p1-pcb.webp", "p1-block.webp",
+    "p1-system.webp", "p1-flow.webp", "p1-algo.webp", "p1-measure.webp",
+    "p1-app-main.webp", "p1-app-history.webp", "p1-app-hero.webp",
+    "mp-live.webp", "mp-device.webp", "mp-history.webp", "mp-about.webp",
+    "p2-cover.webp", "p2-app.webp", "p2-oled.webp", "p2-schematic.webp",
+    "iot-dashboard.webp", "iot-ai.webp", "iot-api.webp", "oa-cover.webp",
+    "sf-cover.webp", "sf-arch.webp", "sf-1.webp", "sf-2.webp", "sf-3.webp", "sf-4.webp",
+    "ep01-cover.webp", "interview-30.webp", "letter-30.webp", "loading-30.webp",
 ]
 
 os.makedirs(DST, exist_ok=True)
