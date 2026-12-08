@@ -20,6 +20,8 @@
    - 同文件换版本后自动清掉旧版本，缓存不会无限增长
    ============================================================ */
 const CACHE = 'beiyiovo-static-v1';
+/* 已经被换掉、不再引用的资源：激活时顺手从缓存里清掉 */
+const LEGACY = ['assets/media/bgm/we-never.mp3'];
 
 self.addEventListener('install', function (e) {
   /* 不做预缓存，立刻进入 active，避免和首屏抢带宽 */
@@ -32,6 +34,12 @@ self.addEventListener('activate', function (e) {
       return Promise.all(keys.map(function (k) {
         return k === CACHE ? null : caches.delete(k);
       }));
+    }).then(function () {
+      return caches.open(CACHE).then(function (c) {
+        return Promise.all(LEGACY.map(function (u) {
+          return c.delete(new URL(u, self.location.origin).href);
+        }));
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });

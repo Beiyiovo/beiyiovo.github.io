@@ -19,12 +19,12 @@
      所以不会被 fetch 处理器捕获 —— 需要在这里补缓存。 */
   var CORE = [
     'assets/css/main.css?v=25',
-    'assets/css/cosmic.css?v=48',
+    'assets/css/cosmic.css?v=59',
     'assets/js/app.js?v=25',
     'assets/js/planet.js?v=103',
     'assets/js/cosmic.js?v=8',
-    'assets/js/dome.js?v=7',
-    'assets/js/visuals.js?v=32',
+    'assets/js/dome.js?v=9',
+    'assets/js/visuals.js?v=35',
     'assets/vendor/gsap/gsap.min.js?v=25',
     'assets/vendor/gsap/ScrollTrigger.min.js?v=25',
     'assets/fonts/noto-sans-sc-vf.woff2',
@@ -46,8 +46,7 @@
     for (var j = 0; j < rows.length; j++) urls.push(rows[j].getAttribute('data-img'));
     var earth = ['earth_day', 'earth_night', 'earth_bump', 'earth_water', 'earth_clouds'];
     for (var k = 0; k < earth.length; k++) urls.push('assets/media/cosmos/' + earth[k] + '.jpg');
-    /* 背景音乐也预热：点音乐按钮时不用等下载 */
-    urls.push('assets/media/bgm/we-never.mp3');
+    /* 背景音乐不在这里预热：bgm.js 自己负责（先查缓存再下载，避免两边同时拉 6.47 MB） */
     return urls;
   }
 
