@@ -17,16 +17,23 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070c">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css?v=26">
+<link rel="stylesheet" href="assets/css/main.css?v=29">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
-(function() {
-var hm = document.createElement("script");
-hm.src = "https://hm.baidu.com/hm.js?393ff6473192b2e45f8393059de52e67";
-var s = document.getElementsByTagName("script")[0];
-s.parentNode.insertBefore(hm, s);
+/* hm.js 等 load 之后再注入：在 <head> 里同步插入时，它的下载会一直挂住 load 事件，
+   而 Service Worker 注册、BGM 预热都挂在 load 上 —— 百度那边一旦响应慢，
+   页面就停在转圈，看着像打不开。_hmt 队列照样先建好，hm.js 到位后补发攒下的事件。 */
+(function () {
+  function inject() {
+    var hm = document.createElement('script');
+    hm.src = 'https://hm.baidu.com/hm.js?393ff6473192b2e45f8393059de52e67';
+    hm.async = true;
+    document.head.appendChild(hm);
+  }
+  if (document.readyState === 'complete') setTimeout(inject, 0);
+  else window.addEventListener('load', function () { setTimeout(inject, 0); });
 })();
 </script>
 </head>
@@ -68,21 +75,40 @@ s.parentNode.insertBefore(hm, s);
           <a class="btn primary" href="#experiments"><span data-i18n data-en="See the experiments">查看实验记录</span><i>↓</i></a>
           <a class="btn ghost" href="#router"><span data-i18n data-en="Try the router">试试模型路由</span></a>
         </div>
+
+        <div class="demo-shelf reveal" data-delay="0.22s">
+          <p class="ds-head"><b>NOËL</b><span data-i18n data-en="Christmas tree — three ways in">圣诞树 · 三个入口</span></p>
+          <div class="ds-list">
+            <a class="ds-btn" href="projects/christmas-tree.html" data-track="noel-full">
+              <span class="ds-i">01</span>
+              <span class="ds-t" data-i18n data-en="Watch it draw from the first stroke">从第一笔看它画完</span>
+              <span class="ds-m">27.5 s</span>
+              <i>→</i>
+            </a>
+            <a class="ds-btn" href="projects/christmas-tree.html?t=21.4" data-track="noel-ignite">
+              <span class="ds-i">02</span>
+              <span class="ds-t" data-i18n data-en="Skip to the lighting">只看点亮那一下</span>
+              <span class="ds-m">6.1 s</span>
+              <i>→</i>
+            </a>
+            <a class="ds-btn" href="projects/christmas-tree.html?t=27.5&amp;theme=frost" data-track="noel-frost">
+              <span class="ds-i">03</span>
+              <span class="ds-t" data-i18n data-en="Finished tree — frost palette">成品 · 冰雪配色</span>
+              <span class="ds-m" data-i18n data-en="Still">静态</span>
+              <i>→</i>
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div class="orb-stage reveal" data-delay="0.12s" aria-hidden="true">
-        <span class="orb-glow"></span>
-        <span class="orb-core"></span>
-        <span class="orb-ring r1"></span>
-        <span class="orb-ring r2"></span>
-        <span class="orb-ring r3"></span>
-        <span class="orb-sat s1"></span>
-        <span class="orb-sat s2"></span>
-        <span class="orb-sat s3"></span>
-        <span class="orb-label l1">MODEL</span>
-        <span class="orb-label l2">AGENT</span>
-        <span class="orb-label l3">ARTIFACT</span>
-      </div>
+      <a class="tree-stage reveal" data-delay="0.12s" href="projects/christmas-tree.html" data-track="noel-preview">
+        <span class="ts-view"><canvas id="noelPreview" aria-hidden="true"></canvas></span>
+        <span class="ts-cap">
+          <b>NOËL</b>
+          <span data-i18n data-en="Christmas tree · live preview">圣诞树 · 实时预览</span>
+          <i data-i18n data-en="Open the demo →">进入演示 →</i>
+        </span>
+      </a>
     </div>
 
     <div class="container">
@@ -242,7 +268,7 @@ s.parentNode.insertBefore(hm, s);
           <figcaption data-i18n data-en="Mini program — live data page">小程序 · 实时数据页</figcaption>
         </figure>
       </div>
-      <p class="reveal" style="margin-top:22px;"><a class="btn ghost" href="shorts.html" data-i18n data-en="Shorts: four clips, script to screen →">短片：四支 · 从剧本到成片 →</a></p>
+      <p class="reveal" style="margin-top:22px;"><a class="btn ghost" href="shorts.html" data-i18n data-en="Shorts: five clips, script to screen →">短片：五支 · 从剧本到成片 →</a></p>
     </div>
   </section>
 
@@ -352,8 +378,10 @@ s.parentNode.insertBefore(hm, s);
 
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
-<script src="assets/js/app.js?v=25"></script>
+<script src="assets/js/app.js?v=26"></script>
 <script src="assets/js/lab.js?v=25"></script>
+<script defer src="assets/js/noel/noel-scene.js?v=3"></script>
+<script defer src="assets/js/noel-preview.js?v=1"></script>
 <script src="assets/js/analytics.js?v=25"></script>
 <script src="assets/js/sw-register.js?v=6"></script>
 </body>

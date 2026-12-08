@@ -3,30 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>短片 · 四支 · 赖振雄</title>
-<meta name="description" content="赖振雄的影像页：四支短片，四种做法，外加一条从剧本到成片的完整制作流程。分镜、台词、字幕、声音逐项写死，每一帧的来源都标得清楚。">
+<title>短片 · 五支 · 赖振雄</title>
+<meta name="description" content="赖振雄的影像页：五支短片——一支剪辑、三支生成、一次录屏——外加一条从剧本到成片的完整制作流程。分镜、台词、字幕、声音逐项写死，每一帧的来源都标得清楚。">
 <link rel="canonical" href="https://beiyiovo.github.io/shorts.html">
 <meta property="og:url" content="https://beiyiovo.github.io/shorts.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zhenxiong Lai · 赖振雄">
-<meta property="og:title" content="短片 · 四支 · 赖振雄">
-<meta property="og:description" content="四支短片，四种做法，以及一条从剧本到成片的完整制作流程。">
+<meta property="og:title" content="短片 · 五支 · 赖振雄">
+<meta property="og:description" content="五支短片：一支剪辑、三支生成、一次录屏，以及一条从剧本到成片的完整制作流程。">
 <meta property="og:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070c">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css?v=26">
+<link rel="stylesheet" href="assets/css/main.css?v=29">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
 var _hmt = _hmt || [];
-(function() {
-var hm = document.createElement("script");
-hm.src = "https://hm.baidu.com/hm.js?393ff6473192b2e45f8393059de52e67";
-var s = document.getElementsByTagName("script")[0];
-s.parentNode.insertBefore(hm, s);
+/* hm.js 等 load 之后再注入：在 <head> 里同步插入时，它的下载会一直挂住 load 事件，
+   而 Service Worker 注册、BGM 预热都挂在 load 上 —— 百度那边一旦响应慢，
+   页面就停在转圈，看着像打不开。_hmt 队列照样先建好，hm.js 到位后补发攒下的事件。 */
+(function () {
+  function inject() {
+    var hm = document.createElement('script');
+    hm.src = 'https://hm.baidu.com/hm.js?393ff6473192b2e45f8393059de52e67';
+    hm.async = true;
+    document.head.appendChild(hm);
+  }
+  if (document.readyState === 'complete') setTimeout(inject, 0);
+  else window.addEventListener('load', function () { setTimeout(inject, 0); });
 })();
 </script>
 </head>
@@ -61,39 +68,39 @@ s.parentNode.insertBefore(hm, s);
     <div class="hero-bg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span></div>
     <div class="container sh-grid">
       <div class="sh-copy">
-        <p class="kicker reveal"><span class="k-dot"></span><span data-i18n data-en="Shorts — four clips, four methods">短片 · 四支</span></p>
+        <p class="kicker reveal"><span class="k-dot"></span><span data-i18n data-en="Shorts — five clips">短片 · 五支</span></p>
         <h1 class="reveal" data-delay="0.04s" data-i18n data-en='Write it down.<br><span class="grad-text">Then shoot it.</span>'>先写下来，<br><span class="grad-text">再拍出来。</span></h1>
-        <p class="lead reveal" data-delay="0.1s" data-i18n data-en="Four clips, four subjects, one method: shots, dialogue, captions, sound and score are written down before a single frame exists. Each one is labelled — recorded or generated — and generated footage never stands in for a real device.">四支短片，题材各不相同，做法却一致：分镜、台词、字幕、声音、配乐，先一条条写死，再交给画面。哪一段是录的、哪一段是生成的，卡片上都写清楚——不拿生成的画面冒充真实设备。</p>
+        <p class="lead reveal" data-delay="0.1s" data-i18n data-en="Five clips: one edit, three generated, one screen recording. The generated three share a method — shots, dialogue, captions, sound and score are written down before a single frame exists. Recorded, generated or cut, every card says which — and generated footage never stands in for a real device.">五支短片：一支剪辑、三支生成、一次录屏。生成的三支做法一致——分镜、台词、字幕、声音、配乐先一条条写死，再交给画面。哪一段是录的、生成的、还是剪的，卡片上都写清楚——不拿生成的画面冒充真实设备。</p>
         <div class="cta-row reveal" data-delay="0.16s">
-          <a class="btn primary" href="#screening"><span data-i18n data-en="Watch all four">看这四支</span><i>↓</i></a>
+          <a class="btn primary" href="#screening"><span data-i18n data-en="Watch all five">看这五支</span><i>↓</i></a>
           <a class="btn ghost" href="lab.html" data-i18n data-en="Back to the lab">回到 AI 实验室</a>
         </div>
-        <p class="sh-note reveal" data-delay="0.2s" data-i18n data-en="Every frame here is either recorded or generated — and labelled as such.">这里的每一帧，要么是录的，要么是生成的——都标清楚了。</p>
+        <p class="sh-note reveal" data-delay="0.2s" data-i18n data-en="Every frame here is recorded, generated or cut — and labelled as such.">这里的每一帧，要么是录的，要么是生成的，要么是剪的——都标清楚了。</p>
       </div>
 
-      <article class="vcard featured reveal" data-delay="0.12s" data-src="assets/media/sf-demo.mp4" data-dur="01:32">
-        <button class="vcard-hit" type="button" aria-label="播放：92 秒完整 AI 结对开发实录">
-          <img src="assets/media/ep01-cover.webp" alt="92 秒完整 AI 结对开发实录：代码窗口与运行界面" loading="lazy" width="1600" height="900">
+      <article class="vcard featured reveal" data-delay="0.12s" data-src="assets/media/tunnel-29.mp4" data-dur="00:29">
+        <button class="vcard-hit" type="button" aria-label="播放：通往夏天的隧道，再见的出口">
+          <img src="assets/media/tunnel-29.webp" alt="动画剪辑封面：傍晚的站台上，女生侧脸逆光" width="1600" height="900">
           <span class="vplay" aria-hidden="true"><i></i></span>
-          <span class="vdur">01:32</span>
+          <span class="vdur">00:29</span>
           <span class="vep">EP.01</span>
         </button>
         <div class="vmeta">
-          <h3 data-i18n data-en="92 seconds: one complete AI pairing session">92 秒：一次完整的 AI 结对开发</h3>
-          <p data-i18n data-en="An unedited screen recording — from an empty repo to a running app, with nothing cut out. The one clip here without a script.">一刀未剪的录屏：从空仓库到应用跑通，中间没有跳过任何一步。这是整页里唯一没有剧本的一支。</p>
-          <div class="tags"><span class="tag">Claude Code</span><span class="tag">Android</span><span class="tag" data-i18n data-en="No cuts">无剪辑</span></div>
+          <h3 data-i18n data-en="The Tunnel to Summer, the Exit of Goodbyes">通往夏天的隧道，再见的出口</h3>
+          <p data-i18n data-en="Existing animation footage, cut again: character names, caption cards and the title all sit on top of the picture, with black cards breaking it into beats. The footage is not generated, so this one is filed as an edit, not as generated.">把现成的动画镜头重新剪了一遍：角色名、字卡、片名都叠在画面上，中间用黑底卡分段。素材不是生成的，所以这支归在剪辑，不归在生成。</p>
+          <div class="tags"><span class="tag" data-i18n data-en="Edit">剪辑</span><span class="tag" data-i18n data-en="2D anime">二维动画</span><span class="tag">16:9</span></div>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- ============ 01 片单：另外三支，分别介绍 ============ -->
+  <!-- ============ 01 片单：另外四支，分别介绍 ============ -->
   <section class="sec" id="screening">
     <div class="container">
       <div class="sec-head reveal">
-        <p class="kicker"><b>01</b><span data-i18n data-en="The other three">片单</span></p>
-        <h2 data-i18n data-en="A concept film, a short, an anime.">一支概念片，一支短剧，一支动画。</h2>
-        <p class="sub" data-i18n data-en="All three start from a fully written prompt: a seventh interview, a 37th reply, a loading ring stuck at 12%. Different stories, the same method — shots and lines first, then the model renders them one by one.">三支都从一张写满的提示词开始：第 7 场面试、第 37 封回信、一个卡在 12% 的加载环。故事不同，做法一样——先定镜头与台词，再让模型一镜一镜出画面。</p>
+        <p class="kicker"><b>01</b><span data-i18n data-en="The other four">片单</span></p>
+        <h2 data-i18n data-en="A concept film, a short, an anime, a screen recording.">一支概念片，一支短剧，一支动画，一次录屏。</h2>
+        <p class="sub" data-i18n data-en="Three of them start from a fully written prompt: a seventh interview, a 37th reply, a loading ring stuck at 12%. Different stories, the same method — shots and lines first, then the model renders them one by one. The screen recording takes another route: nothing cut, from an empty repo to a running app.">三支从一张写满的提示词开始：第 7 场面试、第 37 封回信、一个卡在 12% 的加载环。故事不同，做法一样——先定镜头与台词，再让模型一镜一镜出画面。录屏那支走的是另一条路：一刀未剪，从空仓库录到应用跑通。</p>
       </div>
 
       <div class="vwall">
@@ -134,6 +141,19 @@ s.parentNode.insertBefore(hm, s);
             <h3 data-i18n data-en="Loading — a 30-second anime short">加载中 · 30 秒动画短剧</h3>
             <p data-i18n data-en="The interviewer is a loading ring. One character, one line, one punchline: the network was never the problem.">面试官是一个加载环。一个角色、一句台词、一句旁白，最后抖个包袱：卡住的从来不是网。</p>
             <div class="tags"><span class="tag" data-i18n data-en="2D anime">二维动画</span><span class="tag" data-i18n data-en="Generated">生成画面</span><span class="tag">9:16</span></div>
+          </div>
+        </article>
+        <article class="vcard wide reveal" data-src="assets/media/sf-demo.mp4" data-dur="01:32">
+          <button class="vcard-hit" type="button" aria-label="播放：92 秒完整 AI 结对开发实录">
+            <img src="assets/media/ep01-cover.webp" alt="92 秒完整 AI 结对开发实录：代码窗口与运行界面" loading="lazy" width="1600" height="900">
+            <span class="vplay" aria-hidden="true"><i></i></span>
+            <span class="vdur">01:32</span>
+            <span class="vep">EP.05</span>
+          </button>
+          <div class="vmeta">
+            <h3 data-i18n data-en="92 seconds: one complete AI pairing session">92 秒：一次完整的 AI 结对开发</h3>
+            <p data-i18n data-en="An unedited screen recording — from an empty repo to a running app, with nothing cut out. The one clip here with no script and no cuts.">一刀未剪的录屏：从空仓库到应用跑通，中间没有跳过任何一步。这是整页里唯一没有剧本、也没有剪辑的一支。</p>
+            <div class="tags"><span class="tag">Claude Code</span><span class="tag">Android</span><span class="tag" data-i18n data-en="No cuts">无剪辑</span></div>
           </div>
         </article>
       </div>
@@ -204,7 +224,7 @@ s.parentNode.insertBefore(hm, s);
         </div>
         <div class="rule">
           <b><i>03</i><span data-i18n data-en="Label the source">标清来源</span></b>
-          <p data-i18n data-en="Recorded or generated, every card says which. Nothing is presented as something it is not.">录的还是生成的，每张卡片都写明。是什么就写什么，不拿一样东西冒充另一样。</p>
+          <p data-i18n data-en="Recorded, generated or cut — every card says which. Nothing is presented as something it is not.">录的、生成的、还是剪的，每张卡片都写明。是什么就写什么，不拿一样东西冒充另一样。</p>
         </div>
         <div class="rule">
           <b><i>04</i><span data-i18n data-en="Human review">人工审核</span></b>
@@ -262,7 +282,7 @@ s.parentNode.insertBefore(hm, s);
 
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
-<script src="assets/js/app.js?v=25"></script>
+<script src="assets/js/app.js?v=26"></script>
 <script src="assets/js/shorts.js?v=25"></script>
 <script src="assets/js/analytics.js?v=25"></script>
 <script src="assets/js/sw-register.js?v=6"></script>

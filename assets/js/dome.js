@@ -94,10 +94,11 @@
     { src: 'assets/media/sf-3.webp', proj: 'smart-fridge', tag: 'SCREEN 03' },
     { src: 'assets/media/sf-4.webp', proj: 'smart-fridge', tag: 'SCREEN 04' },
     /* 短片 */
-    { src: 'assets/media/ep01-cover.webp', proj: 'shorts', tag: 'EP.01' },
+    { src: 'assets/media/tunnel-29.webp', proj: 'shorts', tag: 'EP.01' },
     { src: 'assets/media/interview-30.webp', proj: 'shorts', tag: 'EP.02' },
     { src: 'assets/media/letter-30.webp', proj: 'shorts', tag: 'EP.03' },
-    { src: 'assets/media/loading-30.webp', proj: 'shorts', tag: 'EP.04' }
+    { src: 'assets/media/loading-30.webp', proj: 'shorts', tag: 'EP.04' },
+    { src: 'assets/media/ep01-cover.webp', proj: 'shorts', tag: 'EP.05' }
   ];
 
   /* 缩略图路径：assets/media/<name>.<ext> -> assets/media/dome/<name>.webp */
@@ -111,7 +112,7 @@
   if (!sphere || !stage) return;
 
   /* ---------- 构建球面瓦片 ---------- */
-  /* 16 列 × 4 行 = 64 槽位，33 张照片循环铺满：球带连续不露洞，
+  /* 16 列 × 4 行 = 64 槽位，34 张照片循环铺满：球带连续不露洞，
      转动时任何角度都有内容。行距与列距相等（2*unit），瓦片取弧长的 0.88 倍留缝。 */
   var SEGMENTS = 16;
   var ROWS = [-3, -1, 1, 3];

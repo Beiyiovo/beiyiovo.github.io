@@ -13,7 +13,7 @@
    （max-age=600 没过），预热几乎零成本。
 
    策略：
-   - HTML 页面：网络优先，失败回退缓存（保证内容永远是最新的）
+   - HTML 页面：网络优先，失败或超 3.5 秒回退缓存（保证内容永远是最新的）
    - 带 ?v=N 的资源：缓存优先。版本号变了 URL 就变了，所以缓存优先是安全的
    - 其余静态资源：缓存优先 + 后台更新（stale-while-revalidate），
      但缓存里的响应未满 6 小时就直接用，不发校验请求 —— 否则第二次打开
@@ -61,6 +61,8 @@ const LEGACY = [
 ];
 /* 未版本化资源多久之后才需要后台校验一次 */
 const REVALIDATE_AFTER = 6 * 60 * 60 * 1000;
+/* HTML 网络优先的等待上限：超过就先给缓存，别让整页卡在网络请求上 */
+const HTML_TIMEOUT = 3500;
 
 self.addEventListener('install', function (e) {
   /* 不做预缓存，立刻进入 active，避免和首屏抢带宽 */
@@ -131,24 +133,42 @@ self.addEventListener('fetch', function (e) {
      音频走浏览器自己的 HTTP 缓存，Range 由它正确处理。 */
   if (req.headers.has('range')) return;
 
+  /* 视频 / 音频整文件也不进缓存：播放一律走 Range，上面那行已经放行，
+     就算有浏览器整文件取，4.9 MB 存进去也用不上（下次播放仍走 Range 走网络），
+     白占 Cache Storage。 */
+  if (/\.(mp4|mp3)$/i.test(url.pathname)) return;
+
   const isHtml = req.mode === 'navigate' ||
                  (req.headers.get('accept') || '').indexOf('text/html') > -1;
 
   if (isHtml) {
     /* 网络优先：保证页面内容永远最新；断网时回退缓存。
-       缓存键去掉查询串，避免带时间戳 / 分享参数的 URL 各存一份。 */
+       缓存键去掉查询串，避免带时间戳 / 分享参数的 URL 各存一份。
+       网络超过 HTML_TIMEOUT 还没回来就先给缓存：纯网络优先遇到 GitHub Pages 抽风时，
+       整页会一直卡住 —— 跨文档视图过渡期间浏览器显示的是上一页的截图，
+       新文档迟迟不到，看上去就是「点了没反应 / 进不去」。 */
     const key = new Request(url.origin + url.pathname);
-    e.respondWith(
+    e.respondWith(new Promise(function (resolve) {
+      let settled = false;
+      function take(res) {
+        if (settled || !res) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(res);
+      }
+      const timer = setTimeout(function () {
+        caches.match(key, { ignoreSearch: true }).then(take);
+      }, HTML_TIMEOUT);
       fetch(req).then(function (res) {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(key, copy); });
         }
-        return res;
+        take(res);
       }).catch(function () {
-        return caches.match(key, { ignoreSearch: true });
-      })
-    );
+        caches.match(key, { ignoreSearch: true }).then(take);
+      });
+    }));
     return;
   }
 

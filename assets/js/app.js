@@ -53,8 +53,13 @@
       switching = true;
       var vt = d.startViewTransition(run);
       var done = function () { switching = false; };
-      if (vt && vt.finished && vt.finished.then) vt.finished.then(done, done);
-      else setTimeout(done, 400);
+      if (vt && vt.finished && vt.finished.then) {
+        vt.finished.then(done, done);
+        /* 过渡没跑完就跳走（切完语言立刻点链接）时，ready 与 updateCallbackDone
+           会 reject；不接住就是 unhandled rejection，控制台直接报错。 */
+        if (vt.ready && vt.ready.catch) vt.ready.catch(function () {});
+        if (vt.updateCallbackDone && vt.updateCallbackDone.catch) vt.updateCallbackDone.catch(function () {});
+      } else setTimeout(done, 400);
     } else {
       run();
     }

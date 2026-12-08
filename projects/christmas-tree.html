@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOËL · 一棵圣诞树的绘制过程</title>
+<meta name="description" content="Canvas 2D 现场绘制一棵圣诞树：五个阶段、27.5 秒，从一笔成形到星光加冕。可拖动旋转、点树身挂装饰、点星星许愿。">
+<link rel="canonical" href="https://beiyiovo.github.io/projects/christmas-tree.html">
+<meta property="og:url" content="https://beiyiovo.github.io/projects/christmas-tree.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zhenxiong Lai · 赖振雄">
+<meta property="og:title" content="NOËL · 一棵圣诞树的绘制过程">
+<meta property="og:description" content="五个阶段、27.5 秒，Canvas 2D 现场画完一棵圣诞树。">
+<meta property="og:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#03050a">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/cascadia-code.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/noel.css?v=3">
+<script>try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
+<link rel="preconnect" href="https://hm.baidu.com" crossorigin>
+<script>
+var _hmt = _hmt || [];
+/* hm.js 等 load 之后再注入：在 <head> 里同步插入时，它的下载会一直挂住 load 事件，
+   而 Service Worker 注册、BGM 预热都挂在 load 上 —— 百度那边一旦响应慢，
+   页面就停在转圈，看着像打不开。_hmt 队列照样先建好，hm.js 到位后补发攒下的事件。 */
+(function () {
+  function inject() {
+    var hm = document.createElement('script');
+    hm.src = 'https://hm.baidu.com/hm.js?393ff6473192b2e45f8393059de52e67';
+    hm.async = true;
+    document.head.appendChild(hm);
+  }
+  if (document.readyState === 'complete') setTimeout(inject, 0);
+  else window.addEventListener('load', function () { setTimeout(inject, 0); });
+})();
+</script>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="stage" aria-label="一棵正在被绘制的圣诞树"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../lab.html" data-track="noel-back"><i>←</i><span data-i18n data-en="AI Lab">AI 实验室</span></a>
+  <div class="brand">
+    <span class="brand-name">NOËL</span>
+    <i class="brand-sep"></i>
+    <span class="brand-sub" data-i18n data-en="How a Christmas tree gets drawn">一棵圣诞树的绘制过程</span>
+  </div>
+  <div class="top-actions">
+    <div class="lang-switch" role="group" aria-label="Language / 语言">
+      <button class="ls-btn" type="button" data-lang-set="zh" aria-pressed="true">中</button>
+      <button class="ls-btn" type="button" data-lang-set="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="chip" id="btnSound" type="button" aria-pressed="false" title="音乐 (M)">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="soundLabel">音乐</span>
+    </button>
+    <button class="chip" id="btnPhoto" type="button" title="纯净模式 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span data-i18n data-en="Clean view">纯净模式</span>
+    </button>
+  </div>
+</header>
+
+<main class="editorial">
+  <section class="view stage-view" id="stageView">
+    <p class="stage-index" style="--i:0"><b id="stageNum">01</b><i></i><small>/ 05</small></p>
+    <h1 class="stage-title" id="stageTitle" style="--i:1">一笔成形</h1>
+    <p class="stage-en" id="stageEn" style="--i:2">One Stroke</p>
+    <p class="stage-desc" id="stageDesc" style="--i:3">一支金色的笔从树根出发，一口气盘旋而上，先画出树的骨架。</p>
+  </section>
+  <section class="view finale-view is-hidden" id="finaleView">
+    <p class="eyebrow">NOËL · <span id="yearLabel">2026</span></p>
+    <h1 class="finale-title" data-i18n data-en="Merry Christmas">圣诞快乐</h1>
+    <i class="rule"></i>
+    <p class="finale-text" data-i18n data-en="One tree, from the first stroke to the star on top, in 27.5 seconds.">一棵圣诞树，从一笔到点亮，27.5 秒。</p>
+    <p class="spec" id="specLine"></p>
+    <p class="countdown" id="countdown"></p>
+  </section>
+</main>
+
+<nav class="stepper" id="stepper" aria-label="绘制步骤">
+  <button class="step" type="button" data-step="0"><span class="step-idx">01</span><span class="step-name" data-i18n data-en="Stroke">一笔</span><i class="step-bar"><b></b></i></button>
+  <button class="step" type="button" data-step="1"><span class="step-idx">02</span><span class="step-name" data-i18n data-en="Needles">枝叶</span><i class="step-bar"><b></b></i></button>
+  <button class="step" type="button" data-step="2"><span class="step-idx">03</span><span class="step-name" data-i18n data-en="Lights">灯串</span><i class="step-bar"><b></b></i></button>
+  <button class="step" type="button" data-step="3"><span class="step-idx">04</span><span class="step-name" data-i18n data-en="Baubles">装饰</span><i class="step-bar"><b></b></i></button>
+  <button class="step" type="button" data-step="4"><span class="step-idx">05</span><span class="step-name" data-i18n data-en="Star">点亮</span><i class="step-bar"><b></b></i></button>
+  <button class="skip" id="btnSkip" type="button"><span data-i18n data-en="Skip">跳过</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+</nav>
+
+<div class="dock" id="dock">
+  <button class="pill" id="btnReplay" type="button" title="重播绘制过程">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.6h4.6"/></svg>
+    <span data-i18n data-en="Replay">重播</span>
+  </button>
+  <div class="themes" id="themes" role="radiogroup" aria-label="配色主题"></div>
+  <button class="pill" id="btnSnow" type="button" title="雪花密度">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8"/><path d="m9.6 4 2.4 2.4L14.4 4M9.6 20l2.4-2.4 2.4 2.4"/></svg>
+    <span id="snowLabel">雪 · 轻</span>
+  </button>
+  <button class="pill" id="btnWish" type="button" title="对星星许愿">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6l2.5 6.4 6.9.4-5.4 4.3 1.9 6.7L12 16.7 6.1 20.4l1.9-6.7L2.6 9.4l6.9-.4z"/></svg>
+    <span data-i18n data-en="Wish">许愿</span>
+  </button>
+</div>
+<p class="hint" id="hint" data-i18n data-en="Drag to rotate · click the tree to hang a bauble · tap the star to make a wish">拖动旋转 · 点击树身挂上装饰 · 轻触星星许愿</p>
+<button class="restore" id="btnRestore" type="button" data-i18n data-en="Show interface">显示界面</button>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <p class="gate-kicker">NOËL · 2026</p>
+    <h2 class="gate-title" data-i18n data-en="How a Christmas tree gets drawn">一棵圣诞树的绘制过程</h2>
+    <p class="gate-sub" data-i18n data-en="5 stages · 27.5 s · Music: Last Christmas">5 个阶段 · 27.5 秒 · 音乐：Last Christmas</p>
+    <div class="gate-actions">
+      <button class="gbtn primary" id="btnStart" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+        <span data-i18n data-en="Start with music">开始演示</span>
+      </button>
+      <button class="gbtn ghost" id="btnStartMute" type="button" data-i18n data-en="Start muted">静音开始</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/noel/noel-scene.js?v=3"></script>
+<script src="../assets/js/noel/noel-ui.js?v=4"></script>
+<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/sw-register.js?v=6"></script>
+</body>
+</html>

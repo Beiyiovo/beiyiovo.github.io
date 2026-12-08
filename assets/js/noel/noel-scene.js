@@ -1,0 +1,960 @@
+/* ============================================================
+   NOËL — scene：主题、时间轴、树的几何、精灵、投影、绘制
+   ------------------------------------------------------------
+   自包含，不依赖站点其它脚本；对外只挂一个 window.NOEL。
+   两个用法：
+     1) 完整演示（projects/christmas-tree.html）：mount({ stage, bg })
+     2) 实验室首屏预览（assets/js/noel-preview.js）：mount({ stage, preview: true })
+        只画成品状态、不跑时间轴、按容器尺寸布局，不画背景层。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const E = {
+    inOutSine: t => 0.5 - 0.5 * Math.cos(Math.PI * t),
+    outCubic: t => 1 - Math.pow(1 - t, 3),
+    outQuart: t => 1 - Math.pow(1 - t, 4),
+    outBack: t => { const s = 1.9, u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; },
+  };
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rnd = mulberry32(1225);
+  const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+  /* ---------- themes ---------- */
+  const THEMES = {
+    gold: {
+      name: '流金', accent: '#e9c98a', sw: ['#0f5a40', '#f0c878'],
+      aur: ['rgb(34 110 100)', 'rgb(96 62 130)', 'rgb(190 132 54)'],
+      needle: [[5, 24, 18], [14, 62, 45], [36, 112, 78], [120, 186, 128]],
+      sil: [[4, 18, 14], [9, 40, 29]],
+      snow: [226, 240, 255], ribbon: [242, 210, 152], glow: [255, 188, 104], star: [255, 228, 168],
+      lights: [[255, 204, 118], [255, 234, 186], [255, 168, 78]],
+      orns: [[186, 26, 46], [228, 180, 94], [248, 240, 226], [206, 150, 70]],
+      gifts: [[176, 30, 48], [236, 240, 244], [226, 178, 92], [22, 84, 62]],
+    },
+    frost: {
+      name: '冰雪', accent: '#bfe2ff', sw: ['#1c5a78', '#dff3ff'],
+      aur: ['rgb(40 96 150)', 'rgb(70 80 160)', 'rgb(120 170 210)'],
+      needle: [[6, 26, 38], [18, 66, 88], [58, 128, 152], [164, 214, 234]],
+      sil: [[5, 18, 28], [12, 42, 58]],
+      snow: [240, 250, 255], ribbon: [220, 238, 255], glow: [150, 208, 255], star: [236, 248, 255],
+      lights: [[196, 232, 255], [255, 255, 255], [130, 196, 255]],
+      orns: [[206, 230, 250], [112, 164, 220], [250, 252, 255], [64, 104, 178]],
+      gifts: [[60, 108, 180], [240, 246, 252], [150, 200, 236], [26, 62, 96]],
+    },
+    rose: {
+      name: '玫瑰', accent: '#f3b6c4', sw: ['#3d6a58', '#f6b8c6'],
+      aur: ['rgb(120 60 90)', 'rgb(90 60 120)', 'rgb(200 110 130)'],
+      needle: [[18, 28, 28], [38, 70, 60], [88, 128, 108], [236, 188, 192]],
+      sil: [[14, 20, 22], [30, 46, 42]],
+      snow: [255, 232, 238], ribbon: [255, 204, 210], glow: [255, 150, 180], star: [255, 226, 230],
+      lights: [[255, 170, 190], [255, 224, 228], [255, 138, 168]],
+      orns: [[230, 116, 148], [250, 228, 222], [212, 158, 118], [255, 190, 206]],
+      gifts: [[214, 96, 128], [250, 238, 232], [212, 158, 118], [70, 46, 66]],
+    },
+    classic: {
+      name: '经典', accent: '#f0c36a', sw: ['#1a6a44', '#d8263c'],
+      aur: ['rgb(30 104 84)', 'rgb(70 60 140)', 'rgb(180 120 50)'],
+      needle: [[5, 26, 16], [16, 70, 44], [44, 124, 76], [134, 196, 120]],
+      sil: [[4, 20, 12], [10, 44, 28]],
+      snow: [232, 244, 255], ribbon: [226, 62, 74], glow: [255, 200, 130], star: [255, 232, 156],
+      lights: [[255, 84, 84], [255, 204, 84], [92, 198, 255], [120, 255, 140], [255, 140, 220]],
+      orns: [[200, 30, 50], [240, 190, 80], [58, 128, 220], [246, 246, 240]],
+      gifts: [[196, 30, 48], [240, 240, 236], [58, 128, 220], [232, 186, 80]],
+    },
+  };
+  const THEME_KEYS = Object.keys(THEMES);
+  const cloneTheme = T => ({
+    needle: T.needle.map(c => c.slice()), sil: T.sil.map(c => c.slice()),
+    snow: T.snow.slice(), ribbon: T.ribbon.slice(), glow: T.glow.slice(), star: T.star.slice(),
+    lights: T.lights.map(c => c.slice()), orns: T.orns.map(c => c.slice()), gifts: T.gifts.map(c => c.slice()),
+  });
+  const P = cloneTheme(THEMES.gold);
+  let PF = null, PT = null;
+
+  /* ---------- timeline (seconds) ---------- */
+  const TL = {
+    trunk: [0.8, 1.6], stroke: [1.6, 6.6], foliage: [6.6, 12.6], lights: [12.6, 16.8],
+    ornaments: [16.8, 21.4], starDraw: [21.5, 22.6], ign: 22.8, finale: 23.5, dock: 24.2, end: 27.5,
+  };
+  const STAGES = [
+    { t0: 0, t1: 6.6, num: '01', name: '一笔成形', en: 'One Stroke',
+      desc: '一支金色的笔从树根出发，一口气盘旋而上，先画出树的骨架。',
+      descEn: 'A gold pen leaves the roots and spirals to the top in one stroke, laying down the skeleton.' },
+    { t0: 6.6, t1: 12.6, num: '02', name: '枝叶生长', en: 'Evergreen',
+      desc: '松针沿着螺旋线层层舒展，自下而上，织出一座冬日森林。',
+      descEn: 'Needles unfold along the spiral, tier by tier from the bottom up.' },
+    { t0: 12.6, t1: 16.8, num: '03', name: '点亮灯串', en: 'Lights On',
+      desc: '暖灯逐盏亮起，像把星星一颗一颗挂回树上。',
+      descEn: 'Lamps come on one by one, like hanging the stars back on the tree.' },
+    { t0: 16.8, t1: 21.4, num: '04', name: '挂上装饰', en: 'Ornaments',
+      desc: '红与金的圆球、系着丝带的礼物，依次落位。',
+      descEn: 'Red and gold baubles, then ribboned gifts, drop into place.' },
+    { t0: 21.4, t1: 27.5, num: '05', name: '星光加冕', en: 'The Star',
+      desc: '最后点亮树顶的那一颗星。',
+      descEn: 'Finally the star on top lights up.' },
+  ];
+
+  /* ---------- tree geometry (units of tree height, y up) ---------- */
+  const NSTRIDE = 12; // x y z | dx dy dz | len | shade | jitter | attachY | delay | kind
+  const tree = (() => {
+    const TIERS = 9, tiers = [], nd = [];
+    for (let i = 0; i < TIERS; i++) {
+      const t = i / (TIERS - 1);
+      const yBot = 0.02 + 0.80 * Math.pow(t, 0.92);
+      const h = lerp(0.30, 0.17, t);
+      const r = lerp(0.36, 0.075, Math.pow(t, 0.9));
+      const K = Math.round(lerp(15, 7, t));
+      const off = i * 2.399963;
+      const ay = yBot + h * 0.62;
+      tiers.push({ yBot, ay, r, K, off, delay: t });
+      for (let k = 0; k < K; k++) {
+        const phi = off + ((k + (rnd() - 0.5) * 0.55) / K) * TAU;
+        const rB = r * (0.88 + rnd() * 0.22);
+        const M = Math.round(lerp(118, 44, t) * (0.8 + rnd() * 0.4));
+        const delay = clamp(t * 0.86 + (k / K) * 0.07 + rnd() * 0.03);
+        const c = Math.cos(phi), s = Math.sin(phi);
+        for (let j = 0; j < M; j++) {
+          const u = Math.pow(rnd(), 0.72);
+          const spread = rB * 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.06)), 0.7) * (1 - 0.3 * u) + 0.004;
+          const side = rnd() * 2 - 1;
+          const lat = side * spread * Math.pow(rnd(), 0.55);
+          const radial = rB * u + (rnd() - 0.5) * 0.012;
+          const droop = 0.09 * (1 - 0.5 * t) * u * u;
+          const y = ay - (ay - yBot) * (1 - Math.pow(1 - u, 1.5)) - droop + (rnd() - 0.5) * 0.02 * (0.35 + u) - Math.abs(lat) * 0.22;
+          let kind = 0;
+          let dx = c - s * side * 0.75 + (rnd() - 0.5) * 0.6;
+          let dy = -0.15 - rnd() * 0.55 + (1 - u) * 0.25;
+          let dz = s + c * side * 0.75 + (rnd() - 0.5) * 0.6;
+          if (u > 0.3 && dy > -0.2 && rnd() < 0.62) { kind = 1; dy = 0.12 + rnd() * 0.3; }
+          const dl = Math.hypot(dx, dy, dz) || 1;
+          const len = 0.011 + rnd() * 0.014;
+          const shade = clamp(0.12 + u * 0.62 + (rnd() - 0.5) * 0.36);
+          nd.push(c * radial - s * lat, y, s * radial + c * lat, dx / dl, dy / dl, dz / dl, len, shade, rnd(), ay, delay, kind);
+        }
+      }
+    }
+    return { tiers, nd: new Float32Array(nd), n: nd.length / NSTRIDE };
+  })();
+
+  function envelope(y) {
+    if (y <= 0.02) return 0.36;
+    if (y <= 0.82) return lerp(0.36, 0.075, Math.pow(Math.pow((y - 0.02) / 0.80, 1 / 0.92), 0.9));
+    return lerp(0.075, 0.004, clamp((y - 0.82) / 0.105));
+  }
+
+  const garland = (() => {
+    const N = 1100, TURNS = 7.5, pts = new Float32Array((N + 1) * 3);
+    for (let i = 0; i <= N; i++) {
+      const p = i / N;
+      const y0 = lerp(0.04, 0.905, p);
+      const th = p * TURNS * TAU + 0.6;
+      const sc = Math.abs(Math.sin(th * 4.5));
+      const y = y0 - 0.02 * (1 - 0.55 * p) * sc;
+      const rr = (envelope(y0) * 1.035 + 0.006 + 0.006 * (1 - sc)) * clamp(p / 0.035);
+      pts[i * 3] = Math.cos(th) * rr; pts[i * 3 + 1] = y; pts[i * 3 + 2] = Math.sin(th) * rr;
+    }
+    return { N, pts };
+  })();
+
+  const lights = [];
+  for (let i = 8; i < garland.N; i += 9) {
+    const o = i * 3;
+    lights.push({ x: garland.pts[o], y: garland.pts[o + 1] - 0.004, z: garland.pts[o + 2], c: lights.length, ph: rnd() * TAU, sp: 1.1 + rnd() * 2.4, r: 0.0155 + rnd() * 0.007, delay: i / garland.N, lit: false });
+  }
+  const orns = [];
+  tree.tiers.forEach(tr => {
+    for (let k = 0; k < tr.K; k++) {
+      if (rnd() > 0.56) continue;
+      const phi = tr.off + (k / tr.K) * TAU;
+      const rr = tr.r * (0.9 + rnd() * 0.14);
+      orns.push({ x: Math.cos(phi) * rr, y: tr.yBot - 0.014 - rnd() * 0.01, z: Math.sin(phi) * rr, r: 0.0125 + rnd() * 0.006, c: orns.length, ph: rnd() * TAU, delay: clamp(tr.delay * 0.8 + rnd() * 0.2), born: -9, seen: false });
+    }
+  });
+  const gifts = [
+    { a: 0.9, d: 0.50, w: 0.105, h: 0.075, dp: 0.085, rot: 0.4, c: 0, delay: 0.55 },
+    { a: 2.5, d: 0.46, w: 0.075, h: 0.11, dp: 0.075, rot: 1.1, c: 1, delay: 0.68 },
+    { a: 4.2, d: 0.52, w: 0.09, h: 0.06, dp: 0.09, rot: -0.5, c: 2, delay: 0.8 },
+    { a: 5.5, d: 0.44, w: 0.06, h: 0.045, dp: 0.06, rot: 0.2, c: 3, delay: 0.9 },
+  ];
+  gifts.forEach(g => { g.x = Math.cos(g.a) * g.d; g.z = Math.sin(g.a) * g.d; g.seen = false; });
+
+  const flakes = [];
+  for (let i = 0; i < 340; i++) flakes.push({ x: rnd(), y: rnd(), z: rnd(), r: 0.7 + rnd() * 1.5, sp: 0.018 + rnd() * 0.035, ph: rnd() * TAU });
+  flakes.forEach((f, i) => { f.i = i; });
+  const stars = [];
+  for (let i = 0; i < 260; i++) stars.push({ x: rnd(), y: Math.pow(rnd(), 1.4) * 0.88, r: 0.4 + rnd() * 1.2, ph: rnd() * TAU, sp: 0.4 + rnd() * 1.7, c: rnd() });
+
+  /* ---------- sprites ---------- */
+  const spr = { lights: [], orns: [], glow: null, star: null, white: null, soft: null };
+  function makeGlow(c, core = 0.8) {
+    const s = 64, cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, rgb(mix3(c, [255, 255, 255], core), 1));
+    gr.addColorStop(0.16, rgb(mix3(c, [255, 255, 255], 0.35), 0.85));
+    gr.addColorStop(0.42, rgb(c, 0.28));
+    gr.addColorStop(1, rgb(c, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    return cv;
+  }
+  function makeOrn(c) {
+    const s = 96, cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const g = cv.getContext('2d'), cx = s / 2, cy = s / 2, r = s * 0.42;
+    let gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.05, cx, cy, r);
+    gr.addColorStop(0, rgb(mix3(c, [255, 255, 255], 0.72)));
+    gr.addColorStop(0.28, rgb(mix3(c, [255, 255, 255], 0.18)));
+    gr.addColorStop(0.7, rgb(c));
+    gr.addColorStop(1, rgb(mix3(c, [0, 0, 0], 0.62)));
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+    gr = g.createRadialGradient(cx + r * 0.3, cy + r * 0.45, r * 0.1, cx, cy, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.72, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,238,206,.3)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.88)';
+    g.beginPath(); g.ellipse(cx - r * 0.36, cy - r * 0.42, r * 0.17, r * 0.1, -0.6, 0, TAU); g.fill();
+    g.fillStyle = rgb(mix3(c, [214, 178, 110], 0.85));
+    g.fillRect(cx - r * 0.2, cy - r * 1.16, r * 0.4, r * 0.2);
+    return cv;
+  }
+  function refreshSprites() {
+    spr.lights = P.lights.map(c => makeGlow(c));
+    spr.orns = P.orns.map(c => makeOrn(c));
+    spr.glow = makeGlow(P.glow);
+    spr.star = makeGlow(P.star, 0.9);
+    if (!spr.white) {
+      spr.white = makeGlow([255, 250, 240], 1);
+      const s = 32, cv = document.createElement('canvas');
+      cv.width = cv.height = s;
+      const g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+      spr.soft = cv;
+    }
+  }
+  refreshSprites();
+
+  /* ---------- scene state & projection ---------- */
+  let stage = null, bg = null, sctx = null, bctx = null, preview = false;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = {
+    t: 0, time: 0, paused: false,
+    autoYaw: 0, userYaw: 0, yawVel: 0, yaw: 0, pitch: 0.12, pitchT: 0.12,
+    mx: 0, my: 0, px: 0, py: 0,
+    theme: 'gold', mix: 1, snowLevel: 1, starPulse: 0, ign: 0, ignited: false, dragging: false,
+  };
+  let W = 0, H = 0, DPR = 1, cx = 0, baseY = 0, TH = 0, TR = 0, F = 1;
+  let cY = 1, sY = 0, cP = 1, sP = 0;
+  let oX = 0, oY = 0, oZ = 0, oS = 1;
+
+  function layout() {
+    if (preview) {
+      const r = stage.getBoundingClientRect();
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+    } else {
+      W = window.innerWidth; H = window.innerHeight;
+    }
+    DPR = Math.min(window.devicePixelRatio || 1, preview ? 1.5 : 2);
+    const wide = !preview && W >= 900 && W / H > 1.25;
+    if (wide) {
+      /* 树高收到 0.69H：树顶星星要留出上方空间，点亮时聚成的雪花才不会被视口上沿切掉 */
+      TH = Math.min(H * 0.69, W * 0.40);
+      cx = W * 0.665; baseY = H * 0.84;
+    } else if (preview) {
+      /* 0.78 而不是 0.86：礼物环半径最大 0.52·TH，加上箱角和透视放大，
+         树自转到最左侧时箱角会落到 cx - 0.586·TH。0.86 时这个值刚好越过
+         预览框左边界，礼物会被切掉一条边。 */
+      TH = Math.min(H * 0.74, W * 0.78);
+      /* 0.87 而不是 0.90：礼物在树前面，离镜头最近的那只箱角会落到基线以下
+         约 0.125·TH，基线压得太低它就贴到预览框的下沿了。 */
+      cx = W * 0.5; baseY = H * 0.87;
+    } else {
+      TH = Math.min(H * 0.44, W * 0.9);
+      cx = W * 0.5; baseY = H * 0.76;
+    }
+    TR = TH * 0.36; F = TH * 2.6;
+    stage.width = Math.round(W * DPR); stage.height = Math.round(H * DPR);
+    if (bg) {
+      const bd = Math.min(DPR, 1.5);
+      bg.width = Math.round(W * bd); bg.height = Math.round(H * bd);
+    }
+  }
+  function proj(x, y, z) {
+    const xr = x * cY + z * sY, zr = -x * sY + z * cY;
+    const yr = y * cP - zr * sP, zz = y * sP + zr * cP;
+    oS = F / (F + zz);
+    oX = cx + xr * oS; oY = baseY - yr * oS; oZ = zz;
+  }
+
+  /* ---------- particles ---------- */
+  const sparks = [];
+  const GX = new Float32Array(garland.N + 1), GY = new Float32Array(garland.N + 1), GZ = new Float32Array(garland.N + 1);
+  const NB = 5, NS = 6;
+  const needlePaths = [];
+
+  /* 雪花轮廓（单位半径）：六条主臂 + 每臂三对侧枝，按线段长度均匀取点 */
+  const SNOWFLAKE = (() => {
+    const segs = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3, ca = Math.cos(a), sa = Math.sin(a);
+      segs.push([ca * 0.2, sa * 0.2, ca, sa]);
+      [[0.44, 0.26], [0.66, 0.19], [0.86, 0.12]].forEach(([r, len]) => {
+        for (const sgn of [-1, 1]) {
+          const b = a + sgn * Math.PI / 3;
+          segs.push([ca * r, sa * r, ca * r + Math.cos(b) * len, sa * r + Math.sin(b) * len]);
+        }
+      });
+    }
+    let total = 0;
+    for (const s of segs) total += Math.hypot(s[2] - s[0], s[3] - s[1]);
+    const N = 360, step = total / N, out = [];
+    let acc = step * 0.5;
+    for (const s of segs) {
+      const L = Math.hypot(s[2] - s[0], s[3] - s[1]);
+      while (acc < L) {
+        const k = acc / L;
+        out.push(s[0] + (s[2] - s[0]) * k, s[1] + (s[3] - s[1]) * k);
+        acc += step;
+      }
+      acc -= L;
+    }
+    return new Float32Array(out);
+  })();
+  const shape = { parts: [], rot: 0 };
+
+  function emit(x, y, n, sprite, speed, size, opt = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = speed * (0.25 + Math.random() * 0.75);
+      sparks.push({
+        x, y, vx: Math.cos(a) * v + (opt.vx || 0), vy: Math.sin(a) * v + (opt.vy || 0),
+        g: opt.g ?? 60, drag: opt.drag ?? 1.4, life: 0, max: (opt.life ?? 1) * (0.5 + Math.random() * 0.7),
+        size: size * (0.5 + Math.random()), sprite,
+      });
+    }
+    if (sparks.length > 900) sparks.splice(0, sparks.length - 900);
+  }
+  function drawSparks(dt) {
+    if (!sparks.length) return;
+    const c = sctx;
+    c.globalCompositeOperation = 'lighter';
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life += dt;
+      if (p.life >= p.max) { sparks.splice(i, 1); continue; }
+      p.vy += p.g * dt;
+      const d = Math.max(0, 1 - p.drag * dt);
+      p.vx *= d; p.vy *= d; p.x += p.vx * dt; p.y += p.vy * dt;
+      const k = 1 - p.life / p.max, sz = p.size * (0.35 + 0.65 * k);
+      c.globalAlpha = k * k;
+      c.drawImage(p.sprite, p.x - sz, p.y - sz, sz * 2, sz * 2);
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
+  /* 星光点亮 / 点星星许愿：粒子从树顶出发，聚成一片雪花，停留片刻后散成雪落下 */
+  function burstSnowflake(n = 340) {
+    shape.parts.length = 0;
+    proj(0, TH, 0);
+    const sx = oX, sy = oY, m = Math.min(n, SNOWFLAKE.length / 2);
+    for (let i = 0; i < m; i++) {
+      const a = Math.random() * TAU, r = Math.random() * TH * 0.05;
+      shape.parts.push({
+        ux: SNOWFLAKE[i * 2], uy: SNOWFLAKE[i * 2 + 1],
+        sx: sx + Math.cos(a) * r, sy: sy + Math.sin(a) * r,
+        wx: (Math.random() - 0.5) * TH * 0.55, wy: (Math.random() - 0.5) * TH * 0.55,
+        t: -Math.random() * 0.4,
+        form: 0.85 + Math.random() * 0.6,
+        hold: 2.4 + Math.random() * 0.9,
+        out: 1.5 + Math.random() * 0.9,
+        ph: Math.random() * TAU,
+        size: TH * (0.006 + Math.random() * 0.005),
+        sprite: Math.random() < 0.55 ? spr.star : spr.glow,
+        falling: false, fx: 0, fy: 0, vx: 0, vy: 0,
+      });
+    }
+  }
+  function drawShape(dt) {
+    if (!shape.parts.length) return;
+    const c = sctx, R = TH * 0.26;
+    const os = F / (F + TH * sP);
+    const ox = cx, oy = baseY - TH * cP * os;
+    shape.rot += dt * 0.05;
+    const cr = Math.cos(shape.rot), sr = Math.sin(shape.rot);
+    c.globalCompositeOperation = 'lighter';
+    for (let i = shape.parts.length - 1; i >= 0; i--) {
+      const p = shape.parts[i];
+      p.t += dt;
+      if (p.t < 0) continue;
+      const tx = ox + (p.ux * cr - p.uy * sr) * R, ty = oy + (p.ux * sr + p.uy * cr) * R;
+      let x, y, a;
+      if (p.t < p.form) {
+        const k = E.outCubic(p.t / p.form), sw = Math.sin(Math.PI * k);
+        x = lerp(p.sx, tx, k) + p.wx * sw;
+        y = lerp(p.sy, ty, k) + p.wy * sw;
+        a = 0.3 + 0.7 * k;
+      } else if (p.t < p.form + p.hold) {
+        x = tx + Math.sin(p.t * 1.7 + p.ph) * R * 0.006;
+        y = ty + Math.cos(p.t * 1.3 + p.ph) * R * 0.006;
+        a = 1 - 0.25 * ((p.t - p.form) / p.hold);
+      } else {
+        if (!p.falling) { p.falling = true; p.vx = (Math.random() - 0.5) * TH * 0.05; p.vy = -TH * 0.02; }
+        const k = (p.t - p.form - p.hold) / p.out;
+        if (k >= 1) { shape.parts.splice(i, 1); continue; }
+        p.vy += TH * 0.09 * dt;
+        const d = Math.max(0, 1 - 0.9 * dt);
+        p.vx *= d; p.vy *= d;
+        p.fx += p.vx * dt; p.fy += p.vy * dt;
+        x = tx + p.fx; y = ty + p.fy;
+        a = 1 - k;
+      }
+      const sz = p.size * (0.6 + 0.4 * a);
+      c.globalAlpha = clamp(a);
+      c.drawImage(p.sprite, x - sz, y - sz, sz * 2, sz * 2);
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
+  /* 时间轴倒退（重播 / 点步骤条往回跳）时，把一次性触发标记清掉 */
+  let prevT = 0;
+  function resetBursts() {
+    for (const l of lights) l.lit = false;
+    for (const o of orns) o.seen = false;
+    for (const g of gifts) g.seen = false;
+    S.ignited = false;
+  }
+
+  /* ---------- theme ---------- */
+  function stepTheme(dt) {
+    if (S.mix >= 1) return;
+    S.mix = Math.min(1, S.mix + dt / 1.3);
+    const k = E.inOutSine(S.mix);
+    for (const f of ['snow', 'ribbon', 'glow', 'star']) P[f] = mix3(PF[f], PT[f], k);
+    for (const f of ['needle', 'sil', 'lights', 'orns', 'gifts']) P[f] = PF[f].map((c, i) => mix3(c, PT[f][i], k));
+    refreshSprites();
+  }
+  const hex3 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function setTheme(k) {
+    if (k === S.theme || !THEMES[k]) return false;
+    PF = cloneTheme(P); PT = THEMES[k]; S.theme = k; S.mix = 0;
+    const a = hex3(THEMES[k].accent), r = document.documentElement.style;
+    r.setProperty('--accent', THEMES[k].accent);
+    r.setProperty('--accent-2', rgb(mix3(a, [255, 255, 255], 0.55)));
+    r.setProperty('--accent-3', rgb(mix3(a, [0, 0, 0], 0.35)));
+    THEMES[k].aur.forEach((c, i) => r.setProperty('--aur' + (i + 1), c));
+    return true;
+  }
+
+  /* ---------- background ---------- */
+  function hill(c, seed, shift, c1, c2, base, a1, f1, p1, a2, f2) {
+    const g = c.createLinearGradient(0, H * (base - 0.06), 0, H);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    c.fillStyle = g; c.beginPath(); c.moveTo(-12, H + 12);
+    for (let x = -12; x <= W + 12; x += 12) {
+      const h = (x + shift) / W;
+      c.lineTo(x, H * (base + a1 * Math.sin(h * f1 + p1) + a2 * Math.sin(h * f2 + seed * 2.1)));
+    }
+    c.lineTo(W + 12, H + 12); c.closePath(); c.fill();
+  }
+
+  function drawBg() {
+    if (!bctx) return;
+    const c = bctx, k = bg.width / W, time = S.time;
+    const hash = n => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const px = S.px * 12, py = S.py * 7;
+    for (const s of stars) {
+      const a = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(time * s.sp + s.ph));
+      c.fillStyle = `rgba(255,${(232 + s.c * 20) | 0},${(208 + s.c * 46) | 0},${a})`;
+      const x = s.x * W - px * (0.4 + s.r * 0.5), y = s.y * H - py;
+      if (s.r > 1.25) { c.beginPath(); c.arc(x, y, s.r * 0.75, 0, TAU); c.fill(); }
+      else c.fillRect(x, y, s.r * 1.2, s.r * 1.2);
+    }
+    const cyc = Math.floor(time / 11), ph = (time % 11) / 11;
+    if (!calm && ph < 0.1) {
+      const kk = ph / 0.1, ang = 0.45 + 0.35 * hash(cyc + 3), len = TH * 0.55;
+      const x1 = (0.1 + 0.72 * hash(cyc)) * W + Math.cos(ang) * len * kk, y1 = (0.05 + 0.24 * hash(cyc + 7)) * H + Math.sin(ang) * len * kk;
+      const x0 = x1 - Math.cos(ang) * len * 0.34, y0 = y1 - Math.sin(ang) * len * 0.34;
+      const sg = c.createLinearGradient(x0, y0, x1, y1);
+      sg.addColorStop(0, 'rgba(255,255,255,0)');
+      sg.addColorStop(1, `rgba(255,250,235,${(0.8 * Math.sin(Math.PI * kk)).toFixed(3)})`);
+      c.strokeStyle = sg; c.lineWidth = 1.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    }
+    const hx = cx - px * 0.6, hy = baseY - TH * 0.6 - py * 0.6, mr = TH * 0.5;
+    const lit = 0.5 + 0.5 * S.ign;
+    const g = c.createRadialGradient(hx, hy, 0, hx, hy, mr * 1.75);
+    g.addColorStop(0, rgb(mix3(P.glow, [255, 255, 255], 0.25), 0.15 * lit));
+    g.addColorStop(0.3, rgb(P.glow, 0.085 * lit));
+    g.addColorStop(0.65, rgb(P.glow, 0.03 * lit));
+    g.addColorStop(1, rgb(P.glow, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(hx, hy, mr * 1.75, 0, TAU); c.fill();
+    c.lineWidth = 1;
+    c.strokeStyle = rgb(P.ribbon, 0.17); c.beginPath(); c.arc(hx, hy, TH * 0.585, 0, TAU); c.stroke();
+    c.strokeStyle = rgb(P.ribbon, 0.08); c.beginPath(); c.arc(hx, hy, TH * 0.7, 0, TAU); c.stroke();
+    c.save(); c.translate(hx, hy); c.rotate(-0.3);
+    c.strokeStyle = rgb(P.ribbon, 0.13); c.beginPath(); c.ellipse(0, 0, TH * 0.78, TH * 0.2, 0, 0, TAU); c.stroke();
+    const oa = time * 0.16;
+    c.fillStyle = rgb(P.star, 0.9); c.beginPath(); c.arc(Math.cos(oa) * TH * 0.78, Math.sin(oa) * TH * 0.2, 2, 0, TAU); c.fill();
+    c.restore();
+    hill(c, 0, px * 1.4, 'rgba(13,27,42,.92)', 'rgba(5,11,20,.98)', 0.905, 0.034, 5.1, 1.3, 0.018, 11.7);
+    hill(c, 1, px * 2.2, 'rgba(8,18,30,.96)', 'rgba(3,7,13,1)', 0.952, 0.028, 4.2, 4.0, 0.014, 9.3);
+  }
+
+  /* ---------- stage ---------- */
+  function drawStage(dt) {
+    const c = sctx, t = S.t, time = S.time;
+    if (t < prevT - 1e-6) resetBursts();
+    prevT = t;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, W, H);
+    cY = Math.cos(S.yaw); sY = Math.sin(S.yaw); cP = Math.cos(S.pitch); sP = Math.sin(S.pitch);
+
+    const pTrunk = clamp((t - TL.trunk[0]) / (TL.trunk[1] - TL.trunk[0]));
+    const pStroke = E.inOutSine(clamp((t - TL.stroke[0]) / (TL.stroke[1] - TL.stroke[0])));
+    const pFol = clamp((t - TL.foliage[0]) / (TL.foliage[1] - TL.foliage[0]));
+    const pLit = clamp((t - TL.lights[0]) / (TL.lights[1] - TL.lights[0]));
+    const pOrn = clamp((t - TL.ornaments[0]) / (TL.ornaments[1] - TL.ornaments[0]));
+    const pDraw = clamp((t - TL.starDraw[0]) / (TL.starDraw[1] - TL.starDraw[0]));
+    const pIgn = clamp((t - TL.ign) / 1.8);
+    S.ign = pIgn;
+    const aura = 0.22 * E.outCubic(pFol) + 0.78 * E.outCubic(pLit);
+
+    if (pTrunk > 0) { drawAura(aura); drawGround(aura); }
+    drawSnow(0, t);
+    drawGifts(pOrn, 0, dt);
+    drawTrunk(pTrunk, pFol);
+    if (pFol > 0) { drawSilhouette(pFol); drawOrns(pOrn, 0, time, dt); drawNeedles(pFol); }
+    if (pStroke > 0) {
+      projectGarland();
+      drawGarland(pStroke, lerp(0.96, 0.74, pFol), lerp(0.46, 0.13, pFol), clamp(TH / 520, 1, 2));
+    }
+    drawGifts(pOrn, 1, dt);
+    if (pLit > 0) drawLights(pLit, time, dt);
+    drawOrns(pOrn, 1, time, dt);
+    if (pDraw > 0) drawStar(pDraw, pIgn, time);
+    if (pIgn > 0 && !S.ignited) {
+      S.ignited = true;
+      /* 只有正常播放经过点亮那一刻才炸开；直接跳到成品（?t=27.5 / 实验室预览）不触发 */
+      if (pIgn < 1 && !preview) burstSnowflake();
+    }
+    if (pIgn > 0 && dt > 0 && Math.random() < dt * 7) {
+      const y = 0.04 + Math.random() * 0.9, r = envelope(y) * (0.7 + Math.random() * 0.5), a = Math.random() * TAU;
+      proj(Math.cos(a) * r * TH, y * TH, Math.sin(a) * r * TH);
+      emit(oX, oY, 1, Math.random() < 0.6 ? spr.glow : spr.star, TH * 0.012, TH * 0.005, { g: -TH * 0.012, vy: -TH * 0.02, life: 2.4, drag: 0.5 });
+    }
+    drawSparks(dt);
+    drawShape(dt);
+    drawSnow(1, t);
+    if (pTrunk > 0 && pStroke < 1) drawPen(pTrunk, pStroke, dt, time);
+  }
+
+  function drawAura(a) {
+    const c = sctx, gx = cx, gy = baseY - TH * 0.46, gr = TH * 0.78;
+    const g = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+    g.addColorStop(0, rgb(P.glow, 0.15 * a)); g.addColorStop(0.5, rgb(P.glow, 0.05 * a)); g.addColorStop(1, rgb(P.glow, 0));
+    c.fillStyle = g; c.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+  }
+
+  function drawGround(a) {
+    const c = sctx, gy = baseY + 0.085 * TH, rx = TR * 2.1, ry = rx * Math.max(0.1, sP) * 1.25;
+    c.save(); c.translate(cx, gy); c.scale(1, ry / rx);
+    let g = c.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx * 1.3);
+    g.addColorStop(0, 'rgba(214,230,255,.19)'); g.addColorStop(0.55, 'rgba(200,220,255,.07)'); g.addColorStop(1, 'rgba(214,230,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx * 1.3, 0, TAU); c.fill();
+    g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, rgb(P.glow, 0.2 * a)); g.addColorStop(0.4, rgb(P.glow, 0.07 * a)); g.addColorStop(1, rgb(P.glow, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill();
+    c.restore();
+  }
+
+  function drawTrunk(p, pFol) {
+    if (p <= 0) return;
+    const c = sctx, y0 = -0.085, y1 = lerp(y0, 0.045, E.outCubic(p)), w0 = 0.017, w1 = 0.011;
+    proj(-w0 * TH, y0 * TH, 0); const ax = oX, ay = oY;
+    proj(w0 * TH, y0 * TH, 0); const bx = oX, by = oY;
+    proj(w1 * TH, y1 * TH, 0); const ex = oX, ey = oY;
+    proj(-w1 * TH, y1 * TH, 0); const fx = oX, fy = oY;
+    const g = c.createLinearGradient(ax, 0, bx, 0);
+    g.addColorStop(0, '#24150c'); g.addColorStop(0.42, '#7c5532'); g.addColorStop(1, '#1e120a');
+    c.globalAlpha = 0.35 + 0.65 * pFol; c.fillStyle = g;
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(ex, ey); c.lineTo(fx, fy); c.closePath(); c.fill();
+    if (pFol < 1) {
+      c.globalAlpha = 1 - pFol; c.strokeStyle = rgb(P.ribbon, 0.9); c.lineWidth = clamp(TH / 520, 1, 2); c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(ex, ey); c.lineTo(fx, fy); c.closePath(); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawSilhouette(pF) {
+    const c = sctx;
+    for (const tr of tree.tiers) {
+      const g = clamp((pF - tr.delay * 0.86) / 0.14);
+      if (g <= 0) continue;
+      const rb = tr.r * TH * 0.88 * E.outCubic(g), rt = Math.max(0.8, rb * 0.05);
+      proj(0, tr.yBot * TH, 0); const bx = oX, by = oY, bs = oS;
+      proj(0, tr.ay * TH, 0); const tx = oX, ty = oY, ts = oS;
+      const rbx = rb * bs, rby = rbx * sP, rtx = rt * ts, rty = rtx * sP;
+      const gr = c.createLinearGradient(0, ty, 0, by + rby);
+      gr.addColorStop(0, rgb(P.sil[0])); gr.addColorStop(1, rgb(P.sil[1]));
+      c.globalAlpha = 0.95 * g; c.fillStyle = gr;
+      c.beginPath();
+      c.moveTo(bx - rbx, by);
+      c.ellipse(bx, by, rbx, rby, 0, Math.PI, 0, true);
+      c.lineTo(tx + rtx, ty);
+      c.ellipse(tx, ty, rtx, rty, 0, 0, Math.PI, true);
+      c.closePath(); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawNeedles(pF) {
+    const c = sctx, nd = tree.nd, n = tree.n, NBK = NB * (NS + 1);
+    for (let i = 0; i < NBK; i++) needlePaths[i] = new Path2D();
+    const lw = clamp(TH / 620, 0.75, 1.5), invR = 1 / (TR * 1.2), full = pF >= 1;
+    for (let i = 0; i < n; i++) {
+      const o = i * NSTRIDE;
+      let e = 1, L = nd[o + 6] * TH;
+      if (!full) {
+        const g = (pF - nd[o + 10] * 0.78) / 0.22;
+        if (g <= 0) continue;
+        e = g >= 1 ? 1 : 1 - (1 - g) * (1 - g) * (1 - g);
+        if (g < 1) L *= g;
+      }
+      const ay = nd[o + 9];
+      const x = nd[o] * e * TH, y = (ay + (nd[o + 1] - ay) * e) * TH, z = nd[o + 2] * e * TH;
+      let xr = x * cY + z * sY, zr = -x * sY + z * cY;
+      let yr = y * cP - zr * sP;
+      const zz = y * sP + zr * cP, s = F / (F + zz);
+      const px = cx + xr * s, py = baseY - yr * s;
+      const band = clamp((zz * invR * 0.5 + 0.5) * NB + nd[o + 8] * 0.999, 0, NB - 1) | 0;
+      const x2 = x + nd[o + 3] * L, y2 = y + nd[o + 4] * L, z2 = z + nd[o + 5] * L;
+      xr = x2 * cY + z2 * sY; zr = -x2 * sY + z2 * cY; yr = y2 * cP - zr * sP;
+      const p = needlePaths[band * (NS + 1) + (nd[o + 11] ? NS : Math.min(NS - 1, (nd[o + 7] * NS) | 0))];
+      p.moveTo(px, py); p.lineTo(cx + xr * s, baseY - yr * s);
+    }
+    c.lineCap = 'round';
+    for (let b = 0; b < NB; b++) {
+      const da = lerp(0.36, 1, b / (NB - 1));
+      c.globalAlpha = da; c.lineWidth = lw;
+      for (let k = 0; k < NS; k++) {
+        const f = (k / (NS - 1)) * 3, i0 = Math.min(2, Math.floor(f));
+        c.strokeStyle = rgb(mix3(P.needle[i0], P.needle[i0 + 1], f - i0));
+        c.stroke(needlePaths[b * (NS + 1) + k]);
+      }
+      c.globalAlpha = da * 0.82; c.lineWidth = lw * 1.3; c.strokeStyle = rgb(P.snow, 0.9);
+      c.stroke(needlePaths[b * (NS + 1) + NS]);
+    }
+    c.globalAlpha = 1;
+  }
+
+  function projectGarland() {
+    const N = garland.N, p = garland.pts;
+    for (let i = 0; i <= N; i++) {
+      const x = p[i * 3] * TH, y = p[i * 3 + 1] * TH, z = p[i * 3 + 2] * TH;
+      const xr = x * cY + z * sY, zr = -x * sY + z * cY;
+      const yr = y * cP - zr * sP, zz = y * sP + zr * cP, s = F / (F + zz);
+      GX[i] = cx + xr * s; GY[i] = baseY - yr * s; GZ[i] = zz;
+    }
+  }
+
+  function drawGarland(p, aFront, aBack, width) {
+    const c = sctx, N = garland.N, n = p * N, last = Math.floor(n);
+    if (last < 1) return;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    let i = 0;
+    while (i < last) {
+      const front = GZ[i] <= 0;
+      c.beginPath(); c.moveTo(GX[i], GY[i]);
+      let j = i + 1;
+      while (j <= last && (GZ[j] <= 0) === front) j++;
+      c.lineTo(GX[j - 1], GY[j - 1]);
+      if (j > last && n > last) c.lineTo(lerp(GX[last], GX[last + 1], n - last), lerp(GY[last], GY[last + 1], n - last));
+      const a = front ? aFront : aBack;
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = rgb(P.ribbon, a * 0.2); c.lineWidth = width * 5; c.stroke();
+      c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = rgb(P.ribbon, a); c.lineWidth = width; c.stroke();
+      i = Math.max(j - 1, i + 1);
+    }
+  }
+
+  function drawLights(pL, time, dt) {
+    const c = sctx, n = P.lights.length;
+    c.globalCompositeOperation = 'lighter';
+    for (const l of lights) {
+      const on = clamp((pL - l.delay * 0.9) / 0.1);
+      if (on <= 0) continue;
+      proj(l.x * TH, l.y * TH, l.z * TH);
+      const front = oZ <= 0;
+      if (!l.lit) {
+        l.lit = true;
+        /* 亮起来的那一帧炸开一小簇金粉；跳到成品时不触发（on 已是 1） */
+        if (on < 1 && dt > 0) emit(oX, oY, front ? 6 : 2, spr.glow, TH * 0.05, TH * 0.007, { g: TH * 0.07, life: 0.9, drag: 1.6 });
+      }
+      const tw = 0.58 + 0.42 * Math.sin(time * l.sp + l.ph);
+      const flash = on < 1 ? 1 + (1 - on) * 1.8 : 1;
+      const size = l.r * TH * oS * (0.75 + 0.55 * tw) * flash;
+      c.globalAlpha = clamp((front ? 1 : 0.3) * on * tw);
+      c.drawImage(spr.lights[l.c % n], oX - size, oY - size, size * 2, size * 2);
+      if (front) {
+        c.globalAlpha = clamp(on * tw); c.fillStyle = '#fff';
+        c.beginPath(); c.arc(oX, oY, Math.max(0.7, size * 0.08), 0, TAU); c.fill();
+      }
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
+  function drawOrns(pO, pass, time, dt) {
+    const c = sctx, n = P.orns.length;
+    for (const o of orns) {
+      proj(o.x * TH, o.y * TH, o.z * TH);
+      const front = oZ <= 0;
+      if ((pass === 1) !== front) continue;
+      const g = o.born > -1 ? clamp((time - o.born) / 0.5) : clamp((pO - o.delay * 0.82) / 0.18);
+      if (g <= 0) continue;
+      if (!o.seen) {
+        o.seen = true;
+        if (g < 1 && dt > 0) emit(oX, oY, front ? 5 : 2, spr.star, TH * 0.06, TH * 0.006, { g: TH * 0.1, life: 0.8, drag: 1.8 });
+      }
+      const R = o.r * TH * oS * E.outBack(g), D = R / 0.42, bob = Math.sin(time * 1.4 + o.ph) * 0.0018 * TH;
+      c.globalAlpha = front ? 1 : 0.4;
+      c.drawImage(spr.orns[o.c % n], oX - D, oY + bob - D, D * 2, D * 2);
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawGifts(pO, pass, dt) {
+    const c = sctx;
+    const mid = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+    for (const gf of gifts) {
+      proj(gf.x * TH, 0, gf.z * TH);
+      if ((pass === 1) !== (oZ <= 0)) continue;
+      const g = clamp((pO - gf.delay) / 0.12);
+      if (g <= 0) continue;
+      if (!gf.seen) {
+        gf.seen = true;
+        if (g < 1 && dt > 0) {
+          proj(gf.x * TH, 0, gf.z * TH);
+          emit(oX, oY, 12, spr.soft, TH * 0.09, TH * 0.012, { g: -TH * 0.02, life: 1.1, drag: 2.2 });
+        }
+      }
+      const sc = E.outBack(g), y0 = -0.085 + (1 - E.outCubic(g)) * 0.12;
+      const w = gf.w * sc, d = gf.dp * sc, h = gf.h * sc;
+      const ca = Math.cos(gf.rot), sa = Math.sin(gf.rot);
+      proj(gf.x * TH, -0.085 * TH, gf.z * TH);
+      c.fillStyle = `rgba(0,0,0,${0.32 * g})`;
+      c.beginPath(); c.ellipse(oX, oY + TH * 0.004, w * TH * 0.78 * oS, w * TH * 0.78 * oS * Math.max(0.12, sP), 0, 0, TAU); c.fill();
+      const loc = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+      const bot = [], top = [];
+      for (const [lx, lz] of loc) {
+        const x = (gf.x + lx * ca - lz * sa) * TH, z = (gf.z + lx * sa + lz * ca) * TH;
+        proj(x, y0 * TH, z); bot.push([oX, oY]);
+        proj(x, (y0 + h) * TH, z); top.push([oX, oY]);
+      }
+      const base = P.gifts[gf.c % P.gifts.length], rib = P.ribbon;
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4, ex = loc[j][0] - loc[i][0], ez = loc[j][1] - loc[i][1];
+        const nl = Math.hypot(ex, ez) || 1;
+        const nx0 = (ez * ca + ex * sa) / nl, nz0 = (ez * sa - ex * ca) / nl;
+        const nxr = nx0 * cY + nz0 * sY, nzr = -nx0 * sY + nz0 * cY;
+        if (nzr >= 0) continue;
+        const shade = 0.5 - 0.5 * nxr;
+        c.fillStyle = rgb(mix3(base, [0, 0, 0], 0.6 - 0.45 * shade));
+        c.beginPath(); c.moveTo(bot[i][0], bot[i][1]); c.lineTo(bot[j][0], bot[j][1]); c.lineTo(top[j][0], top[j][1]); c.lineTo(top[i][0], top[i][1]); c.closePath(); c.fill();
+        c.fillStyle = rgb(mix3(rib, [0, 0, 0], 0.5 - 0.4 * shade));
+        c.beginPath();
+        const a = mid(bot[i], bot[j], 0.37), b = mid(bot[i], bot[j], 0.63), e = mid(top[i], top[j], 0.63), f = mid(top[i], top[j], 0.37);
+        c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); c.lineTo(f[0], f[1]); c.closePath(); c.fill();
+      }
+      c.fillStyle = rgb(mix3(base, [255, 255, 255], 0.16));
+      c.beginPath(); c.moveTo(top[0][0], top[0][1]);
+      for (let i = 1; i < 4; i++) c.lineTo(top[i][0], top[i][1]);
+      c.closePath(); c.fill();
+      c.strokeStyle = rgb(rib, 0.95); c.lineWidth = Math.max(1, TH * 0.006);
+      c.beginPath();
+      c.moveTo((top[0][0] + top[1][0]) / 2, (top[0][1] + top[1][1]) / 2); c.lineTo((top[2][0] + top[3][0]) / 2, (top[2][1] + top[3][1]) / 2);
+      c.moveTo((top[1][0] + top[2][0]) / 2, (top[1][1] + top[2][1]) / 2); c.lineTo((top[3][0] + top[0][0]) / 2, (top[3][1] + top[0][1]) / 2);
+      c.stroke();
+      proj(gf.x * TH, (y0 + h) * TH, gf.z * TH);
+      const bx = oX, by = oY, br = TH * 0.014 * sc;
+      c.fillStyle = rgb(mix3(rib, [255, 255, 255], 0.25));
+      c.beginPath(); c.ellipse(bx - br * 0.9, by - br * 0.5, br, br * 0.55, -0.5, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(bx + br * 0.9, by - br * 0.5, br, br * 0.55, 0.5, 0, TAU); c.fill();
+      c.beginPath(); c.arc(bx, by - br * 0.3, br * 0.42, 0, TAU); c.fill();
+    }
+  }
+
+  function drawStar(pDraw, pIgn, time) {
+    const c = sctx;
+    proj(0, 1.0 * TH, 0);
+    const sx = oX, sy = oY, R = 0.068 * TH * (1 + 0.25 * S.starPulse);
+    const rot = -Math.PI / 2 + Math.sin(time * 0.7) * 0.07;
+    const V = [];
+    for (let i = 0; i < 10; i++) {
+      const a = rot + (i * Math.PI) / 5, rr = i % 2 ? R * 0.46 : R;
+      V.push([sx + Math.cos(a) * rr, sy + Math.sin(a) * rr]);
+    }
+    if (pIgn > 0) {
+      const pulse = 1 + 0.06 * Math.sin(time * 2.1) + 0.6 * S.starPulse;
+      c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, R * 6.5 * pulse);
+      g.addColorStop(0, rgb(P.star, 0.4 * pIgn)); g.addColorStop(0.22, rgb(P.star, 0.15 * pIgn)); g.addColorStop(1, rgb(P.star, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R * 6.5 * pulse, 0, TAU); c.fill();
+      const fw = R * 5.6 * pulse * E.outCubic(pIgn), fh = R * 0.85, fv = fw * 0.72;
+      c.globalAlpha = 0.5 * pIgn;
+      c.drawImage(spr.star, sx - fw, sy - fh, fw * 2, fh * 2);
+      c.drawImage(spr.star, sx - fh, sy - fv, fh * 2, fv * 2);
+      c.globalAlpha = 1;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4 + time * 0.07, len = R * (k % 2 ? 2.4 : 4.4) * pulse * E.outCubic(pIgn), wd = R * (k % 2 ? 0.07 : 0.11);
+        const ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len, nx = Math.cos(a + Math.PI / 2) * wd, ny = Math.sin(a + Math.PI / 2) * wd;
+        const lg = c.createLinearGradient(sx, sy, ex, ey);
+        lg.addColorStop(0, rgb(P.star, 0.42 * pIgn)); lg.addColorStop(1, rgb(P.star, 0));
+        c.fillStyle = lg; c.beginPath(); c.moveTo(sx + nx, sy + ny); c.lineTo(ex, ey); c.lineTo(sx - nx, sy - ny); c.closePath(); c.fill();
+      }
+      if (pIgn < 1) {
+        const k = E.outCubic(pIgn), fr = R * (1 + 5 * k), fa = (1 - pIgn) * (1 - pIgn) * 0.55;
+        c.strokeStyle = rgb(P.star, (1 - pIgn) * 0.9); c.lineWidth = 1.5;
+        c.beginPath(); c.arc(sx, sy, R * (1 + 9 * k), 0, TAU); c.stroke();
+        const fg = c.createRadialGradient(sx, sy, 0, sx, sy, fr);
+        fg.addColorStop(0, `rgba(255,250,235,${fa})`); fg.addColorStop(0.5, `rgba(255,250,235,${fa * 0.35})`); fg.addColorStop(1, 'rgba(255,250,235,0)');
+        c.fillStyle = fg; c.beginPath(); c.arc(sx, sy, fr, 0, TAU); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+      c.globalAlpha = clamp(pIgn * 1.5);
+      for (let i = 0; i < 10; i++) {
+        const j = (i + 1) % 10;
+        c.fillStyle = rgb(i % 2 ? mix3(P.star, [150, 96, 36], 0.5) : mix3(P.star, [255, 255, 255], 0.5));
+        c.beginPath(); c.moveTo(sx, sy); c.lineTo(V[i][0], V[i][1]); c.lineTo(V[j][0], V[j][1]); c.closePath(); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    const segs = pDraw * 10, whole = Math.floor(segs), f = segs - whole;
+    c.strokeStyle = rgb(P.star, lerp(0.95, 0.55, pIgn)); c.lineWidth = clamp(TH / 420, 1, 2); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(V[0][0], V[0][1]);
+    for (let i = 1; i <= whole; i++) c.lineTo(V[i % 10][0], V[i % 10][1]);
+    if (f > 0 && whole < 10) { const a = V[whole % 10], b = V[(whole + 1) % 10]; c.lineTo(lerp(a[0], b[0], f), lerp(a[1], b[1], f)); }
+    c.stroke();
+  }
+
+  function drawSnow(pass, t) {
+    const amt = lerp(0.3, 1, clamp((t - TL.ign) / 2.5)) * Math.min(1, S.snowLevel * 1.6);
+    if (amt <= 0) return;
+    const c = sctx, count = 110 + 230 * S.snowLevel;
+    for (const f of flakes) {
+      if (f.i >= count) continue;
+      const front = f.z > 0.5;
+      if ((pass === 1) !== front) continue;
+      if (front && f.z > 0.86) {
+        const r = 5 + (f.z - 0.86) * 46;
+        c.globalAlpha = 0.2 * amt; c.drawImage(spr.soft, f.x * W - r, f.y * H - r, r * 2, r * 2);
+      } else {
+        const r = front ? 1.3 + (f.z - 0.5) * 2.6 : 0.6 + f.z * 1.1;
+        c.globalAlpha = (front ? 0.55 + (f.z - 0.5) * 0.7 : 0.2 + f.z * 0.5) * amt;
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(f.x * W, f.y * H, r, 0, TAU); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawPen(pTrunk, pStroke, dt, time) {
+    const c = sctx;
+    let hx, hy;
+    if (pStroke > 0) {
+      const f = pStroke * garland.N, i = Math.min(garland.N - 1, Math.floor(f));
+      hx = lerp(GX[i], GX[i + 1], f - i); hy = lerp(GY[i], GY[i + 1], f - i);
+    } else {
+      proj(0, lerp(-0.085, 0.045, E.outCubic(pTrunk)) * TH, 0); hx = oX; hy = oY;
+    }
+    const r = TH * 0.04;
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = 0.4; c.drawImage(spr.glow, hx - r * 3.4, hy - r * 3.4, r * 6.8, r * 6.8);
+    c.globalAlpha = 1; c.drawImage(spr.white, hx - r, hy - r, r * 2, r * 2);
+    const L = r * (2.4 + 0.6 * Math.sin(time * 11));
+    c.strokeStyle = rgb(P.star, 0.85); c.lineWidth = 1; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(hx - L, hy); c.lineTo(hx + L, hy); c.moveTo(hx, hy - L); c.lineTo(hx, hy + L); c.stroke();
+    c.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 2; i++) emit(hx, hy, 1, Math.random() < 0.5 ? spr.glow : spr.star, TH * 0.07, TH * 0.006, { g: TH * 0.09, life: 0.9, drag: 1.6 });
+  }
+
+  /* ---------- interaction ---------- */
+  function wish() {
+    S.starPulse = 1;
+    proj(0, TH, 0);
+    emit(oX, oY, 46, spr.star, TH * 0.42, TH * 0.016, { g: TH * 0.1, life: 1.6, drag: 1.1 });
+    emit(oX, oY, 18, spr.glow, TH * 0.2, TH * 0.03, { g: 0, life: 1.2, drag: 2 });
+    burstSnowflake(200);
+  }
+  /* 点一下画布：点在星星上是许愿，点在树身上挂一个装饰。返回 'wish' / 'orn' / null */
+  function tap(x, y) {
+    proj(0, TH, 0);
+    if (S.t > TL.starDraw[1] && Math.hypot(x - oX, y - oY) < 0.09 * TH) { wish(); return 'wish'; }
+    if (S.t < TL.foliage[1]) return null;
+    const ry = (baseY - y) / TH, rx = x - cx;
+    if (ry < -0.02 || ry > 0.94) return null;
+    const r = envelope(ry) * TH * 0.98;
+    if (Math.abs(rx) > r) return null;
+    const phi = S.yaw - Math.acos(clamp(rx / r, -1, 1)), rr = envelope(ry) * 0.96;
+    orns.push({
+      x: Math.cos(phi) * rr, y: ry - 0.012, z: Math.sin(phi) * rr,
+      r: 0.013 + Math.random() * 0.006, c: (Math.random() * P.orns.length) | 0,
+      ph: Math.random() * TAU, delay: 0, born: S.time, seen: true,
+    });
+    emit(x, y, 14, spr.glow, TH * 0.16, TH * 0.012, { g: TH * 0.12, life: 1.1 });
+    return 'orn';
+  }
+
+  /* ---------- per-frame advance ---------- */
+  function tick(dt, step) {
+    S.time += step;
+    if (!S.paused) S.t = Math.min(TL.end, S.t + step);
+    if (!calm && !S.dragging) S.autoYaw += 0.16 * dt;
+    S.userYaw += S.yawVel * dt;
+    S.yawVel *= Math.exp(-dt * 2.4);
+    S.pitch += (S.pitchT - S.pitch) * Math.min(1, dt * 5);
+    S.px += (S.mx - S.px) * Math.min(1, dt * 2.5);
+    S.py += (S.my - S.py) * Math.min(1, dt * 2.5);
+    S.yaw = S.autoYaw + S.userYaw + S.px * 0.18;
+    S.starPulse *= Math.exp(-dt * 2.4);
+    for (const f of flakes) {
+      f.y += f.sp * (0.5 + f.z) * dt;
+      f.x += (0.006 + Math.sin(S.time * 0.5 + f.ph) * 0.012) * (0.4 + f.z) * dt;
+      if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+      if (f.x > 1.03) f.x -= 1.06; else if (f.x < -0.03) f.x += 1.06;
+    }
+    stepTheme(dt);
+    drawBg();
+    drawStage(dt);
+  }
+
+  /* ---------- mount ---------- */
+  function mount(opts) {
+    stage = opts.stage;
+    sctx = stage.getContext('2d');
+    bg = opts.bg || null;
+    bctx = bg ? bg.getContext('2d') : null;
+    preview = !!opts.preview;
+    layout();
+  }
+
+  window.NOEL = {
+    TAU, clamp, lerp, E, rgb, mix3, calm,
+    THEMES, THEME_KEYS, TL, STAGES, P, S,
+    tree, lights, orns, gifts, garland, flakes, stars, spr, sparks, shape,
+    layout, mount, tick, setTheme, stepTheme, refreshSprites, resetBursts,
+    tap, wish, burstSnowflake, emit,
+    size: () => ({ w: W, h: H }),
+  };
+})();
