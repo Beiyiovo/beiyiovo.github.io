@@ -71,6 +71,11 @@ self.addEventListener('fetch', function (e) {
   /* 不拦截第三方（百度统计等）与非同源请求 */
   if (url.origin !== self.location.origin) return;
 
+  /* 媒体的分段请求（Range）不拦截：缓存里存的是完整响应，
+     直接返回给 Range 请求会让音频解码失败、首次点击播不出声。
+     音频走浏览器自己的 HTTP 缓存，Range 由它正确处理。 */
+  if (req.headers.has('range')) return;
+
   const isHtml = req.mode === 'navigate' ||
                  (req.headers.get('accept') || '').indexOf('text/html') > -1;
 

@@ -72,23 +72,49 @@
 
     busy = true;
     sync();
+    var settled = false;
+    /* 兜底：play() 的 Promise 偶尔会一直挂着（比如解码器卡住）。
+       超过 12 秒没结果就放开 busy，否则按钮会永久失效。 */
+    var guard = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      busy = false;
+      playing = false;
+      sync();
+    }, 12000);
+
     var p;
     try { p = a.play(); } catch (e) { p = null; }
     if (!p || typeof p.then !== 'function') {
       /* 老浏览器：play() 不返回 Promise，按同步成功处理 */
+      settled = true;
+      clearTimeout(guard);
       busy = false;
       playing = true;
       sync();
       return;
     }
     p.then(function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
       busy = false;
       playing = true;
       sync();
     }).catch(function () {
-      /* 加载失败或被浏览器拒绝：保持静音态 */
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      /* 加载失败或被浏览器拒绝：把元素重置掉再让用户重试，
+         否则同一个出错的 media 元素再点也可能继续失败。 */
       busy = false;
       playing = false;
+      try {
+        a.pause();
+        a.removeAttribute('src');
+        a.load();
+      } catch (e) {}
+      audio = null;
       sync();
     });
   });
