@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://beiyiovo.github.io/projects/smart-fridge.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=30">
+<link rel="stylesheet" href="../assets/css/main.css?v=31">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
@@ -48,6 +48,8 @@ var _hmt = _hmt || [];
       <a href="../index.html" data-i18n data-en="Home">首页</a>
       <a href="../index.html#projects" class="active" data-i18n data-en="Work">作品</a>
       <a href="../lab.html" data-i18n data-en="AI Lab">AI 实验室</a>
+      <span class="nav-dot" aria-hidden="true">·</span>
+      <a href="../projects/christmas-tree.html" data-i18n data-en="Christmas Tree">圣诞树</a>
       <a href="../shorts.html" data-i18n data-en="Shorts">短片</a>
       <a href="../about.html" data-i18n data-en="About">关于</a>
       <a href="https://github.com/Beiyiovo" target="_blank" rel="noopener" class="nav-ext">GitHub<i>↗</i></a>
@@ -115,7 +117,53 @@ var _hmt = _hmt || [];
         <p class="kicker">Demo</p>
         <h2 data-i18n data-en="Screens &amp; recording">界面与录像</h2>
       </div>
-      <video class="demo reveal" controls preload="none" poster="../assets/media/sf-cover.webp" src="../assets/media/sf-demo.mp4"></video>
+      <video class="demo reveal" controls preload="none" poster="../assets/media/sf-cover.webp" src="../assets/media/sf-demo.mp4" data-src-lite="../assets/media/sf-demo-lite.mp4"></video>
+      <script>
+      /* 链路慢就直接用低码率档（不到 200 kbps）；播不动就当场换档，从同一时间点接着播 */
+      (function () {
+        var v = document.querySelector('video.demo');
+        if (!v) return;
+        var lite = v.getAttribute('data-src-lite');
+        if (!lite) return;
+        var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        var slow = !!c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || '') ||
+                   (typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 1.2));
+        if (slow) { v.src = lite; return; }
+        var done = false, winT = -1, winWall = 0, stuck = 0, timer = 0;
+        function down() {
+          if (done) return;
+          done = true;
+          clearInterval(timer);
+          var at = v.currentTime;
+          v.src = lite;
+          v.addEventListener('loadedmetadata', function once() {
+            v.removeEventListener('loadedmetadata', once);
+            try { v.currentTime = at; } catch (e) {}
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          });
+        }
+        /* 两条判据：进度完全不动连续 2 秒，或者 1.5 秒里播不到真实时间的一半。
+           后者才是慢链路上的常态 —— 高码率档不会卡死，只会一顿一顿地往前爬。 */
+        v.addEventListener('play', function () {
+          clearInterval(timer);
+          winT = -1; stuck = 0;
+          timer = setInterval(function () {
+            if (v.paused) return;
+            var t = v.currentTime, now = performance.now();
+            if (winT < 0) { winT = t; winWall = now; return; }
+            var dT = t - winT, dW = (now - winWall) / 1000;
+            if (dT < -0.5) { winT = t; winWall = now; stuck = 0; return; }  // 往回拖了进度条
+            if (dT <= 0) { if (++stuck >= 7) down(); return; }
+            stuck = 0;
+            if (dW < 1.5) return;
+            if (dT / dW < 0.5) { down(); return; }
+            winT = t; winWall = now;
+          }, 300);
+        });
+        v.addEventListener('pause', function () { clearInterval(timer); });
+      })();
+      </script>
       <p class="figcap" data-i18n data-en="92-second development recording (with BGM). Click to play — it is not loaded until you do.">92 秒开发实录（带 BGM）。点击播放，不点不加载。</p>
       <div class="gallery phone reveal">
         <figure>

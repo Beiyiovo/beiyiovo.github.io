@@ -25,10 +25,7 @@
 
   var params = new URLSearchParams(location.search);
   var STATIC = params.get('static') === '1';
-  var MUSIC_SRC = '../assets/media/noel/last-christmas.mp3';
-  var MUSIC_ABS = new URL(MUSIC_SRC, document.baseURI).href;
-  /* 和 sw.js / bgm.js 同名，SW 更新时不会把这里写的缓存清掉 */
-  var CACHE = 'beiyiovo-static-v1';
+  var MUSIC_SRC = '../assets/media/noel/last-christmas.m4a';
 
   /* ---------- 双语 ---------- */
   var LANG_KEY = 'site-lang', lang = 'zh';
@@ -226,82 +223,27 @@
   el.btnRestore.addEventListener('click', function () { setPhoto(false); });
 
   /* ---------- music：Last Christmas ----------
-     整首 10.5 MB 只下一份：页面加载完就以最低优先级取成 Blob（同时写进
-     Cache Storage，老访客直接命中、不联网），点「开始」时从内存播 ——
-     零缓冲，播到一半不会卡。预热没完成就点：先等这一份下载，绝不同时另开
-     一路流式下载（两路并行会把带宽对半分，音频缓冲一断就是卡顿）；等满
-     4 秒还没下完，才放弃预热改成边下边播。 */
-  var audio = null, musicState = 0, musicBusy = false;
-  var blobUrl = null, warmP = null, warmAbort = null;
-  var WAIT = 4000;
+     曲子已压到 98 kbps（3.3 MB，原 325 kbps / 10.8 MB），播起来只占 12 KB/s。
+     页面一出来就把 audio 的 preload 打开，让浏览器自己边下边缓冲；点「开始演示」
+     那一刻通常已经缓冲好几秒，play() 立刻就响。
+     不再「整首取成 Blob 再播」：那套在 40 KB/s 的链路上要等 4 分钟才下完，
+     按钮就一直停在「载入中」。选「静音开始」则把 src 摘掉，不白下 3.3 MB。 */
+  var audio = new Audio();
+  audio.loop = true;
+  audio.volume = 0.5;
+  audio.preload = 'auto';
+  var armed = false, musicState = 0, musicBusy = false;
 
-  function warm() {
-    if (warmP) return warmP;
-    var store = 'caches' in window;
-    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    warmAbort = ctrl;
-    var p = (store ? caches.match(MUSIC_ABS) : Promise.resolve(null))
-      .then(function (res) {
-        return res || fetch(MUSIC_ABS, ctrl ? { priority: 'low', signal: ctrl.signal } : { priority: 'low' });
-      })
-      .then(function (res) {
-        if (!res || !res.ok) throw new Error('music ' + (res && res.status));
-        if (store) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { return c.put(MUSIC_ABS, copy); }).catch(function () {});
-        }
-        return res.blob();
-      })
-      .then(function (blob) {
-        if (!blob || blob.size < 100000) throw new Error('music short read');
-        blobUrl = URL.createObjectURL(blob);
-        return blobUrl;
-      });
-    warmP = p;
-    /* 失败后清掉，好让下一次点击重新试；预热失败本身不该报 unhandled rejection */
-    p.catch(function () { if (warmP === p) warmP = null; });
-    p.catch(function () {});
-    return p;
+  function armMusic() {
+    if (armed) return;
+    armed = true;
+    audio.src = MUSIC_SRC;
+    audio.load();
   }
-
-  /* 放弃预热：掐掉那一路下载，好让随后的流式播放独占带宽 */
-  function abortWarm() {
-    try { if (warmAbort) warmAbort.abort(); } catch (e) {}
-    warmAbort = null;
-    warmP = null;
-  }
-
-  function play(src, done) {
-    if (!audio) audio = new Audio();
-    /* src 相同就不重设：重设会把进度打回 0 */
-    if (audio.src !== src) audio.src = src;
-    audio.loop = true;
-    audio.volume = 0.5;
-    audio.preload = 'auto';
-
-    var settled = false;
-    /* 兜底：play() 的 Promise 偶尔会一直挂着。超过 25 秒没结果就放开 busy，
-       否则按钮会永久停在「载入中」。 */
-    var guard = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
-      audio = null;
-      done(false);
-    }, 25000);
-
-    function finish(ok) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(guard);
-      done(ok);
-    }
-
-    var p;
-    try { p = audio.play(); } catch (e) { p = null; }
-    /* 老浏览器：play() 不返回 Promise，按同步成功处理 */
-    if (!p || typeof p.then !== 'function') { finish(true); return; }
-    p.then(function () { finish(true); }, function () { finish(false); });
+  function disarmMusic() {
+    if (!armed || musicState === 1) return;
+    armed = false;
+    try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
   }
 
   function setMusic(state) {
@@ -311,6 +253,7 @@
     el.btnSound.setAttribute('aria-pressed', state === 1 ? 'true' : 'false');
     el.soundLabel.textContent = T.music[state];
   }
+
   function toggleMusic() {
     if (musicBusy) return;
     if (musicState === 1) {
@@ -319,56 +262,40 @@
       return;
     }
     musicBusy = true;
-    setMusic(2);
+    /* 250 毫秒内就响的话不闪「载入中」，免得按钮抖一下 */
+    var shown = setTimeout(function () { setMusic(2); }, 250);
+    /* 兜底：play() 的 Promise 偶尔会一直挂着（比如解码器卡住）。
+       超过 25 秒没结果就放开，否则按钮会永久停在「载入中」。 */
+    var guard = setTimeout(function () { finish(false); }, 25000);
 
-    var settled = false;
     function finish(ok) {
-      if (settled) return;
-      settled = true;
+      if (!musicBusy) return;
       musicBusy = false;
+      clearTimeout(shown);
+      clearTimeout(guard);
       if (!ok) {
         /* 出错的 media 元素要整个丢掉：同一个元素带着坏 src 再点，也可能继续失败 */
         try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
-        audio = null;
+        armed = false;
       }
       setMusic(ok ? 1 : 0);
     }
 
-    /* 整首已经在内存里，或者已经有一个播过的元素：直接播，零网络 */
-    if (blobUrl) { play(blobUrl, finish); return; }
-    if (audio && audio.src) { play(audio.src, finish); return; }
-
-    /* 预热还在跑：等这一份下载，不另开一路 */
-    var decided = false;
-    var guard = setTimeout(function () {
-      if (decided) return;
-      decided = true;
-      abortWarm();
-      play(MUSIC_ABS, finish);
-    }, WAIT);
-
-    warm().then(function (url) {
-      if (decided) return;
-      decided = true;
-      clearTimeout(guard);
-      play(url, finish);
-    }, function () {
-      if (decided) return;
-      decided = true;
-      clearTimeout(guard);
-      /* 下载彻底失败才退回流式播放 */
-      play(MUSIC_ABS, finish);
-    });
+    armMusic();
+    var p;
+    try { p = audio.play(); } catch (e) { p = null; }
+    /* 老浏览器：play() 不返回 Promise，按同步成功处理 */
+    if (!p || typeof p.then !== 'function') { finish(true); return; }
+    p.then(function () { finish(true); }, function () { finish(false); });
   }
   el.btnSound.addEventListener('click', toggleMusic);
   d.addEventListener('visibilitychange', function () {
-    if (!audio || musicState !== 1) return;
+    if (musicState !== 1) return;
     if (d.hidden) audio.pause();
     else audio.play().catch(function () {});
   });
-  /* 音乐不等 load：页面一出来就在后台把整首拉进内存（低优先级，不抢首屏）。
-     门是「点一下再开始」，等用户点下去那一刻多半已经下完，所以是秒播。 */
-  if (!STATIC) setTimeout(warm, 300);
+  /* 音乐不等 load：门是「点一下再开始」，先把 src 挂上让浏览器后台缓冲 */
+  if (!STATIC) setTimeout(armMusic, 300);
 
   /* ---------- pointer ---------- */
   var drag = null;
@@ -428,9 +355,9 @@
     S.paused = false;
     if (withMusic) {
       if (musicState !== 1) toggleMusic();
-    } else if (!blobUrl && musicState !== 1) {
-      /* 选了静音就别白下 10.8 MB；之后点音乐开关会重新预热 */
-      abortWarm();
+    } else {
+      /* 选了静音就别白下 3.3 MB；之后点音乐开关会重新挂上 src */
+      disarmMusic();
     }
     setTimeout(function () { try { el.btnStart.blur(); } catch (e) {} }, 0);
   }

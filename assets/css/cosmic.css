@@ -648,35 +648,36 @@ body.cosmic .footer-inner { grid-template-columns: 1.4fr 0.7fr 0.9fr; }
 .foot-name {
   font-size: clamp(3rem, 11vw, 9.6rem); line-height: 0.82; letter-spacing: -0.05em; font-weight: 700;
   margin: 56px 0 28px; color: transparent;
-  -webkit-text-stroke: 1px rgba(190, 210, 240, 0.09);
+  -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
   user-select: none;
-  /* 一个循环 6.8 秒：前 5 秒保持暗态（就是最初那种只有极淡描边的样子），
-     后 1.8 秒「hook」一下亮起来再落回暗态，如此往复。
-     暗态刻意压得很低，亮的瞬间反差才够大。
+  /* 一个循环 7.6 秒：前 5 秒保持暗态（就是最初那种只有极淡描边的样子），
+     后 2.6 秒「hook」一下亮起来再落回暗态，如此往复。
+     暗态 0.16 是原来那版；压到 0.09 描边几乎看不见，名字像是凭空闪一下又消失，
+     反而看不出「一直在那儿，只是亮了一下」。
      这里不能写 :hover —— 名字占满整页宽度，鼠标一停在上面就会把动画停掉、
      整块刷成橙色，看起来就成了常亮。 */
-  animation: footFlash 6.8s linear infinite;
+  animation: footFlash 7.6s linear infinite;
 }
 @keyframes footFlash {
-  0%, 73.5% {
-    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.09);
+  0%, 65.79% {
+    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
     color: transparent;
     filter: none;
   }
-  /* 5.13s：先冲到一个比稳定态更亮的峰值 —— 这就是 hook */
-  75.5% {
+  /* 5.19s：先冲到一个比稳定态更亮的峰值 —— 这就是 hook */
+  68.34% {
     -webkit-text-stroke: 1px rgba(255, 196, 148, 0.98);
     color: rgba(255, 176, 124, 0.18);
     filter: drop-shadow(0 0 32px rgba(255, 150, 90, 0.6));
   }
-  /* 6.56s：回落到稳定亮度，撑满 1.8 秒 */
-  96.5% {
+  /* 7.26s：回落到稳定亮度，撑满 2.6 秒 */
+  95.48% {
     -webkit-text-stroke: 1px rgba(255, 176, 124, 0.9);
     color: rgba(255, 176, 124, 0.11);
     filter: drop-shadow(0 0 26px rgba(255, 150, 90, 0.44));
   }
   100% {
-    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.09);
+    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
     color: transparent;
     filter: none;
   }

@@ -135,8 +135,9 @@ self.addEventListener('fetch', function (e) {
 
   /* 视频 / 音频整文件也不进缓存：播放一律走 Range，上面那行已经放行，
      就算有浏览器整文件取，4.9 MB 存进去也用不上（下次播放仍走 Range 走网络），
-     白占 Cache Storage。 */
-  if (/\.(mp4|mp3)$/i.test(url.pathname)) return;
+     白占 Cache Storage。m4a 同理 —— 音频已经从 mp3 换成 m4a，
+     漏掉这个后缀会让 SW 拦下 Range 请求，音频直接播不出来。 */
+  if (/\.(mp4|mp3|m4a)$/i.test(url.pathname)) return;
 
   const isHtml = req.mode === 'navigate' ||
                  (req.headers.get('accept') || '').indexOf('text/html') > -1;

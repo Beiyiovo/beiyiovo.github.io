@@ -447,15 +447,17 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
-  /* 星光点亮 / 点星星许愿：粒子从树顶出发，聚成一片雪花，停留片刻后散成雪落下 */
-  function burstSnowflake(n = 340) {
+  /* 星光点亮 / 点星星许愿：粒子从树顶出发，聚成一片雪花，停留片刻后散成雪落下。
+     SNOWFLAKE 的点按「第一条臂 → 第六条臂」顺序排列，只能整份全用 ——
+     截取前一段会整条臂地丢，雪花就只剩一半。 */
+  function burstSnowflake() {
     shape.parts.length = 0;
     proj(0, TH, 0);
-    const sx = oX, sy = oY, m = Math.min(n, SNOWFLAKE.length / 2);
-    for (let i = 0; i < m; i++) {
+    const sx = oX, sy = oY;
+    for (let j = 0; j < SNOWFLAKE.length / 2; j++) {
       const a = Math.random() * TAU, r = Math.random() * TH * 0.05;
       shape.parts.push({
-        ux: SNOWFLAKE[i * 2], uy: SNOWFLAKE[i * 2 + 1],
+        ux: SNOWFLAKE[j * 2], uy: SNOWFLAKE[j * 2 + 1],
         sx: sx + Math.cos(a) * r, sy: sy + Math.sin(a) * r,
         wx: (Math.random() - 0.5) * TH * 0.55, wy: (Math.random() - 0.5) * TH * 0.55,
         t: -Math.random() * 0.4,
@@ -1011,7 +1013,7 @@
     proj(0, TH, 0);
     emit(oX, oY, 46, spr.star, TH * 0.42, TH * 0.016, { g: TH * 0.1, life: 1.6, drag: 1.1 });
     emit(oX, oY, 18, spr.glow, TH * 0.2, TH * 0.03, { g: 0, life: 1.2, drag: 2 });
-    burstSnowflake(200);
+    burstSnowflake();
   }
   /* 点一下画布：点在星星上是许愿，点在树身上挂一个装饰。返回 'wish' / 'orn' / null */
   function tap(x, y) {

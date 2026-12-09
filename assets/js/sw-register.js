@@ -50,7 +50,8 @@
       var earth = ['earth_day', 'earth_night', 'earth_bump', 'earth_water', 'earth_clouds'];
       for (var k = 0; k < earth.length; k++) urls.push('assets/media/cosmos/' + earth[k] + '.jpg');
     }
-    /* 背景音乐不在这里预热：bgm.js 自己负责（先查缓存再下载，避免两边同时拉 6.47 MB） */
+    /* 背景音乐不在这里预热：它有 2 MB，而且只有点了按钮才播，
+       预热等于替所有访客白下。bgm.js 自己等首屏下完再挂 src。 */
     return urls;
   }
 

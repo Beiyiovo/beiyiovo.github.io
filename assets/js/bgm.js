@@ -2,12 +2,12 @@
    bgm.js — 背景音乐开关（首页《We Never》）
 
    - 默认关闭：浏览器禁止自动播放，必须由用户点击触发
-   - 整首曲子（2 分 49 秒 / 6.47 MB）全站只下一份：页面加载完就以最低优先级
-     整文件取成 Blob 放进内存，同时写进 Cache Storage（老访客直接命中，不联网）。
-     点击时从这份内存里播 —— 零网络、零缓冲，播到一半不会卡。
-   - 预热没完成就点击：先等这一份下载，绝不同时另开一路流式下载 ——
-     两路并行会把带宽对半分，音频缓冲一断就是卡顿。
-     等满 4 秒还没下完，才放弃预热改成边下边播（同一时刻仍然只有一路下载）。
+   - 曲子已压到 98 kbps（2.1 MB，原 320 kbps / 6.8 MB），播起来只占 12 KB/s。
+     页面加载完就把 audio 的 preload 打开，让浏览器自己边下边缓冲；点下去那一刻
+     通常已经缓冲好几秒，play() 立刻就响。
+   - 不再「整首取成 Blob 再播」：那套在好网络上确实零延迟，但在 40 KB/s 的链路上
+     要等 3 分钟才下完，用户看到的就是永远转圈、永远播不出来。边下边播只要 1 秒
+     缓冲就能出声，之后 12 KB/s 的消耗远低于链路速度，不会卡。
    - 循环播放；切到别的页面会停（静态站点无法跨页面保持同一个 audio）
    ============================================================ */
 (function () {
@@ -16,109 +16,41 @@
   var btn = document.querySelector('.bgm-btn');
   if (!btn) return;
 
-  var SRC = 'assets/media/bgm/we-never-full.mp3';
-  var ABS = new URL(SRC, document.baseURI).href;
-  /* 必须和 sw.js 里的 CACHE 同名，否则 SW 更新时会把这里写的缓存清掉 */
-  var CACHE = 'beiyiovo-static-v1';
-  var WAIT = 4000;
+  var SRC = 'assets/media/bgm/we-never-full.m4a';
 
-  var audio = null;
+  var audio = new Audio();
+  audio.loop = true;
+  audio.volume = 0.45;
+  audio.preload = 'auto';
+
+  var armed = false;    // src 已挂上，浏览器在后台缓冲
   var playing = false;
-  var busy = false;
-  var blobUrl = null;
-  var warmP = null;
-  var warmAbort = null;
+  var pending = false;  // play() 还没定论
+  var shown = false;    // 超过 250 毫秒还没响，才显示载入态
 
   function sync() {
     btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    btn.classList.toggle('is-loading', busy);
+    btn.classList.toggle('is-loading', pending && shown);
     var zh = playing ? '关闭背景音乐' : '播放背景音乐';
     var en = playing ? 'Mute background music' : 'Play background music';
     btn.setAttribute('aria-label', document.documentElement.dataset.lang === 'en' ? en : zh);
   }
 
-  /* ---------- 预热：整首取成 Blob，同时写进 Cache Storage ---------- */
-  function warm() {
-    if (warmP) return warmP;
-    var store = 'caches' in window;
-    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    warmAbort = ctrl;
-    var p = (store ? caches.match(ABS) : Promise.resolve(null))
-      .then(function (res) {
-        return res || fetch(ABS, ctrl ? { priority: 'low', signal: ctrl.signal } : { priority: 'low' });
-      })
-      .then(function (res) {
-        if (!res || !res.ok) throw new Error('bgm ' + (res && res.status));
-        if (store) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { return c.put(ABS, copy); }).catch(function () {});
-        }
-        return res.blob();
-      })
-      .then(function (blob) {
-        if (!blob || blob.size < 100000) throw new Error('bgm short read');
-        blobUrl = URL.createObjectURL(blob);
-        return blobUrl;
-      });
-    warmP = p;
-    /* 失败后清掉，好让下一次点击重新试；预热失败本身不该报 unhandled rejection */
-    p.catch(function () { if (warmP === p) warmP = null; });
-    p.catch(function () {});
-    return p;
-  }
-
-  /* 放弃预热：掐掉那一路下载，好让随后的流式播放独占带宽 */
-  function abortWarm() {
-    try { if (warmAbort) warmAbort.abort(); } catch (e) {}
-    warmAbort = null;
-    warmP = null;
+  function arm() {
+    if (armed) return;
+    armed = true;
+    audio.src = SRC;
+    audio.load();
   }
 
   /* 出错的 media 元素要整个丢掉：同一个元素带着坏 src 再点，也可能继续失败 */
   function reset() {
-    try {
-      audio.pause();
-      audio.removeAttribute('src');
-      audio.load();
-    } catch (e) {}
-    audio = null;
-  }
-
-  function start(src, done) {
-    if (!audio) audio = new Audio();
-    /* src 相同就不重设：重设会把进度打回 0 */
-    if (audio.src !== src) audio.src = src;
-    audio.loop = true;
-    audio.volume = 0.45;
-    audio.preload = 'auto';
-
-    var settled = false;
-    /* 兜底：play() 的 Promise 偶尔会一直挂着（比如解码器卡住）。
-       超过 25 秒没结果就放开 busy，否则按钮会永久失效。 */
-    var guard = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      reset();
-      done(false);
-    }, 25000);
-
-    function finish(ok) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(guard);
-      if (!ok) reset();
-      done(ok);
-    }
-
-    var p;
-    try { p = audio.play(); } catch (e) { p = null; }
-    /* 老浏览器：play() 不返回 Promise，按同步成功处理 */
-    if (!p || typeof p.then !== 'function') { finish(true); return; }
-    p.then(function () { finish(true); }, function () { finish(false); });
+    try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+    armed = false;
   }
 
   btn.addEventListener('click', function () {
-    if (busy) return;
+    if (pending) return;
 
     if (playing) {
       audio.pause();
@@ -127,52 +59,42 @@
       return;
     }
 
-    busy = true;
-    sync();
+    arm();
+    pending = true;
+    var shownTimer = setTimeout(function () { shown = true; sync(); }, 250);
+    /* 兜底：play() 的 Promise 偶尔会一直挂着（比如解码器卡住）。
+       超过 25 秒没结果就放开，否则按钮会永久失效。 */
+    var guard = setTimeout(function () { finish(false); }, 25000);
 
-    var done = function (ok) {
-      busy = false;
+    function finish(ok) {
+      if (!pending) return;
+      pending = false;
+      shown = false;
+      clearTimeout(shownTimer);
+      clearTimeout(guard);
+      if (!ok) reset();
       playing = ok;
       sync();
-    };
+    }
 
-    /* 整首已经在内存里，或者已经有一个播过的元素：直接播，零网络 */
-    if (blobUrl) { start(blobUrl, done); return; }
-    if (audio && audio.src) { start(audio.src, done); return; }
-
-    /* 预热还在跑：等这一份下载，不另开一路 */
-    var started = false;
-    var guard = setTimeout(function () {
-      if (started) return;
-      started = true;
-      abortWarm();
-      start(ABS, done);
-    }, WAIT);
-
-    warm().then(function (url) {
-      if (started) return;
-      started = true;
-      clearTimeout(guard);
-      start(url, done);
-    }, function () {
-      if (started) return;
-      started = true;
-      clearTimeout(guard);
-      /* 下载彻底失败才退回流式播放 */
-      start(ABS, done);
-    });
+    var p;
+    try { p = audio.play(); } catch (e) { p = null; }
+    /* 老浏览器：play() 不返回 Promise，按同步成功处理 */
+    if (!p || typeof p.then !== 'function') { finish(true); return; }
+    p.then(function () { finish(true); }, function () { finish(false); });
   });
 
   /* 页面切到后台时暂停，回来时恢复 —— 避免离开标签页还在响 */
   document.addEventListener('visibilitychange', function () {
-    if (!audio || !playing) return;
+    if (!playing) return;
     if (document.hidden) audio.pause();
     else audio.play().catch(function () {});
   });
 
+  /* 等首屏下完再开始缓冲音乐，不跟图片抢带宽 */
   if (location.search.indexOf('static=1') === -1) {
-    if (document.readyState === 'complete') setTimeout(warm, 600);
-    else window.addEventListener('load', function () { setTimeout(warm, 600); });
+    if (document.readyState === 'complete') setTimeout(arm, 600);
+    else window.addEventListener('load', function () { setTimeout(arm, 600); });
   }
 
   sync();
