@@ -31,46 +31,52 @@
   const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
-  /* ---------- themes ---------- */
+  /* ---------- themes ----------
+     树身是银白星尘，不是绿松针：needle 是从冷灰蓝到纯白的四档，
+     越靠近树表越亮；叠加用 lighter，密度高的地方自然烧成一片白光。 */
   const THEMES = {
     gold: {
-      name: '流金', accent: '#e9c98a', sw: ['#0f5a40', '#f0c878'],
+      name: '流金', accent: '#e9c98a', sw: ['#0b1a2e', '#f2d79a'],
       aur: ['rgb(34 110 100)', 'rgb(96 62 130)', 'rgb(190 132 54)'],
-      needle: [[5, 24, 18], [14, 62, 45], [36, 112, 78], [120, 186, 128]],
-      sil: [[4, 18, 14], [9, 40, 29]],
-      snow: [226, 240, 255], ribbon: [242, 210, 152], glow: [255, 188, 104], star: [255, 228, 168],
-      lights: [[255, 204, 118], [255, 234, 186], [255, 168, 78]],
-      orns: [[186, 26, 46], [228, 180, 94], [248, 240, 226], [206, 150, 70]],
+      needle: [[92, 110, 140], [148, 168, 198], [206, 222, 242], [255, 255, 255]],
+      sil: [[8, 14, 26], [16, 24, 40]],
+      snow: [232, 242, 255], ribbon: [244, 248, 255], glow: [206, 224, 255], star: [250, 252, 255],
+      lights: [[255, 222, 160], [255, 246, 224], [255, 200, 132]],
+      orns: [[214, 48, 60], [240, 190, 88], [104, 196, 128], [246, 246, 240]],
+      bell: [238, 192, 104], bow: [206, 46, 60], flake: [238, 246, 255],
       gifts: [[176, 30, 48], [236, 240, 244], [226, 178, 92], [22, 84, 62]],
     },
     frost: {
-      name: '冰雪', accent: '#bfe2ff', sw: ['#1c5a78', '#dff3ff'],
+      name: '冰雪', accent: '#bfe2ff', sw: ['#0c2238', '#dff3ff'],
       aur: ['rgb(40 96 150)', 'rgb(70 80 160)', 'rgb(120 170 210)'],
-      needle: [[6, 26, 38], [18, 66, 88], [58, 128, 152], [164, 214, 234]],
-      sil: [[5, 18, 28], [12, 42, 58]],
-      snow: [240, 250, 255], ribbon: [220, 238, 255], glow: [150, 208, 255], star: [236, 248, 255],
-      lights: [[196, 232, 255], [255, 255, 255], [130, 196, 255]],
+      needle: [[74, 118, 156], [130, 176, 212], [196, 226, 246], [255, 255, 255]],
+      sil: [[6, 16, 30], [12, 28, 46]],
+      snow: [240, 250, 255], ribbon: [232, 246, 255], glow: [150, 208, 255], star: [240, 250, 255],
+      lights: [[206, 236, 255], [255, 255, 255], [150, 208, 255]],
       orns: [[206, 230, 250], [112, 164, 220], [250, 252, 255], [64, 104, 178]],
+      bell: [198, 226, 250], bow: [96, 150, 216], flake: [240, 250, 255],
       gifts: [[60, 108, 180], [240, 246, 252], [150, 200, 236], [26, 62, 96]],
     },
     rose: {
-      name: '玫瑰', accent: '#f3b6c4', sw: ['#3d6a58', '#f6b8c6'],
+      name: '玫瑰', accent: '#f3b6c4', sw: ['#2a1426', '#f6b8c6'],
       aur: ['rgb(120 60 90)', 'rgb(90 60 120)', 'rgb(200 110 130)'],
-      needle: [[18, 28, 28], [38, 70, 60], [88, 128, 108], [236, 188, 192]],
-      sil: [[14, 20, 22], [30, 46, 42]],
-      snow: [255, 232, 238], ribbon: [255, 204, 210], glow: [255, 150, 180], star: [255, 226, 230],
-      lights: [[255, 170, 190], [255, 224, 228], [255, 138, 168]],
-      orns: [[230, 116, 148], [250, 228, 222], [212, 158, 118], [255, 190, 206]],
+      needle: [[132, 96, 118], [186, 150, 170], [228, 206, 220], [255, 250, 252]],
+      sil: [[20, 12, 20], [34, 22, 32]],
+      snow: [255, 236, 242], ribbon: [255, 240, 246], glow: [255, 176, 200], star: [255, 246, 248],
+      lights: [[255, 190, 206], [255, 236, 240], [255, 160, 186]],
+      orns: [[232, 120, 150], [250, 228, 222], [212, 158, 118], [255, 196, 210]],
+      bell: [244, 196, 168], bow: [232, 96, 132], flake: [255, 244, 248],
       gifts: [[214, 96, 128], [250, 238, 232], [212, 158, 118], [70, 46, 66]],
     },
     classic: {
-      name: '经典', accent: '#f0c36a', sw: ['#1a6a44', '#d8263c'],
+      name: '经典', accent: '#f0c36a', sw: ['#0c1f24', '#d8263c'],
       aur: ['rgb(30 104 84)', 'rgb(70 60 140)', 'rgb(180 120 50)'],
-      needle: [[5, 26, 16], [16, 70, 44], [44, 124, 76], [134, 196, 120]],
-      sil: [[4, 20, 12], [10, 44, 28]],
-      snow: [232, 244, 255], ribbon: [226, 62, 74], glow: [255, 200, 130], star: [255, 232, 156],
-      lights: [[255, 84, 84], [255, 204, 84], [92, 198, 255], [120, 255, 140], [255, 140, 220]],
-      orns: [[200, 30, 50], [240, 190, 80], [58, 128, 220], [246, 246, 240]],
+      needle: [[98, 118, 132], [156, 178, 190], [214, 230, 236], [255, 255, 255]],
+      sil: [[8, 16, 22], [16, 28, 34]],
+      snow: [232, 244, 255], ribbon: [248, 252, 255], glow: [255, 206, 150], star: [255, 248, 226],
+      lights: [[255, 96, 96], [255, 210, 96], [120, 208, 255], [140, 255, 156], [255, 156, 228]],
+      orns: [[206, 36, 54], [240, 190, 80], [72, 168, 112], [246, 246, 240]],
+      bell: [240, 194, 96], bow: [212, 40, 56], flake: [240, 248, 255],
       gifts: [[196, 30, 48], [240, 240, 236], [58, 128, 220], [232, 186, 80]],
     },
   };
@@ -78,6 +84,7 @@
   const cloneTheme = T => ({
     needle: T.needle.map(c => c.slice()), sil: T.sil.map(c => c.slice()),
     snow: T.snow.slice(), ribbon: T.ribbon.slice(), glow: T.glow.slice(), star: T.star.slice(),
+    bell: T.bell.slice(), bow: T.bow.slice(), flake: T.flake.slice(),
     lights: T.lights.map(c => c.slice()), orns: T.orns.map(c => c.slice()), gifts: T.gifts.map(c => c.slice()),
   });
   const P = cloneTheme(THEMES.gold);
@@ -122,7 +129,7 @@
       for (let k = 0; k < K; k++) {
         const phi = off + ((k + (rnd() - 0.5) * 0.55) / K) * TAU;
         const rB = r * (0.88 + rnd() * 0.22);
-        const M = Math.round(lerp(118, 44, t) * (0.8 + rnd() * 0.4));
+        const M = Math.round(lerp(330, 128, t) * (0.8 + rnd() * 0.4));
         const delay = clamp(t * 0.86 + (k / K) * 0.07 + rnd() * 0.03);
         const c = Math.cos(phi), s = Math.sin(phi);
         for (let j = 0; j < M; j++) {
@@ -139,7 +146,8 @@
           let dz = s + c * side * 0.75 + (rnd() - 0.5) * 0.6;
           if (u > 0.3 && dy > -0.2 && rnd() < 0.62) { kind = 1; dy = 0.12 + rnd() * 0.3; }
           const dl = Math.hypot(dx, dy, dz) || 1;
-          const len = 0.011 + rnd() * 0.014;
+          /* 极短：画出来是一粒星尘，不是一根松针 */
+          const len = 0.0025 + rnd() * 0.0035;
           const shade = clamp(0.12 + u * 0.62 + (rnd() - 0.5) * 0.36);
           nd.push(c * radial - s * lat, y, s * radial + c * lat, dx / dl, dy / dl, dz / dl, len, shade, rnd(), ay, delay, kind);
         }
@@ -171,15 +179,23 @@
   const lights = [];
   for (let i = 8; i < garland.N; i += 9) {
     const o = i * 3;
-    lights.push({ x: garland.pts[o], y: garland.pts[o + 1] - 0.004, z: garland.pts[o + 2], c: lights.length, ph: rnd() * TAU, sp: 1.1 + rnd() * 2.4, r: 0.0155 + rnd() * 0.007, delay: i / garland.N, lit: false });
+    lights.push({ x: garland.pts[o], y: garland.pts[o + 1] - 0.004, z: garland.pts[o + 2], c: lights.length, ph: rnd() * TAU, sp: 1.1 + rnd() * 2.4, r: 0.0085 + rnd() * 0.004, delay: i / garland.N, lit: false });
   }
+  /* 挂件：0 彩球 / 1 金铃铛 / 2 蝴蝶结 / 3 雪花。铃铛最大最显眼，彩球小而密 */
+  const ORN_KIND = [0, 0, 1, 0, 2, 0, 0, 3, 0, 1];
   const orns = [];
   tree.tiers.forEach(tr => {
     for (let k = 0; k < tr.K; k++) {
-      if (rnd() > 0.56) continue;
+      if (rnd() > 0.34) continue;
       const phi = tr.off + (k / tr.K) * TAU;
       const rr = tr.r * (0.9 + rnd() * 0.14);
-      orns.push({ x: Math.cos(phi) * rr, y: tr.yBot - 0.014 - rnd() * 0.01, z: Math.sin(phi) * rr, r: 0.0125 + rnd() * 0.006, c: orns.length, ph: rnd() * TAU, delay: clamp(tr.delay * 0.8 + rnd() * 0.2), born: -9, seen: false });
+      const kind = ORN_KIND[orns.length % ORN_KIND.length];
+      const base = kind === 1 ? 0.0155 : kind === 0 ? 0.0078 : 0.009;
+      orns.push({
+        x: Math.cos(phi) * rr, y: tr.yBot - 0.014 - rnd() * 0.01, z: Math.sin(phi) * rr,
+        r: base + rnd() * 0.004, kind, c: orns.length, ph: rnd() * TAU,
+        delay: clamp(tr.delay * 0.8 + rnd() * 0.2), born: -9, seen: false,
+      });
     }
   });
   const gifts = [
@@ -228,11 +244,80 @@
     g.fillRect(cx - r * 0.2, cy - r * 1.16, r * 0.4, r * 0.2);
     return cv;
   }
+  /* 金铃铛：钟形铃身 + 铃口 + 铃舌 + 顶上一个小蝴蝶结 */
+  function makeBell(c) {
+    const s = 128, cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const g = cv.getContext('2d'), cx = s / 2, top = s * 0.20, bot = s * 0.74, w = s * 0.30;
+    const body = new Path2D();
+    body.moveTo(cx - w * 0.30, top);
+    body.bezierCurveTo(cx - w * 0.98, top + s * 0.10, cx - w * 0.80, bot - s * 0.20, cx - w * 1.08, bot);
+    body.lineTo(cx + w * 1.08, bot);
+    body.bezierCurveTo(cx + w * 0.80, bot - s * 0.20, cx + w * 0.98, top + s * 0.10, cx + w * 0.30, top);
+    body.closePath();
+    const gr = g.createLinearGradient(cx - w, 0, cx + w, 0);
+    gr.addColorStop(0, rgb(mix3(c, [0, 0, 0], 0.58)));
+    gr.addColorStop(0.3, rgb(mix3(c, [255, 255, 255], 0.42)));
+    gr.addColorStop(0.62, rgb(c));
+    gr.addColorStop(1, rgb(mix3(c, [0, 0, 0], 0.62)));
+    g.fillStyle = gr; g.fill(body);
+    g.fillStyle = rgb(mix3(c, [0, 0, 0], 0.48));
+    g.beginPath(); g.ellipse(cx, bot, w * 1.08, s * 0.05, 0, 0, TAU); g.fill();
+    g.fillStyle = rgb(mix3(c, [0, 0, 0], 0.3));
+    g.beginPath(); g.arc(cx, bot + s * 0.062, s * 0.05, 0, TAU); g.fill();
+    g.fillStyle = rgb(P.bow);
+    g.beginPath(); g.ellipse(cx - s * 0.078, top - s * 0.012, s * 0.08, s * 0.042, -0.5, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(cx + s * 0.078, top - s * 0.012, s * 0.08, s * 0.042, 0.5, 0, TAU); g.fill();
+    g.fillStyle = rgb(mix3(P.bow, [255, 255, 255], 0.45));
+    g.beginPath(); g.arc(cx, top - s * 0.004, s * 0.03, 0, TAU); g.fill();
+    return cv;
+  }
+  /* 蝴蝶结：两个环 + 两条飘带 + 中间的结 */
+  function makeBow(c) {
+    const s = 96, cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const g = cv.getContext('2d'), cx = s / 2, cy = s * 0.42;
+    g.fillStyle = rgb(mix3(c, [0, 0, 0], 0.3));
+    g.beginPath(); g.moveTo(cx - s * 0.03, cy); g.lineTo(cx - s * 0.17, cy + s * 0.38); g.lineTo(cx - s * 0.04, cy + s * 0.33); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(cx + s * 0.03, cy); g.lineTo(cx + s * 0.17, cy + s * 0.38); g.lineTo(cx + s * 0.04, cy + s * 0.33); g.closePath(); g.fill();
+    g.fillStyle = rgb(c);
+    g.beginPath(); g.moveTo(cx, cy);
+    g.bezierCurveTo(cx - s * 0.44, cy - s * 0.30, cx - s * 0.44, cy + s * 0.30, cx, cy); g.fill();
+    g.beginPath(); g.moveTo(cx, cy);
+    g.bezierCurveTo(cx + s * 0.44, cy - s * 0.30, cx + s * 0.44, cy + s * 0.30, cx, cy); g.fill();
+    g.fillStyle = rgb(mix3(c, [255, 255, 255], 0.4));
+    g.beginPath(); g.arc(cx, cy, s * 0.078, 0, TAU); g.fill();
+    return cv;
+  }
+  /* 雪花：六臂，每臂两对侧枝 */
+  function makeFlake(c) {
+    const s = 96, cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const g = cv.getContext('2d'), cx = s / 2, cy = s / 2, R = s * 0.42;
+    g.strokeStyle = rgb(c, 0.95); g.lineWidth = s * 0.036; g.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3, ca = Math.cos(a), sa = Math.sin(a);
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + ca * R, cy + sa * R); g.stroke();
+      [[0.5, 0.25], [0.76, 0.18]].forEach(([r, len]) => {
+        for (const sg of [-1, 1]) {
+          const b = a + (sg * Math.PI) / 3;
+          g.beginPath();
+          g.moveTo(cx + ca * R * r, cy + sa * R * r);
+          g.lineTo(cx + ca * R * r + Math.cos(b) * R * len, cy + sa * R * r + Math.sin(b) * R * len);
+          g.stroke();
+        }
+      });
+    }
+    return cv;
+  }
   function refreshSprites() {
     spr.lights = P.lights.map(c => makeGlow(c));
     spr.orns = P.orns.map(c => makeOrn(c));
     spr.glow = makeGlow(P.glow);
     spr.star = makeGlow(P.star, 0.9);
+    spr.bell = makeBell(P.bell);
+    spr.bow = makeBow(P.bow);
+    spr.flake = makeFlake(P.flake);
     if (!spr.white) {
       spr.white = makeGlow([255, 250, 240], 1);
       const s = 32, cv = document.createElement('canvas');
@@ -439,7 +524,7 @@
     if (S.mix >= 1) return;
     S.mix = Math.min(1, S.mix + dt / 1.3);
     const k = E.inOutSine(S.mix);
-    for (const f of ['snow', 'ribbon', 'glow', 'star']) P[f] = mix3(PF[f], PT[f], k);
+    for (const f of ['snow', 'ribbon', 'glow', 'star', 'bell', 'bow', 'flake']) P[f] = mix3(PF[f], PT[f], k);
     for (const f of ['needle', 'sil', 'lights', 'orns', 'gifts']) P[f] = PF[f].map((c, i) => mix3(c, PT[f][i], k));
     refreshSprites();
   }
@@ -531,14 +616,14 @@
     S.ign = pIgn;
     const aura = 0.22 * E.outCubic(pFol) + 0.78 * E.outCubic(pLit);
 
-    if (pTrunk > 0) { drawAura(aura); drawGround(aura); }
+    if (pTrunk > 0) { drawAura(aura); drawGround(aura); drawRipples(pFol); }
     drawSnow(0, t);
     drawGifts(pOrn, 0, dt);
     drawTrunk(pTrunk, pFol);
     if (pFol > 0) { drawSilhouette(pFol); drawOrns(pOrn, 0, time, dt); drawNeedles(pFol); }
     if (pStroke > 0) {
       projectGarland();
-      drawGarland(pStroke, lerp(0.96, 0.74, pFol), lerp(0.46, 0.13, pFol), clamp(TH / 520, 1, 2));
+      drawGarland(pStroke, lerp(0.96, 0.95, pFol), lerp(0.5, 0.34, pFol), clamp(TH / 520, 1, 2));
     }
     drawGifts(pOrn, 1, dt);
     if (pLit > 0) drawLights(pLit, time, dt);
@@ -579,6 +664,25 @@
     c.restore();
   }
 
+  /* 地面同心涟漪：一圈一圈从树下向外扩散的星尘环 */
+  function drawRipples(a) {
+    if (a <= 0) return;
+    const c = sctx, gy = baseY + 0.085 * TH, flat = Math.max(0.1, sP) * 1.2;
+    c.globalCompositeOperation = 'lighter';
+    c.lineCap = 'round';
+    c.setLineDash([0.1, clamp(TH / 150, 3, 9)]);
+    c.lineWidth = clamp(TH / 300, 1.2, 2.6);
+    for (let k = 0; k < 4; k++) {
+      const ph = (S.time * 0.11 + k * 0.25) % 1;
+      const rx = TR * (0.7 + ph * 3.1);
+      c.globalAlpha = (1 - ph) * 0.6 * a;
+      c.strokeStyle = rgb(P.snow, 0.9);
+      c.beginPath(); c.ellipse(cx, gy, rx, rx * flat, 0, 0, TAU); c.stroke();
+    }
+    c.setLineDash([]);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
   function drawTrunk(p, pFol) {
     if (p <= 0) return;
     const c = sctx, y0 = -0.085, y1 = lerp(y0, 0.045, E.outCubic(p)), w0 = 0.017, w1 = 0.011;
@@ -608,7 +712,7 @@
       const rbx = rb * bs, rby = rbx * sP, rtx = rt * ts, rty = rtx * sP;
       const gr = c.createLinearGradient(0, ty, 0, by + rby);
       gr.addColorStop(0, rgb(P.sil[0])); gr.addColorStop(1, rgb(P.sil[1]));
-      c.globalAlpha = 0.95 * g; c.fillStyle = gr;
+      c.globalAlpha = 0.42 * g; c.fillStyle = gr;
       c.beginPath();
       c.moveTo(bx - rbx, by);
       c.ellipse(bx, by, rbx, rby, 0, Math.PI, 0, true);
@@ -645,18 +749,20 @@
       p.moveTo(px, py); p.lineTo(cx + xr * s, baseY - yr * s);
     }
     c.lineCap = 'round';
+    /* 星尘：叠加混合，密度高的地方自然烧成一片白光 */
+    c.globalCompositeOperation = 'lighter';
     for (let b = 0; b < NB; b++) {
-      const da = lerp(0.36, 1, b / (NB - 1));
-      c.globalAlpha = da; c.lineWidth = lw;
+      const da = lerp(0.24, 1, b / (NB - 1));
+      c.globalAlpha = da * 0.6; c.lineWidth = lw;
       for (let k = 0; k < NS; k++) {
         const f = (k / (NS - 1)) * 3, i0 = Math.min(2, Math.floor(f));
         c.strokeStyle = rgb(mix3(P.needle[i0], P.needle[i0 + 1], f - i0));
         c.stroke(needlePaths[b * (NS + 1) + k]);
       }
-      c.globalAlpha = da * 0.82; c.lineWidth = lw * 1.3; c.strokeStyle = rgb(P.snow, 0.9);
+      c.globalAlpha = da * 0.95; c.lineWidth = lw * 1.15; c.strokeStyle = rgb(P.snow, 0.9);
       c.stroke(needlePaths[b * (NS + 1) + NS]);
     }
-    c.globalAlpha = 1;
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
   function projectGarland() {
@@ -729,8 +835,17 @@
         if (g < 1 && dt > 0) emit(oX, oY, front ? 5 : 2, spr.star, TH * 0.06, TH * 0.006, { g: TH * 0.1, life: 0.8, drag: 1.8 });
       }
       const R = o.r * TH * oS * E.outBack(g), D = R / 0.42, bob = Math.sin(time * 1.4 + o.ph) * 0.0018 * TH;
+      const sp = o.kind === 1 ? spr.bell : o.kind === 2 ? spr.bow : o.kind === 3 ? spr.flake : spr.orns[o.c % n];
       c.globalAlpha = front ? 1 : 0.4;
-      c.drawImage(spr.orns[o.c % n], oX - D, oY + bob - D, D * 2, D * 2);
+      if (o.kind === 1) {
+        /* 铃铛挂在铃顶那一端，轻轻摆 */
+        c.save(); c.translate(oX, oY + bob - D * 0.6);
+        c.rotate(Math.sin(time * 1.1 + o.ph) * 0.16);
+        c.drawImage(sp, -D, -D * 0.4, D * 2, D * 2);
+        c.restore();
+      } else {
+        c.drawImage(sp, oX - D, oY + bob - D, D * 2, D * 2);
+      }
     }
     c.globalAlpha = 1;
   }
@@ -802,8 +917,9 @@
     const sx = oX, sy = oY, R = 0.068 * TH * (1 + 0.25 * S.starPulse);
     const rot = -Math.PI / 2 + Math.sin(time * 0.7) * 0.07;
     const V = [];
-    for (let i = 0; i < 10; i++) {
-      const a = rot + (i * Math.PI) / 5, rr = i % 2 ? R * 0.46 : R;
+    /* 八芒星：四个长角 + 四个短角 */
+    for (let i = 0; i < 16; i++) {
+      const a = rot + (i * Math.PI) / 8, rr = i % 2 ? R * 0.34 : (i % 4 === 0 ? R : R * 0.66);
       V.push([sx + Math.cos(a) * rr, sy + Math.sin(a) * rr]);
     }
     if (pIgn > 0) {
@@ -818,7 +934,7 @@
       c.drawImage(spr.star, sx - fh, sy - fv, fh * 2, fv * 2);
       c.globalAlpha = 1;
       for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4 + time * 0.07, len = R * (k % 2 ? 2.4 : 4.4) * pulse * E.outCubic(pIgn), wd = R * (k % 2 ? 0.07 : 0.11);
+        const a = (k * Math.PI) / 4 + time * 0.07, len = R * (k % 2 ? 3.4 : 6.4) * pulse * E.outCubic(pIgn), wd = R * (k % 2 ? 0.045 : 0.07);
         const ex = sx + Math.cos(a) * len, ey = sy + Math.sin(a) * len, nx = Math.cos(a + Math.PI / 2) * wd, ny = Math.sin(a + Math.PI / 2) * wd;
         const lg = c.createLinearGradient(sx, sy, ex, ey);
         lg.addColorStop(0, rgb(P.star, 0.42 * pIgn)); lg.addColorStop(1, rgb(P.star, 0));
@@ -834,18 +950,18 @@
       }
       c.globalCompositeOperation = 'source-over';
       c.globalAlpha = clamp(pIgn * 1.5);
-      for (let i = 0; i < 10; i++) {
-        const j = (i + 1) % 10;
+      for (let i = 0; i < 16; i++) {
+        const j = (i + 1) % 16;
         c.fillStyle = rgb(i % 2 ? mix3(P.star, [150, 96, 36], 0.5) : mix3(P.star, [255, 255, 255], 0.5));
         c.beginPath(); c.moveTo(sx, sy); c.lineTo(V[i][0], V[i][1]); c.lineTo(V[j][0], V[j][1]); c.closePath(); c.fill();
       }
       c.globalAlpha = 1;
     }
-    const segs = pDraw * 10, whole = Math.floor(segs), f = segs - whole;
+    const segs = pDraw * 16, whole = Math.floor(segs), f = segs - whole;
     c.strokeStyle = rgb(P.star, lerp(0.95, 0.55, pIgn)); c.lineWidth = clamp(TH / 420, 1, 2); c.lineJoin = 'round'; c.lineCap = 'round';
     c.beginPath(); c.moveTo(V[0][0], V[0][1]);
-    for (let i = 1; i <= whole; i++) c.lineTo(V[i % 10][0], V[i % 10][1]);
-    if (f > 0 && whole < 10) { const a = V[whole % 10], b = V[(whole + 1) % 10]; c.lineTo(lerp(a[0], b[0], f), lerp(a[1], b[1], f)); }
+    for (let i = 1; i <= whole; i++) c.lineTo(V[i % 16][0], V[i % 16][1]);
+    if (f > 0 && whole < 16) { const a = V[whole % 16], b = V[(whole + 1) % 16]; c.lineTo(lerp(a[0], b[0], f), lerp(a[1], b[1], f)); }
     c.stroke();
   }
 
@@ -909,7 +1025,7 @@
     const phi = S.yaw - Math.acos(clamp(rx / r, -1, 1)), rr = envelope(ry) * 0.96;
     orns.push({
       x: Math.cos(phi) * rr, y: ry - 0.012, z: Math.sin(phi) * rr,
-      r: 0.013 + Math.random() * 0.006, c: (Math.random() * P.orns.length) | 0,
+      r: 0.009 + Math.random() * 0.005, kind: 0, c: (Math.random() * P.orns.length) | 0,
       ph: Math.random() * TAU, delay: 0, born: S.time, seen: true,
     });
     emit(x, y, 14, spr.glow, TH * 0.16, TH * 0.012, { g: TH * 0.12, life: 1.1 });

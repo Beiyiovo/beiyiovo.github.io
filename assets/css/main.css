@@ -2388,6 +2388,24 @@ section[id], div[id] { scroll-margin-top: 96px; }
 .vm-close:hover { border-color: var(--acc); color: var(--acc); }
 body.vm-open { overflow: hidden; }
 
+/* 片子还在往内存里拉的时候给个转圈，别让人对着黑框干等 */
+.vm-frame { position: relative; }
+.vm-spin {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 38px; height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  border: 2px solid rgba(180, 240, 255, 0.18);
+  border-top-color: var(--acc);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  animation: vmSpin 0.8s linear infinite;
+}
+.vm-frame.is-loading .vm-spin { opacity: 1; }
+@keyframes vmSpin { to { transform: rotate(360deg); } }
+
 @media (max-width: 1100px) {
   .sh-grid { grid-template-columns: 1fr; gap: 40px; }
   .sh-copy { max-width: 620px; }

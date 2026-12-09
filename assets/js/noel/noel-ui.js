@@ -366,10 +366,9 @@
     if (d.hidden) audio.pause();
     else audio.play().catch(function () {});
   });
-  if (!STATIC) {
-    if (d.readyState === 'complete') setTimeout(warm, 600);
-    else window.addEventListener('load', function () { setTimeout(warm, 600); });
-  }
+  /* 音乐不等 load：页面一出来就在后台把整首拉进内存（低优先级，不抢首屏）。
+     门是「点一下再开始」，等用户点下去那一刻多半已经下完，所以是秒播。 */
+  if (!STATIC) setTimeout(warm, 300);
 
   /* ---------- pointer ---------- */
   var drag = null;
@@ -427,7 +426,12 @@
     N.shape.parts.length = 0;
     N.resetBursts();
     S.paused = false;
-    if (withMusic && musicState !== 1) toggleMusic();
+    if (withMusic) {
+      if (musicState !== 1) toggleMusic();
+    } else if (!blobUrl && musicState !== 1) {
+      /* 选了静音就别白下 10.8 MB；之后点音乐开关会重新预热 */
+      abortWarm();
+    }
     setTimeout(function () { try { el.btnStart.blur(); } catch (e) {} }, 0);
   }
   el.btnStart.addEventListener('click', function () { start(true); });

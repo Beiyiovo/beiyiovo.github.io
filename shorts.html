@@ -17,7 +17,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070c">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/main.css?v=29">
+<link rel="stylesheet" href="assets/css/main.css?v=30">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
@@ -198,7 +198,7 @@ var _hmt = _hmt || [];
         <li>
           <span class="st-no">06</span>
           <b data-i18n data-en="Delivery">成片<em>DELIVERY</em></b>
-          <span class="st-d" data-i18n data-en="Trim the platform watermark, pull one clean frame for the cover, compress to a few MB with faststart. The player loads the file only on click — a clip must never slow the page down.">裁掉平台角标、抽一帧做封面、压到几 MB 并加 faststart。播放器点开才加载——页面不能因为一支片子变慢。</span>
+          <span class="st-d" data-i18n data-en="Trim the platform watermark, pull one clean frame for the cover, compress to a few MB with faststart. Opening the page downloads no video — hover a card and the whole clip is pulled into memory, so it plays with no network in the loop.">裁掉平台角标、抽一帧做封面、压到几 MB 并加 faststart。打开页面不下载任何视频——鼠标停在卡片上才把整段拉进内存，点开即播，播放全程不占网络。</span>
         </li>
       </ol>
     </div>
@@ -232,7 +232,7 @@ var _hmt = _hmt || [];
         </div>
       </div>
 
-      <div class="note neutral reveal" data-i18n data-en="This page is built on the same pipeline: hand-written HTML / CSS / JS, self-hosted fonts, and a player that loads a video only when you click. The method is not hidden in the clips — it is written right here.">这一页本身就是同一条流水线的产物：手写 HTML / CSS / JS、自托管字体、点开才加载的播放器。方法不藏在片子里，就写在这页上。</div>
+      <div class="note neutral reveal" data-i18n data-en="This page is built on the same pipeline: hand-written HTML / CSS / JS, self-hosted fonts, and a player that pulls a clip into memory only when you hover its card. The method is not hidden in the clips — it is written right here.">这一页本身就是同一条流水线的产物：手写 HTML / CSS / JS、自托管字体、鼠标停在卡片上才把片子拉进内存的播放器。方法不藏在片子里，就写在这页上。</div>
     </div>
   </section>
 
@@ -246,7 +246,7 @@ var _hmt = _hmt || [];
 <div class="vmodal" id="vmodal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="视频播放器">
   <button class="vm-close" type="button" data-close aria-label="关闭">✕</button>
   <div class="vm-inner">
-    <div class="vm-frame"><video id="vmVideo" controls playsinline preload="metadata"></video></div>
+    <div class="vm-frame"><video id="vmVideo" controls playsinline preload="auto"></video><i class="vm-spin" aria-hidden="true"></i></div>
     <div class="vm-meta">
       <h3 id="vmTitle"></h3>
       <p id="vmDesc"></p>
@@ -283,7 +283,7 @@ var _hmt = _hmt || [];
 <script src="assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
 <script src="assets/js/app.js?v=26"></script>
-<script src="assets/js/shorts.js?v=25"></script>
+<script src="assets/js/shorts.js?v=26"></script>
 <script src="assets/js/analytics.js?v=25"></script>
 <script src="assets/js/sw-register.js?v=6"></script>
 </body>

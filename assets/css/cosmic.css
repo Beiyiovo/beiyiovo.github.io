@@ -648,24 +648,41 @@ body.cosmic .footer-inner { grid-template-columns: 1.4fr 0.7fr 0.9fr; }
 .foot-name {
   font-size: clamp(3rem, 11vw, 9.6rem); line-height: 0.82; letter-spacing: -0.05em; font-weight: 700;
   margin: 56px 0 28px; color: transparent;
-  -webkit-text-stroke: 1px rgba(190, 210, 240, 0.20);
+  -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
   transition: 0.6s; user-select: none;
-  /* 每 5 秒亮 2 秒：0~6% 淡入（0.3s）、6~34% 保持（1.4s）、34~100% 淡出并回到暗态 */
-  animation: footFlash 5s ease-in-out infinite;
+  /* 一个循环 6.8 秒：前 5 秒保持暗态（就是最初那种只有极淡描边的样子），
+     后 1.8 秒「hook」一下亮起来再落回暗态，如此往复。 */
+  animation: footFlash 6.8s linear infinite;
 }
 @keyframes footFlash {
-  0%, 100% {
-    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.20);
+  0%, 73.5% {
+    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
     color: transparent;
     filter: none;
   }
-  6%, 34% {
-    -webkit-text-stroke: 1px rgba(255, 176, 124, 0.88);
-    color: rgba(255, 176, 124, 0.10);
-    filter: drop-shadow(0 0 26px rgba(255, 150, 90, 0.42));
+  /* 5.13s：先冲到一个比稳定态更亮的峰值 —— 这就是 hook */
+  75.5% {
+    -webkit-text-stroke: 1px rgba(255, 196, 148, 0.98);
+    color: rgba(255, 176, 124, 0.18);
+    filter: drop-shadow(0 0 32px rgba(255, 150, 90, 0.6));
+  }
+  /* 6.56s：回落到稳定亮度，撑满 1.8 秒 */
+  96.5% {
+    -webkit-text-stroke: 1px rgba(255, 176, 124, 0.9);
+    color: rgba(255, 176, 124, 0.11);
+    filter: drop-shadow(0 0 26px rgba(255, 150, 90, 0.44));
+  }
+  100% {
+    -webkit-text-stroke: 1px rgba(190, 210, 240, 0.16);
+    color: transparent;
+    filter: none;
   }
 }
-.foot-name:hover { -webkit-text-stroke: 1px rgba(255, 170, 120, 0.55); animation-play-state: paused; }
+.foot-name:hover {
+  animation: none;
+  -webkit-text-stroke: 1px rgba(255, 170, 120, 0.62);
+  color: rgba(255, 176, 124, 0.06);
+}
 html.static .foot-name { animation: none; }
 @media (prefers-reduced-motion: reduce) { .foot-name { animation: none; } }
 .foot-name span { display: block; }
