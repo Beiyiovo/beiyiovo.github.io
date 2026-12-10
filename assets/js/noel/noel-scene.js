@@ -115,20 +115,28 @@
 
   /* ---------- tree geometry (units of tree height, y up) ---------- */
   const NSTRIDE = 12; // x y z | dx dy dz | len | shade | jitter | attachY | delay | kind
+  /* 枝梢下垂量。太大底边就圆成一只碗，太小又像一根擀面杖。 */
+  const DROOP = 0.06;
   const tree = (() => {
-    const TIERS = 9, tiers = [], nd = [];
+    const TIERS = 9, tiers = [], nd = [], branches = [];
     for (let i = 0; i < TIERS; i++) {
       const t = i / (TIERS - 1);
       const yBot = 0.02 + 0.80 * Math.pow(t, 0.92);
-      const h = lerp(0.30, 0.17, t);
-      const r = lerp(0.36, 0.075, Math.pow(t, 0.9));
+      const h = lerp(0.26, 0.155, t);
+      /* 逐层收窄不走一条光滑直线：每层比平均值宽一点或窄一点，
+         轮廓才有树的样子，不然就是一颗圆锥。 */
+      const r = lerp(0.36, 0.075, Math.pow(t, 0.9)) * (0.95 + 0.10 * (0.5 + 0.5 * Math.sin(i * 2.4 + 0.7)));
       const K = Math.round(lerp(15, 7, t));
       const off = i * 2.399963;
       const ay = yBot + h * 0.62;
-      tiers.push({ yBot, ay, r, K, off, delay: t });
+      const droopK = DROOP * (1 - 0.55 * t);
+      tiers.push({ yBot, ay, r, K, off, delay: t, droopK });
       for (let k = 0; k < K; k++) {
         const phi = off + ((k + (rnd() - 0.5) * 0.55) / K) * TAU;
-        const rB = r * (0.88 + rnd() * 0.22);
+        /* 枝条长短不一：整圈齐刷刷地一样长，底边就是一条圆弧 */
+        const rB = r * (0.80 + rnd() * 0.30);
+        /* 挂件要落在真实的枝条上，所以把每根枝条的方位和长度记下来 */
+        branches.push({ tier: i, phi, rB });
         const M = Math.round(lerp(330, 128, t) * (0.8 + rnd() * 0.4));
         const delay = clamp(t * 0.86 + (k / K) * 0.07 + rnd() * 0.03);
         const c = Math.cos(phi), s = Math.sin(phi);
@@ -138,7 +146,7 @@
           const side = rnd() * 2 - 1;
           const lat = side * spread * Math.pow(rnd(), 0.55);
           const radial = rB * u + (rnd() - 0.5) * 0.012;
-          const droop = 0.09 * (1 - 0.5 * t) * u * u;
+          const droop = droopK * u * u;
           const y = ay - (ay - yBot) * (1 - Math.pow(1 - u, 1.5)) - droop + (rnd() - 0.5) * 0.02 * (0.35 + u) - Math.abs(lat) * 0.22;
           let kind = 0;
           let dx = c - s * side * 0.75 + (rnd() - 0.5) * 0.6;
@@ -153,13 +161,38 @@
         }
       }
     }
-    return { tiers, nd: new Float32Array(nd), n: nd.length / NSTRIDE };
+    return { tiers, branches, nd: new Float32Array(nd), n: nd.length / NSTRIDE };
   })();
 
   function envelope(y) {
     if (y <= 0.02) return 0.36;
     if (y <= 0.82) return lerp(0.36, 0.075, Math.pow(Math.pow((y - 0.02) / 0.80, 1 / 0.92), 0.9));
     return lerp(0.075, 0.004, clamp((y - 0.82) / 0.105));
+  }
+
+  /* 树在高度 y 处的真实外缘半径。envelope 只是各层的平均轮廓，
+     树的表面其实是一层一层铺开的：在 tier 底部以外的高度上它比 envelope 窄得多，
+     照着 envelope 挂东西等于把挂件悬在半空。 */
+  const SURF = (() => {
+    const N = 96, Y0 = -0.08, Y1 = 0.9, out = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      const y = lerp(Y0, Y1, i / N);
+      let best = 0;
+      for (const tr of tree.tiers) {
+        const A = tr.ay - tr.yBot, B = tr.droopK;
+        const f = u => tr.ay - A * (1 - Math.pow(1 - u, 1.5)) - B * u * u;
+        if (y > f(0) || y < f(1)) continue;
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (f(m) > y) lo = m; else hi = m; }
+        best = Math.max(best, tr.r * (lo + hi) / 2);
+      }
+      out[i] = best;
+    }
+    return { N, Y0, Y1, out };
+  })();
+  function surf(y) {
+    const k = clamp((y - SURF.Y0) / (SURF.Y1 - SURF.Y0)) * SURF.N, i = Math.min(SURF.N - 1, k | 0);
+    return lerp(SURF.out[i], SURF.out[i + 1], k - i);
   }
 
   const garland = (() => {
@@ -186,20 +219,36 @@
   /* 挂件：0 彩球 / 1 金铃铛 / 2 蝴蝶结 / 3 雪花。铃铛最大最显眼，彩球小而密 */
   const ORN_KIND = [0, 0, 1, 0, 2, 0, 0, 3, 0, 1];
   const orns = [];
-  tree.tiers.forEach(tr => {
-    for (let k = 0; k < tr.K; k++) {
-      if (rnd() > 0.34) continue;
-      const phi = tr.off + (k / tr.K) * TAU;
-      const rr = tr.r * (0.9 + rnd() * 0.14);
-      const kind = ORN_KIND[orns.length % ORN_KIND.length];
-      const base = kind === 1 ? 0.0155 : kind === 0 ? 0.0078 : 0.009;
-      orns.push({
-        x: Math.cos(phi) * rr, y: tr.yBot - 0.014 - rnd() * 0.01, z: Math.sin(phi) * rr,
-        r: base + rnd() * 0.004, kind, c: orns.length, ph: rnd() * TAU,
-        delay: clamp(tr.delay * 0.8 + rnd() * 0.2), born: -9, seen: false,
-      });
+  for (const br of tree.branches) {
+    if (rnd() > 0.34) continue;
+    const tr = tree.tiers[br.tier];
+    /* 挂在枝梢内侧：u 是沿这根枝条从树心走到枝梢的进度，高度和松针走同一条曲线。
+       原来按层算一个平均角度和最大半径挂上去，位置正好落在两根枝条之间的空当里，
+       看上去就是浮在树外的一层贴图。 */
+    const u = 0.66 + rnd() * 0.18;
+    const y = tr.ay - (tr.ay - tr.yBot) * (1 - Math.pow(1 - u, 1.5)) - tr.droopK * u * u - rnd() * 0.006;
+    const rr = br.rB * u * 0.97;
+    const kind = ORN_KIND[orns.length % ORN_KIND.length];
+    const base = kind === 1 ? 0.0122 : kind === 0 ? 0.0064 : 0.0076;
+    orns.push({
+      x: Math.cos(br.phi) * rr, y, z: Math.sin(br.phi) * rr,
+      r: base + rnd() * 0.003, kind, c: orns.length, ph: rnd() * TAU,
+      delay: clamp(tr.delay * 0.8 + rnd() * 0.2), born: -9, seen: false, veil: [],
+    });
+  }
+  /* 每只挂件身边扫过的几粒星尘：完全不被遮的挂件像贴纸，整层松针压上来又糊成一团灰，
+     只留这几粒才刚好。落在挂件边缘和外侧，不盖住它的颜色。
+     用独立的随机序列，不打扰松针和挂件本身的布局。 */
+  const veilRnd = mulberry32(77);
+  function makeVeil() {
+    const v = [];
+    for (let j = 0; j < 6; j++) {
+      const a = veilRnd() * TAU, d = 0.5 + veilRnd() * 0.75;
+      v.push([Math.cos(a) * d, Math.sin(a) * d * 0.9 - 0.1, veilRnd()]);
     }
-  });
+    return v;
+  }
+  orns.forEach(o => { o.veil = makeVeil(); });
   const gifts = [
     { a: 0.9, d: 0.50, w: 0.105, h: 0.075, dp: 0.085, rot: 0.4, c: 0, delay: 0.55 },
     { a: 2.5, d: 0.46, w: 0.075, h: 0.11, dp: 0.075, rot: 1.1, c: 1, delay: 0.68 },
@@ -624,14 +673,15 @@
     drawSnow(0, t);
     drawGifts(pOrn, 0, dt);
     drawTrunk(pTrunk, pFol);
-    if (pFol > 0) { drawSilhouette(pFol); drawOrns(pOrn, 0, time, dt); drawNeedles(pFol); }
+    if (pFol > 0) { drawSilhouette(pFol); drawOrns(pOrn, 0, time, dt); drawFoliage(pFol); }
     if (pStroke > 0) {
       projectGarland();
       drawGarland(pStroke, lerp(0.96, 0.95, pFol), lerp(0.5, 0.34, pFol), clamp(TH / 520, 1, 2));
     }
-    drawGifts(pOrn, 1, dt);
     if (pLit > 0) drawLights(pLit, time, dt);
     drawOrns(pOrn, 1, time, dt);
+    /* 礼物摆在树前面，得最后画，否则挂件会盖在礼物盒上 */
+    drawGifts(pOrn, 1, dt);
     if (pDraw > 0) drawStar(pDraw, pIgn, time);
     if (pIgn > 0 && !S.ignited) {
       S.ignited = true;
@@ -687,20 +737,33 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
+  /* 树干是一根真正的圆柱：只投影轴线上的两点拿到透视系数，宽度由半径乘透视系数得到。
+     四个角点都摆在 z=0 平面上的话，屏幕宽度会被乘上一个 cos(yaw)，
+     树一转就瘪成一根木棍。 */
   function drawTrunk(p, pFol) {
     if (p <= 0) return;
-    const c = sctx, y0 = -0.085, y1 = lerp(y0, 0.045, E.outCubic(p)), w0 = 0.017, w1 = 0.011;
-    proj(-w0 * TH, y0 * TH, 0); const ax = oX, ay = oY;
-    proj(w0 * TH, y0 * TH, 0); const bx = oX, by = oY;
-    proj(w1 * TH, y1 * TH, 0); const ex = oX, ey = oY;
-    proj(-w1 * TH, y1 * TH, 0); const fx = oX, fy = oY;
-    const g = c.createLinearGradient(ax, 0, bx, 0);
-    g.addColorStop(0, '#24150c'); g.addColorStop(0.42, '#7c5532'); g.addColorStop(1, '#1e120a');
+    const c = sctx, y0 = -0.085, y1 = lerp(y0, 0.045, E.outCubic(p)), r0 = 0.021, r1 = 0.0145;
+    proj(0, y0 * TH, 0); const ax = oX, ay = oY, as = oS;
+    proj(0, y1 * TH, 0); const bx = oX, by = oY, bs = oS;
+    const ra = r0 * TH * as, rb = r1 * TH * bs, rya = ra * sP, ryb = rb * sP;
+    const body = () => {
+      c.beginPath();
+      c.moveTo(ax - ra, ay);
+      c.ellipse(ax, ay, ra, rya, 0, Math.PI, 0, true);
+      c.lineTo(bx + rb, by);
+      c.ellipse(bx, by, rb, ryb, 0, 0, Math.PI, true);
+      c.closePath();
+    };
+    /* 落地的影子：没有它，圆柱像是插在画面里而不是站在地上 */
+    c.globalAlpha = 0.55 * p; c.fillStyle = 'rgb(2,5,10)';
+    c.beginPath(); c.ellipse(ax, ay, ra * 2.1, rya * 2.1, 0, 0, TAU); c.fill();
+    const g = c.createLinearGradient(ax - ra, 0, ax + ra, 0);
+    g.addColorStop(0, '#1b1009'); g.addColorStop(0.32, '#6a4729'); g.addColorStop(0.52, '#8b6239'); g.addColorStop(1, '#170d07');
     c.globalAlpha = 0.35 + 0.65 * pFol; c.fillStyle = g;
-    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(ex, ey); c.lineTo(fx, fy); c.closePath(); c.fill();
+    body(); c.fill();
     if (pFol < 1) {
       c.globalAlpha = 1 - pFol; c.strokeStyle = rgb(P.ribbon, 0.9); c.lineWidth = clamp(TH / 520, 1, 2); c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(ex, ey); c.lineTo(fx, fy); c.closePath(); c.stroke();
+      body(); c.stroke();
     }
     c.globalAlpha = 1;
   }
@@ -710,24 +773,27 @@
     for (const tr of tree.tiers) {
       const g = clamp((pF - tr.delay * 0.86) / 0.14);
       if (g <= 0) continue;
-      const rb = tr.r * TH * 0.88 * E.outCubic(g), rt = Math.max(0.8, rb * 0.05);
+      const rb = tr.r * TH * 0.8 * E.outCubic(g), rt = Math.max(0.8, rb * 0.05);
       proj(0, tr.yBot * TH, 0); const bx = oX, by = oY, bs = oS;
       proj(0, tr.ay * TH, 0); const tx = oX, ty = oY, ts = oS;
       const rbx = rb * bs, rby = rbx * sP, rtx = rt * ts, rty = rtx * sP;
+      /* 两条侧边走弧线：枝条是先伸出去再往下垂的，直线边会在枝梢外面露出一条硬棱 */
+      const my = lerp(by, ty, 0.5) + (by - ty) * 0.24;
       const gr = c.createLinearGradient(0, ty, 0, by + rby);
       gr.addColorStop(0, rgb(P.sil[0])); gr.addColorStop(1, rgb(P.sil[1]));
       c.globalAlpha = 0.42 * g; c.fillStyle = gr;
       c.beginPath();
       c.moveTo(bx - rbx, by);
       c.ellipse(bx, by, rbx, rby, 0, Math.PI, 0, true);
-      c.lineTo(tx + rtx, ty);
+      c.quadraticCurveTo(lerp(bx + rbx, tx + rtx, 0.5) + (rbx - rtx) * 0.2, my, tx + rtx, ty);
       c.ellipse(tx, ty, rtx, rty, 0, 0, Math.PI, true);
+      c.quadraticCurveTo(lerp(bx - rbx, tx - rtx, 0.5) - (rbx - rtx) * 0.2, my, bx - rbx, by);
       c.closePath(); c.fill();
     }
     c.globalAlpha = 1;
   }
 
-  function drawNeedles(pF) {
+  function drawFoliage(pF) {
     const c = sctx, nd = tree.nd, n = tree.n, NBK = NB * (NS + 1);
     for (let i = 0; i < NBK; i++) needlePaths[i] = new Path2D();
     const lw = clamp(TH / 620, 0.75, 1.5), invR = 1 / (TR * 1.2), full = pF >= 1;
@@ -828,8 +894,10 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
+  /* pass 0 = 转到树后的挂件（画在枝叶之前，隔着整棵树只剩一点颜色）；
+     pass 1 = 正面的挂件（画在枝叶之后，用影子、光晕和扫过的几粒星尘把自己嵌进树里）。 */
   function drawOrns(pO, pass, time, dt) {
-    const c = sctx, n = P.orns.length;
+    const c = sctx, n = P.orns.length, lw = clamp(TH / 620, 0.75, 1.5);
     for (const o of orns) {
       proj(o.x * TH, o.y * TH, o.z * TH);
       const front = oZ <= 0;
@@ -840,17 +908,49 @@
         o.seen = true;
         if (g < 1 && dt > 0) emit(oX, oY, front ? 5 : 2, spr.star, TH * 0.06, TH * 0.006, { g: TH * 0.1, life: 0.8, drag: 1.8 });
       }
-      const R = o.r * TH * oS * E.outBack(g), D = R / 0.42, bob = Math.sin(time * 1.4 + o.ph) * 0.0018 * TH;
+      const R = o.r * TH * oS * E.outBack(g), D = R / 0.42, bob = Math.sin(time * 1.4 + o.ph) * 0.0016 * TH;
       const sp = o.kind === 1 ? spr.bell : o.kind === 2 ? spr.bow : o.kind === 3 ? spr.flake : spr.orns[o.c % n];
-      c.globalAlpha = front ? 1 : 0.4;
+      /* 越往里越暗：背面的挂件隔着整棵树，只剩一点颜色 */
+      const fade = lerp(1, 0.3, clamp(oZ / TR * 0.5 + 0.5));
+      if (front) {
+        /* 枝叶落在挂件上的影子：没有它，挂件像一张贴纸浮在树面上 */
+        c.globalAlpha = 0.24 * fade * clamp(g); c.fillStyle = 'rgb(3,7,14)';
+        c.beginPath(); c.ellipse(oX, oY + D * 0.42, D * 0.78, D * 0.48, 0, 0, TAU); c.fill();
+        /* 一圈冷光晕：让挂件和周围的星尘说同一种光 */
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = 0.24 * fade * clamp(g);
+        c.drawImage(spr.soft, oX - D * 1.6, oY - D * 1.6, D * 3.2, D * 3.2);
+        c.globalCompositeOperation = 'source-over';
+      }
+      c.globalAlpha = fade;
       if (o.kind === 1) {
         /* 铃铛挂在铃顶那一端，轻轻摆 */
         c.save(); c.translate(oX, oY + bob - D * 0.6);
         c.rotate(Math.sin(time * 1.1 + o.ph) * 0.16);
         c.drawImage(sp, -D, -D * 0.4, D * 2, D * 2);
         c.restore();
+      } else if (o.kind >= 2) {
+        /* 蝴蝶结和雪花是薄片，贴在枝面上：转到树侧时跟着变窄，而不是永远正对镜头 */
+        const side = clamp(Math.abs(oX - cx) / oS / (Math.hypot(o.x, o.z) * TH));
+        c.save(); c.translate(oX, oY + bob); c.scale(lerp(1, 0.46, side * side), 1);
+        c.drawImage(sp, -D, -D, D * 2, D * 2);
+        c.restore();
       } else {
         c.drawImage(sp, oX - D, oY + bob - D, D * 2, D * 2);
+      }
+      if (front) {
+        /* 枝梢扫过挂件的几粒星尘：整层松针压上来会把颜色冲成一团灰，
+           只留这几粒才刚好 —— 看得出它被枝叶碰着，又看得清它是什么。 */
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = 0.55 * fade * clamp(g);
+        c.strokeStyle = rgb(P.snow, 0.9); c.lineWidth = lw; c.lineCap = 'round';
+        c.beginPath();
+        for (const [vx, vy, vs] of o.veil) {
+          const x0 = oX + vx * D, y0 = oY + bob + vy * D, l = D * 0.22 * (0.6 + vs);
+          c.moveTo(x0, y0); c.lineTo(x0 + l * 0.55, y0 + l * 0.5);
+        }
+        c.stroke();
+        c.globalCompositeOperation = 'source-over';
       }
     }
     c.globalAlpha = 1;
@@ -1026,13 +1126,13 @@
     if (S.t < TL.foliage[1]) return null;
     const ry = (baseY - y) / TH, rx = x - cx;
     if (ry < -0.02 || ry > 0.94) return null;
-    const r = envelope(ry) * TH * 0.98;
+    const r = surf(ry) * TH * 0.98;
     if (Math.abs(rx) > r) return null;
-    const phi = S.yaw - Math.acos(clamp(rx / r, -1, 1)), rr = envelope(ry) * 0.96;
+    const phi = S.yaw - Math.acos(clamp(rx / r, -1, 1)), rr = surf(ry) * 0.97;
     orns.push({
       x: Math.cos(phi) * rr, y: ry - 0.012, z: Math.sin(phi) * rr,
-      r: 0.009 + Math.random() * 0.005, kind: 0, c: (Math.random() * P.orns.length) | 0,
-      ph: Math.random() * TAU, delay: 0, born: S.time, seen: true,
+      r: 0.008 + Math.random() * 0.004, kind: 0, c: (Math.random() * P.orns.length) | 0,
+      ph: Math.random() * TAU, delay: 0, born: S.time, seen: true, veil: makeVeil(),
     });
     emit(x, y, 14, spr.glow, TH * 0.16, TH * 0.012, { g: TH * 0.12, life: 1.1 });
     return 'orn';
