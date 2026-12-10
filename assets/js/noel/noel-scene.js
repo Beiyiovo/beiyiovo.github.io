@@ -168,9 +168,11 @@
       const p = i / N;
       const y0 = lerp(0.04, 0.905, p);
       const th = p * TURNS * TAU + 0.6;
-      const sc = Math.abs(Math.sin(th * 4.5));
-      const y = y0 - 0.02 * (1 - 0.55 * p) * sc;
-      const rr = (envelope(y0) * 1.035 + 0.006 + 0.006 * (1 - sc)) * clamp(p / 0.035);
+      /* 朝向观察者的那半圈（z 最小）往下垂一点：丝带是挂上去的，不是缠上去的。
+         幅度只有每圈爬升量的十分之一左右，够把直线压成弧线，又不会变成波浪。 */
+      const low = 0.5 + 0.5 * Math.cos(th - 1.5 * Math.PI);
+      const y = y0 - 0.016 * (1 - 0.5 * p) * low;
+      const rr = (envelope(y0) * 1.035 + 0.006) * clamp(p / 0.035);
       pts[i * 3] = Math.cos(th) * rr; pts[i * 3 + 1] = y; pts[i * 3 + 2] = Math.sin(th) * rr;
     }
     return { N, pts };
@@ -787,7 +789,9 @@
       c.beginPath(); c.moveTo(GX[i], GY[i]);
       let j = i + 1;
       while (j <= last && (GZ[j] <= 0) === front) j++;
-      c.lineTo(GX[j - 1], GY[j - 1]);
+      /* 逐点连过去。原来只连首尾两点，等于把每半圈螺旋压成一条直线，
+         整条丝带就成了锯齿折线；沿着投影点走才是真正的盘旋曲线。 */
+      for (let k = i + 1; k < j; k++) c.lineTo(GX[k], GY[k]);
       if (j > last && n > last) c.lineTo(lerp(GX[last], GX[last + 1], n - last), lerp(GY[last], GY[last + 1], n - last));
       const a = front ? aFront : aBack;
       c.globalCompositeOperation = 'lighter';
