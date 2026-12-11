@@ -56,6 +56,16 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* 键盘用户第一个 Tab 就落到正文，绕过整条导航 */
+.skip-link {
+  position: fixed; left: 18px; top: -70px; z-index: 400;
+  padding: 10px 18px; border-radius: 999px;
+  background: #ffd7b0; color: #120a08; font-size: 0.82rem; font-weight: 600;
+  text-decoration: none;
+  transition: top 0.25s ease;
+}
+.skip-link:focus { top: 18px; }
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -2409,6 +2419,23 @@ body.vm-open { overflow: hidden; }
 }
 .vm-frame.is-loading .vm-spin { opacity: 1; }
 @keyframes vmSpin { to { transform: rotate(360deg); } }
+
+/* 三档都播不了时给一句说明：转圈撤掉之后别让人对着一个黑框猜发生了什么 */
+.vm-frame.is-error::after {
+  content: "这支片子暂时播不了，请稍后重试\A This video can't be played right now";
+  white-space: pre;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 0.84rem;
+  line-height: 2;
+  color: var(--ink-2);
+  background: #000;
+  pointer-events: none;
+}
 
 /* 画质开关：自动 / 高清 / 流畅。手动选了就不再自动降档 */
 .vm-head { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; }

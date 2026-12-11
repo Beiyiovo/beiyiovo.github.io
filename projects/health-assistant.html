@@ -4,21 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四参数生理监测终端 + 微信小程序 · 赖振雄的作品集</title>
-<meta name="description" content="STM32F103C8T6 + ESP32-C3 的多参数生理监测设备：自制 PCB、CRC-8 帧协议（37/37 单测）、本地直连与云中转双链路、Android 与微信小程序双端。心率实测 MAE 0.95 bpm。">
+<meta name="description" content="STM32F103C8T6 + ESP32-C3 生理监测终端：自制 PCB、CRC-8 帧协议（37/37 单测）、双链路上报、Android 与小程序双端。心率实测 MAE 0.95 bpm。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zhenxiong Lai · 赖振雄">
 <meta property="og:title" content="四参数生理监测终端 + 微信小程序 · 赖振雄的作品集">
 <meta property="og:description" content="自制 PCB、CRC-8 帧协议（37/37 单测）、本地直连与云中转双链路、Android 与微信小程序双端。心率实测 MAE 0.95 bpm。">
-<meta property="og:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<meta property="og:image" content="https://beiyiovo.github.io/assets/media/og/health-assistant.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="四参数生理监测终端实拍：自制 PCB 上 0.96 寸 OLED 显示心率、血氧、体温、步数">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og/health-assistant.jpg">
 <link rel="canonical" href="https://beiyiovo.github.io/projects/health-assistant.html">
 <meta property="og:url" content="https://beiyiovo.github.io/projects/health-assistant.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070c">
 <link rel="preload" as="image" href="../assets/media/p1-device.webp">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=32">
+<link rel="stylesheet" href="../assets/css/main.css?v=33">
 <script>document.documentElement.classList.add('js');try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
@@ -37,8 +40,41 @@ var _hmt = _hmt || [];
   else window.addEventListener('load', function () { setTimeout(inject, 0); });
 })();
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://beiyiovo.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "项目", "item": "https://beiyiovo.github.io/#projects" },
+        { "@type": "ListItem", "position": 3, "name": "健康监测终端" }
+      ]
+    },
+    {
+      "@type": "CreativeWork",
+      "name": "四参数生理监测终端 + 微信小程序",
+      "url": "https://beiyiovo.github.io/projects/health-assistant.html",
+      "description": "STM32F103C8T6 + ESP32-C3 生理监测终端：自制 PCB、CRC-8 帧协议（37/37 单测）、双链路上报、Android 与小程序双端。心率实测 MAE 0.95 bpm。",
+      "image": "https://beiyiovo.github.io/assets/media/og/health-assistant.jpg",
+      "dateCreated": "2026-09",
+      "inLanguage": "zh-CN",
+      "keywords": ["STM32F103C8T6", "ESP32-C3", "MAX30102", "DS18B20", "MPU6050", "Android", "微信小程序"],
+      "author": { "@type": "Person", "name": "赖振雄", "url": "https://beiyiovo.github.io/" },
+      "hasPart": [
+        { "@type": "SoftwareSourceCode", "name": "stm32-health-monitor", "codeRepository": "https://github.com/Beiyiovo/stm32-health-monitor" },
+        { "@type": "SoftwareSourceCode", "name": "health-helper-miniprogram", "codeRepository": "https://github.com/Beiyiovo/health-helper-miniprogram" },
+        { "@type": "SoftwareSourceCode", "name": "stm32-serial-flash", "codeRepository": "https://github.com/Beiyiovo/stm32-serial-flash" }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
+
+<a class="skip-link" href="#main" data-i18n data-en="Skip to content">跳到主要内容</a>
 
 <header class="nav">
   <div class="container nav-inner">
@@ -65,7 +101,7 @@ var _hmt = _hmt || [];
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="p-hero container">
     <p class="crumb"><a href="../index.html" data-i18n data-en="Home">首页</a> / <a href="../index.html#projects" data-i18n data-en="Projects">项目</a> / <span data-i18n data-en="Health monitor">健康监测终端</span></p>
     <h1 data-i18n data-en="Four-parameter Health Monitor + WeChat Mini Program">四参数生理监测终端 + 微信小程序</h1>
@@ -375,9 +411,9 @@ var _hmt = _hmt || [];
 
 <script src="../assets/vendor/gsap/gsap.min.js?v=25"></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js?v=25"></script>
-<script src="../assets/js/app.js?v=26"></script>
+<script src="../assets/js/app.js?v=27"></script>
 <script src="../assets/js/flow-anim.js?v=25"></script>
-<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/analytics.js?v=26"></script>
 <script src="../assets/js/sw-register.js?v=6"></script>
 </body>
 </html>

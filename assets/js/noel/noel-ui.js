@@ -205,10 +205,15 @@
 
   /* ---------- snow ---------- */
   var SNOW = [0.55, 1, 0], snowIdx = 0;
-  S.snowLevel = SNOW[0];
+  function syncSnow() {
+    S.snowLevel = SNOW[snowIdx];
+    el.snowLabel.textContent = T.snow[snowIdx];
+    el.btnSnow.setAttribute('aria-pressed', snowIdx === 2 ? 'false' : 'true');
+  }
+  syncSnow();
   el.btnSnow.addEventListener('click', function () {
     snowIdx = (snowIdx + 1) % SNOW.length;
-    el.snowLabel.textContent = T.snow[snowIdx];
+    syncSnow();
   });
 
   /* ---------- buttons ---------- */
@@ -232,7 +237,7 @@
   audio.loop = true;
   audio.volume = 0.5;
   audio.preload = 'auto';
-  var armed = false, musicState = 0, musicBusy = false;
+  var armed = false, musicState = 0, musicBusy = false, decided = false;
 
   function armMusic() {
     if (armed) return;
@@ -294,8 +299,9 @@
     if (d.hidden) audio.pause();
     else audio.play().catch(function () {});
   });
-  /* 音乐不等 load：门是「点一下再开始」，先把 src 挂上让浏览器后台缓冲 */
-  if (!STATIC) setTimeout(armMusic, 300);
+  /* 音乐不等 load：门是「点一下再开始」，先把 src 挂上让浏览器后台缓冲。
+     300 毫秒内就点了「静音开始」的话，decided 已经置位，别再白下 3.3 MB。 */
+  if (!STATIC) setTimeout(function () { if (!decided) armMusic(); }, 300);
 
   /* ---------- pointer ---------- */
   var drag = null;
@@ -347,6 +353,7 @@
   function start(withMusic) {
     if (!gated) return;
     gated = false;
+    decided = true;
     d.body.classList.remove('is-gated');
     S.t = 0;
     N.sparks.length = 0;

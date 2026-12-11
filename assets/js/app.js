@@ -154,7 +154,9 @@
         var dur = 1400;
         var t0 = performance.now();
         function step(t) {
-          var p = Math.min(1, (t - t0) / dur);
+          /* rAF 的时间戳是这一帧开始的时刻，可能比 IO 回调里取的 performance.now() 还早，
+             p 会是个小负数，end * (1 - (1-p)^3) 跟着变负，toFixed(0) 就打出 "-0"。 */
+          var p = Math.min(1, Math.max(0, (t - t0) / dur));
           var v = end * (1 - Math.pow(1 - p, 3));
           el.textContent = v.toFixed(dec);
           if (p < 1) requestAnimationFrame(step);
@@ -234,17 +236,31 @@
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2000);
   }
   function legacyCopy(text) {
+    var prev = d.activeElement;
     var ta = d.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
+    /* iOS Safari 不给视口外的元素做选中，top:-1000px 会直接复制失败；
+       留在视口里但透明、光标不响应即可。select() 在 iOS 上也不够，
+       必须再补一次 setSelectionRange。 */
     ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
     ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
     d.body.appendChild(ta);
+    ta.focus();
     ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
     var ok = false;
     try { ok = d.execCommand('copy'); } catch (e) { ok = false; }
     d.body.removeChild(ta);
+    /* 焦点被临时文本框抢走了，键盘用户不能因此丢掉原来的位置 */
+    if (prev && prev.focus) { try { prev.focus(); } catch (e) {} }
     return ok;
   }
 

@@ -84,12 +84,21 @@
     p.then(function () { finish(true); }, function () { finish(false); });
   });
 
-  /* 页面切到后台时暂停，回来时恢复 —— 避免离开标签页还在响 */
+  /* 页面切到后台时暂停，回来时恢复 —— 避免离开标签页还在响。
+     恢复被拒（浏览器策略、元素已坏）时按钮要如实灭掉，不能亮着装还在播。 */
   document.addEventListener('visibilitychange', function () {
     if (!playing) return;
     if (document.hidden) audio.pause();
-    else audio.play().catch(function () {});
+    else audio.play().catch(function () { playing = false; sync(); });
   });
+
+  /* 切语言时按钮的 aria-label 要跟着换。链式保留前一个钩子 —— app.js 只认一个
+     __onLangChange，新脚本直接赋值会把前面注册的悄悄吞掉。 */
+  var prevOnLang = window.__onLangChange;
+  window.__onLangChange = function (l) {
+    if (prevOnLang) { try { prevOnLang(l); } catch (e) {} }
+    sync();
+  };
 
   /* 等首屏下完再开始缓冲音乐，不跟图片抢带宽 */
   if (location.search.indexOf('static=1') === -1) {

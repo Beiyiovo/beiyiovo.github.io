@@ -11,14 +11,17 @@
 <meta property="og:site_name" content="Zhenxiong Lai · 赖振雄">
 <meta property="og:title" content="NOËL · 一棵圣诞树的绘制过程">
 <meta property="og:description" content="五个阶段、27.5 秒，Canvas 2D 现场画完一棵圣诞树。">
-<meta property="og:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<meta property="og:image" content="https://beiyiovo.github.io/assets/media/og/christmas-tree.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NOËL 页面的终幕：点亮的圣诞树、树下四件礼物，左侧写着「圣诞快乐」">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og.jpg">
+<meta name="twitter:image" content="https://beiyiovo.github.io/assets/media/og/christmas-tree.jpg">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#03050a">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-sc-vf.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/cascadia-code.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/noel.css?v=3">
+<link rel="stylesheet" href="../assets/css/noel.css?v=4">
 <script>try{var l=localStorage.getItem('site-lang');if(l){document.documentElement.dataset.lang=l;}}catch(e){}</script>
 <link rel="preconnect" href="https://hm.baidu.com" crossorigin>
 <script>
@@ -37,8 +40,24 @@ var _hmt = _hmt || [];
   else window.addEventListener('load', function () { setTimeout(inject, 0); });
 })();
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "name": "NOËL · 一棵圣诞树的绘制过程",
+  "url": "https://beiyiovo.github.io/projects/christmas-tree.html",
+  "description": "Canvas 2D 现场绘制一棵圣诞树：五个阶段、27.5 秒，从一笔成形到星光加冕。可拖动旋转、点树身挂装饰、点星星许愿。",
+  "image": "https://beiyiovo.github.io/assets/media/og/christmas-tree.jpg",
+  "dateCreated": "2026-12-08",
+  "inLanguage": "zh-CN",
+  "keywords": ["Canvas 2D", "JavaScript", "交互动画"],
+  "author": { "@type": "Person", "name": "赖振雄", "url": "https://beiyiovo.github.io/" }
+}
+</script>
 </head>
 <body>
+
+<a class="skip-link" href="#main" data-i18n data-en="Skip to content">跳到主要内容</a>
 
 <div class="sky" aria-hidden="true">
   <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
@@ -71,16 +90,17 @@ var _hmt = _hmt || [];
   </div>
 </header>
 
-<main class="editorial">
+<main id="main" class="editorial">
+  <h1 class="vh" data-i18n data-en="NOËL — how a Christmas tree gets drawn">NOËL · 一棵圣诞树的绘制过程</h1>
   <section class="view stage-view" id="stageView">
     <p class="stage-index" style="--i:0"><b id="stageNum">01</b><i></i><small>/ 05</small></p>
-    <h1 class="stage-title" id="stageTitle" style="--i:1">一笔成形</h1>
+    <h2 class="stage-title" id="stageTitle" style="--i:1">一笔成形</h2>
     <p class="stage-en" id="stageEn" style="--i:2">One Stroke</p>
     <p class="stage-desc" id="stageDesc" style="--i:3">一支金色的笔从树根出发，一口气盘旋而上，先画出树的骨架。</p>
   </section>
   <section class="view finale-view is-hidden" id="finaleView">
     <p class="eyebrow">NOËL · <span id="yearLabel">2026</span></p>
-    <h1 class="finale-title" data-i18n data-en="Merry Christmas">圣诞快乐</h1>
+    <h2 class="finale-title" data-i18n data-en="Merry Christmas">圣诞快乐</h2>
     <i class="rule"></i>
     <p class="finale-text" data-i18n data-en="One tree, from the first stroke to the star on top, in 27.5 seconds.">一棵圣诞树，从一笔到点亮，27.5 秒。</p>
     <p class="spec" id="specLine"></p>
@@ -130,9 +150,9 @@ var _hmt = _hmt || [];
   </div>
 </div>
 
-<script src="../assets/js/noel/noel-scene.js?v=8"></script>
-<script src="../assets/js/noel/noel-ui.js?v=6"></script>
-<script src="../assets/js/analytics.js?v=25"></script>
+<script src="../assets/js/noel/noel-scene.js?v=9"></script>
+<script src="../assets/js/noel/noel-ui.js?v=7"></script>
+<script src="../assets/js/analytics.js?v=26"></script>
 <script src="../assets/js/sw-register.js?v=6"></script>
 </body>
 </html>

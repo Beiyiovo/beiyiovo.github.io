@@ -265,9 +265,18 @@
 
   /* ---------- sprites ---------- */
   const spr = { lights: [], orns: [], glow: null, star: null, white: null, soft: null };
-  function makeGlow(c, core = 0.8) {
-    const s = 64, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
+  /* 换主题的 1.3 秒里每帧都要重画这十几个精灵。原来每帧新建 canvas，
+     一次换色就是九百多张画布的垃圾，中间必有一次 GC 卡顿。尺寸是固定的，
+     所以直接复用同一批画布重画 —— 粒子里存的是画布引用，会跟着主题一起变色，
+     比留下一串旧色火花更一致。 */
+  function sprite(cv, s) {
+    if (!cv) cv = document.createElement('canvas');
+    if (cv.width !== s || cv.height !== s) cv.width = cv.height = s;
+    else cv.getContext('2d').clearRect(0, 0, s, s);
+    return cv;
+  }
+  function makeGlow(c, core = 0.8, cv) {
+    const s = 64; cv = sprite(cv, s);
     const g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     gr.addColorStop(0, rgb(mix3(c, [255, 255, 255], core), 1));
     gr.addColorStop(0.16, rgb(mix3(c, [255, 255, 255], 0.35), 0.85));
@@ -276,9 +285,8 @@
     g.fillStyle = gr; g.fillRect(0, 0, s, s);
     return cv;
   }
-  function makeOrn(c) {
-    const s = 96, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
+  function makeOrn(c, cv) {
+    const s = 96; cv = sprite(cv, s);
     const g = cv.getContext('2d'), cx = s / 2, cy = s / 2, r = s * 0.42;
     let gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.05, cx, cy, r);
     gr.addColorStop(0, rgb(mix3(c, [255, 255, 255], 0.72)));
@@ -296,9 +304,8 @@
     return cv;
   }
   /* 金铃铛：钟形铃身 + 铃口 + 铃舌 + 顶上一个小蝴蝶结 */
-  function makeBell(c) {
-    const s = 128, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
+  function makeBell(c, cv) {
+    const s = 128; cv = sprite(cv, s);
     const g = cv.getContext('2d'), cx = s / 2, top = s * 0.20, bot = s * 0.74, w = s * 0.30;
     const body = new Path2D();
     body.moveTo(cx - w * 0.30, top);
@@ -324,9 +331,8 @@
     return cv;
   }
   /* 蝴蝶结：两个环 + 两条飘带 + 中间的结 */
-  function makeBow(c) {
-    const s = 96, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
+  function makeBow(c, cv) {
+    const s = 96; cv = sprite(cv, s);
     const g = cv.getContext('2d'), cx = s / 2, cy = s * 0.42;
     g.fillStyle = rgb(mix3(c, [0, 0, 0], 0.3));
     g.beginPath(); g.moveTo(cx - s * 0.03, cy); g.lineTo(cx - s * 0.17, cy + s * 0.38); g.lineTo(cx - s * 0.04, cy + s * 0.33); g.closePath(); g.fill();
@@ -341,9 +347,8 @@
     return cv;
   }
   /* 雪花：六臂，每臂两对侧枝 */
-  function makeFlake(c) {
-    const s = 96, cv = document.createElement('canvas');
-    cv.width = cv.height = s;
+  function makeFlake(c, cv) {
+    const s = 96; cv = sprite(cv, s);
     const g = cv.getContext('2d'), cx = s / 2, cy = s / 2, R = s * 0.42;
     g.strokeStyle = rgb(c, 0.95); g.lineWidth = s * 0.036; g.lineCap = 'round';
     for (let k = 0; k < 6; k++) {
@@ -362,13 +367,13 @@
     return cv;
   }
   function refreshSprites() {
-    spr.lights = P.lights.map(c => makeGlow(c));
-    spr.orns = P.orns.map(c => makeOrn(c));
-    spr.glow = makeGlow(P.glow);
-    spr.star = makeGlow(P.star, 0.9);
-    spr.bell = makeBell(P.bell);
-    spr.bow = makeBow(P.bow);
-    spr.flake = makeFlake(P.flake);
+    spr.lights = P.lights.map((c, i) => makeGlow(c, 0.8, spr.lights[i]));
+    spr.orns = P.orns.map((c, i) => makeOrn(c, spr.orns[i]));
+    spr.glow = makeGlow(P.glow, 0.8, spr.glow);
+    spr.star = makeGlow(P.star, 0.9, spr.star);
+    spr.bell = makeBell(P.bell, spr.bell);
+    spr.bow = makeBow(P.bow, spr.bow);
+    spr.flake = makeFlake(P.flake, spr.flake);
     if (!spr.white) {
       spr.white = makeGlow([255, 250, 240], 1);
       const s = 32, cv = document.createElement('canvas');
@@ -383,7 +388,7 @@
 
   /* ---------- scene state & projection ---------- */
   let stage = null, bg = null, sctx = null, bctx = null, preview = false;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
   const S = {
     t: 0, time: 0, paused: false,
     autoYaw: 0, userYaw: 0, yawVel: 0, yaw: 0, pitch: 0.12, pitchT: 0.12,
@@ -391,6 +396,7 @@
     theme: 'gold', mix: 1, snowLevel: 1, starPulse: 0, ign: 0, ignited: false, dragging: false,
   };
   let W = 0, H = 0, DPR = 1, cx = 0, baseY = 0, TH = 0, TR = 0, F = 1;
+  const MAX_PX = 3840 * 2160;
   let cY = 1, sY = 0, cP = 1, sP = 0;
   let oX = 0, oY = 0, oZ = 0, oS = 1;
 
@@ -402,6 +408,9 @@
       W = window.innerWidth; H = window.innerHeight;
     }
     DPR = Math.min(window.devicePixelRatio || 1, preview ? 1.5 : 2);
+    /* 5K / 超宽屏上按 DPR 2 铺满，单张画布就要五六十 MB 显存，每帧清一次也贵。
+       把总像素封在 4K 以内，超了就等比降 DPR —— 树是粒子和线条，降到 1.5 看不出差别。 */
+    if (W * H * DPR * DPR > MAX_PX) DPR = Math.max(1, Math.sqrt(MAX_PX / (W * H)));
     const wide = !preview && W >= 900 && W / H > 1.25;
     if (wide) {
       /* 树高收到 0.69H：树顶星星要留出上方空间，点亮时聚成的雪花才不会被视口上沿切掉 */

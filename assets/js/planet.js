@@ -12,23 +12,31 @@
   var SELF = (document.currentScript && document.currentScript.src) || location.href;
   function url(p) { return new URL(p, SELF).href; }
 
-  var mods = null;
-  var ready = Promise.all([
-    import('three'),
-    import(url('../vendor/three/addons/postprocessing/EffectComposer.js')),
-    import(url('../vendor/three/addons/postprocessing/RenderPass.js')),
-    import(url('../vendor/three/addons/postprocessing/UnrealBloomPass.js')),
-    import(url('../vendor/three/addons/postprocessing/OutputPass.js'))
-  ]).then(function (r) {
-    mods = {
-      THREE: r[0],
-      EffectComposer: r[1].EffectComposer,
-      RenderPass: r[2].RenderPass,
-      UnrealBloomPass: r[3].UnrealBloomPass,
-      OutputPass: r[4].OutputPass
-    };
-    return mods;
-  });
+  var mods = null, readyP = null;
+  /* 惰性：只有真的要建 3D 星球时才去 import。
+     减少动效或 ?static=1 下根本不会建，这时候 three.js 加后处理插件约 700 KB 是白下的；
+     而且没人接这个 Promise，import 失败会变成一条 unhandled rejection。 */
+  function ready() {
+    if (!readyP) {
+      readyP = Promise.all([
+        import('three'),
+        import(url('../vendor/three/addons/postprocessing/EffectComposer.js')),
+        import(url('../vendor/three/addons/postprocessing/RenderPass.js')),
+        import(url('../vendor/three/addons/postprocessing/UnrealBloomPass.js')),
+        import(url('../vendor/three/addons/postprocessing/OutputPass.js'))
+      ]).then(function (r) {
+        mods = {
+          THREE: r[0],
+          EffectComposer: r[1].EffectComposer,
+          RenderPass: r[2].RenderPass,
+          UnrealBloomPass: r[3].UnrealBloomPass,
+          OutputPass: r[4].OutputPass
+        };
+        return mods;
+      });
+    }
+    return readyP;
+  }
 
   /* ---------- 共享 GLSL 噪声库 ---------- */
   var NOISE = [
@@ -522,7 +530,7 @@
     var mode = EARTH ? 'earth' : 'blue';
     /* 地球贴图就绪前 mix 保持 0（继续显示蓝星），避免 uMix=1 且贴图未到时着色器输出纯黑球 */
     var mix = 0, mixTarget = 0;
-    var earthLoading = false, earthReady = false;
+    var earthLoading = false, earthReady = false, earthTimer = 0;
     var lastNow = 0;
 
     function coreWrap() { return document.getElementById('coreWrap'); }
@@ -533,23 +541,45 @@
     function setBtn() {
       var b = document.querySelector('.star-mode');
       if (!b) return;
+      var s = b.querySelector('span');
+      /* 五张贴图都试过了却一张都没成：按钮如实说明，而不是让人点了看它空转 */
+      if (earthDone >= EARTH_TEX.length && !earthReady) {
+        b.setAttribute('aria-disabled', 'true');
+        b.disabled = true;
+        b.removeAttribute('busy');
+        if (s) {
+          s.setAttribute('data-en', 'EARTH TEXTURES UNAVAILABLE');
+          s.setAttribute('data-zh', '地球贴图加载失败');
+          s.textContent = document.documentElement.dataset.lang === 'en' ? 'EARTH TEXTURES UNAVAILABLE' : '地球贴图加载失败';
+        }
+        return;
+      }
       b.setAttribute('aria-pressed', mode === 'earth' ? 'true' : 'false');
       if (!earthLoading) b.removeAttribute('busy');
-      var s = b.querySelector('span');
       if (s) {
         var en = mode === 'earth' ? 'STAR MODE' : 'EARTH MODE';
         var zh = mode === 'earth' ? '恒星模式' : '地球模式';
+        /* data-zh 也要跟着改：app.js 初始化时把 data-zh 快照成了「地球模式」，
+           不更新的话切回中文会显示一个和实际相反的标签 */
         s.setAttribute('data-en', en);
+        s.setAttribute('data-zh', zh);
         s.textContent = document.documentElement.dataset.lang === 'en' ? en : zh;
       }
     }
     function applyMode(m) {
+      /* 地球贴图还没到位时点了不算数：只把加载叫起来，mode 和标签都不动。
+         原来的写法会把 mode 直接改成 'earth'、标签翻成「恒星模式」，星球却永远不变。 */
+      if (m === 'earth' && !earthReady) {
+        wantEarth = true;
+        if (!earthLoading) loadEarth();
+        return;
+      }
+      wantEarth = false;
       mode = m;
-      mixTarget = (m === 'earth' && earthReady) ? 1 : 0;
+      mixTarget = m === 'earth' ? 1 : 0;
       var w = coreWrap();
       if (w) w.classList.toggle('earth-mode', m === 'earth');
       setBtn();
-      if (m === 'earth' && !earthReady && !earthLoading) loadEarth();
     }
 
     /* 地球贴图分批到位：白天图一到就能切，其余四张随后补齐。
@@ -563,6 +593,8 @@
       { key: 'uClouds', name: 'earth_clouds', srgb: false, slot: 3 }
     ];
     var earthDone = 0;
+    var wantEarth = false;
+    var earthGaveUp = false;
 
     function setHint(text) {
       var el = document.querySelector('.earth-hint');
@@ -570,7 +602,7 @@
     }
 
     function loadEarth(silent) {
-      if (earthLoading || earthDone >= EARTH_TEX.length) return;
+      if (earthLoading || earthGaveUp || earthDone >= EARTH_TEX.length) return;
       earthLoading = true;
       /* 静默预加载（后台）时不显示加载提示，按钮也不进 busy 态 */
       if (!silent) {
@@ -579,6 +611,17 @@
         if (btn) btn.setAttribute('busy', '1');
       }
       var base = 'assets/media/cosmos/';
+      /* TextureLoader 没有超时：贴图卡在连接中时既不 onLoad 也不 onError，
+         按钮会一直顶着 busy 转圈。给它一个上限，到点按「加载失败」处理。 */
+      clearTimeout(earthTimer);
+      earthTimer = setTimeout(function () {
+        if (earthReady) return;
+        earthGaveUp = true;
+        earthLoading = false;
+        wantEarth = false;
+        hint(false);
+        setBtn();
+      }, 20000);
 
       EARTH_TEX.forEach(function (spec) {
         /* 注意：three.js 的 TextureLoader.load() 只调用第二个参数回调，
@@ -592,11 +635,11 @@
           } else {
             /* 白天贴图到位 = 可以切到地球了 */
             earthReady = true;
+            clearTimeout(earthTimer);
             uSphere.uEarthReady.value = 1;
             earthLoading = false;
             hint(false);
-            if (mode === 'earth') mixTarget = 1;
-            setBtn();
+            if (wantEarth) applyMode('earth'); else setBtn();
           }
           if (earthDone < EARTH_TEX.length) {
             setHint('LOADING EARTH ' + earthDone + '/' + EARTH_TEX.length);
@@ -606,6 +649,7 @@
           earthDone++;
           if (earthDone >= EARTH_TEX.length) {
             earthLoading = false;
+            wantEarth = false;
             hint(false);
             setBtn();
           }
@@ -722,20 +766,21 @@
       setQuality: setQuality,
       isDragging: function () { return dragging; },
       setMode: applyMode,
-      getMode: function () { return mode; }
+      getMode: function () { return mode; },
+      syncBtn: setBtn
     };
   }
 
   /* ---------- 对外接口 ---------- */
   window.Planet3D = {
     create: function (canvas) {
-      return ready.then(function (M) {
+      return ready().then(function (M) {
         var p = build(canvas, M);
         if (!p) throw new Error('webgl2 unavailable');
         return p;
       });
     },
-    whenReady: function () { return ready; }
+    whenReady: function () { return ready(); }
   };
 
   /* 模式按钮：独立绑定，不依赖渲染器是否创建 */
@@ -749,6 +794,14 @@
       if (!p) return;
       p.setMode(p.getMode() === 'earth' ? 'blue' : 'earth');
     });
+    /* 切语言时把按钮文案重刷一遍。链式保留前一个钩子 —— app.js 只认一个 __onLangChange，
+       新脚本直接赋值会把前面注册的悄悄吞掉。 */
+    var prev = window.__onLangChange;
+    window.__onLangChange = function (l) {
+      if (prev) { try { prev(l); } catch (e) {} }
+      var p = window.__planet;
+      if (p && p.syncBtn) p.syncBtn();
+    };
   })();
 
   window.__planetToggleMode = function () {

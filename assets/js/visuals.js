@@ -24,12 +24,13 @@
 
     var ctx = cv.getContext('2d');
     var mq = window.matchMedia('(max-width: 900px)');
-    var W = 0, H = 0;
+    var W = 0, H = 0, sized = false;
     var pts = [];         // 样条采样点
     var nodeAt = [];      // 每个节点在采样中的索引
     var nodePos = [];     // 每个节点的画布坐标
     var nodeT = [];       // 归一化进度
     var stars = [];
+    var starCount = 0;
     var bg = d.createElement('canvas');
     var bgc = bg.getContext('2d');
     /* 已点亮路径单独缓存：进度不变时不必每帧重描两条 600+ 点的曲线 */
@@ -44,6 +45,22 @@
 
     var COMETS = 4;
     var comets = [];
+
+    /* 星场和彗星只生成一次，坐标按 0..1 存；resize 只做像素换算。
+       原来每次 layout 都重新洗牌，拖一下窗口满屏星星就换一批。 */
+    var STAR_POOL = 1600;
+    for (var si = 0; si < STAR_POOL; si++) {
+      stars.push({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 1.1 + 0.25,
+        a: Math.random() * 0.45 + 0.1,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.4 + Math.random() * 1.4
+      });
+    }
+    for (var ci = 0; ci < COMETS; ci++) {
+      comets.push({ p: Math.random(), speed: 0.000045 + Math.random() * 0.00005, len: 26 + Math.random() * 18 });
+    }
 
     function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -70,7 +87,8 @@
     function layout() {
       var r = stage.getBoundingClientRect();
       W = r.width; H = r.height;
-      if (!W || !H) return;
+      sized = !!(W && H);
+      if (!sized) return;
       cv.width = Math.round(W * DPR);
       cv.height = Math.round(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -91,19 +109,8 @@
       nodeAt = nodePos.map(function (_, i) { return i * 110; });
       nodeT = nodeAt.map(function (idx) { return idx / (pts.length - 1); });
 
-      // 星场
-      stars = [];
-      var count = Math.round(W * H / 5200);
-      for (var i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: Math.random() * 1.1 + 0.25,
-          a: Math.random() * 0.45 + 0.1,
-          ph: Math.random() * Math.PI * 2,
-          sp: 0.4 + Math.random() * 1.4
-        });
-      }
+      // 星场：只取池子里的前 starCount 颗，池子本身不重新洗牌
+      starCount = Math.min(STAR_POOL, Math.round(W * H / 5200));
 
       // 背景缓存
       bg.width = Math.round(W * DPR);
@@ -118,12 +125,13 @@
       g2.addColorStop(0, 'rgba(80,90,220,0.14)');
       g2.addColorStop(1, 'rgba(80,90,220,0)');
       bgc.fillStyle = g2; bgc.fillRect(0, 0, W, H);
-      stars.forEach(function (s) {
+      for (var si2 = 0; si2 < starCount; si2++) {
+        var s0 = stars[si2];
         bgc.beginPath();
-        bgc.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        bgc.fillStyle = 'rgba(220,240,255,' + (s.a * 0.7).toFixed(3) + ')';
+        bgc.arc(s0.x * W, s0.y * H, s0.r, 0, Math.PI * 2);
+        bgc.fillStyle = 'rgba(220,240,255,' + (s0.a * 0.7).toFixed(3) + ')';
         bgc.fill();
-      });
+      }
 
       // 完整路径的暗底（不随进度变化，直接并进背景缓存）
       bgc.beginPath();
@@ -147,11 +155,6 @@
         };
         return { on: mk(0.42), off: mk(0.22) };
       });
-
-      comets = [];
-      for (var c = 0; c < COMETS; c++) {
-        comets.push({ p: Math.random(), speed: 0.000045 + Math.random() * 0.00005, len: 26 + Math.random() * 18 });
-      }
     }
 
     function pointAt(t) {
@@ -285,7 +288,9 @@
     }
 
     function frame(time) {
-      if (!visible) { raf = 0; return; }
+      /* 舞台还没尺寸（祖先 display:none、字体没到位等）时 layout 会直接返回，
+         这时 pts 是空的，drawPath 会在 pts[0].x 上抛错，raf 也就再没人续 —— 画布永久空白。 */
+      if (!visible || !sized) { raf = 0; return; }
       if (animated) scrollProgress();
       var dt = Math.min(48, time - (last || time));
       last = time;
@@ -299,11 +304,11 @@
 
       // 星点微闪
       if (animated) {
-        for (var i = 0; i < stars.length; i += 5) {
+        for (var i = 0; i < starCount; i += 5) {
           var s = stars[i];
           var a = s.a * (0.5 + 0.5 * Math.sin(time * 0.001 * s.sp + s.ph));
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(220,240,255,' + a.toFixed(3) + ')';
           ctx.fill();
         }
@@ -414,7 +419,13 @@
       if (!animated) { progress = 1; target = 1; }
     }
 
-    window.__onLangChange = function () { renderReader(activeIndex); };
+    /* 链式保留前一个钩子 —— app.js 只认一个 __onLangChange，新脚本直接赋值会把
+       前面注册的悄悄吞掉（首页上 planet.js 的模式按钮文案就是这样被吞掉的）。 */
+    var prevOnLang = window.__onLangChange;
+    window.__onLangChange = function (l) {
+      if (prevOnLang) { try { prevOnLang(l); } catch (e) {} }
+      renderReader(activeIndex);
+    };
 
     function boot() {
       if (mq.matches) {
@@ -426,6 +437,7 @@
         return;
       }
       layout();
+      if (!sized) return;
       if (!animated) {
         progress = 1; target = 1;
         visible = true;
@@ -453,6 +465,16 @@
       clearTimeout(boot._t);
       boot._t = setTimeout(boot, 160);
     });
+
+    /* 舞台从 display:none 变成有尺寸时不会触发 window.resize，
+       所以另外盯一下舞台自己的尺寸：尺寸一到就补一次 boot，把死掉的画布救回来。 */
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        if (sized) return;
+        clearTimeout(boot._r);
+        boot._r = setTimeout(boot, 160);
+      }).observe(stage);
+    }
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {

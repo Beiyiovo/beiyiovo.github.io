@@ -96,17 +96,20 @@
     ref: D.referrer || '(none)'
   });
 
-  /* ---------- 停留时长（离开时上报一次） ---------- */
-  var t0 = Date.now(), left = false;
+  /* ---------- 停留时长（每次离开时上报一次） ----------
+     原来用 left 锁死成只报一次：切过一次标签页之后，再回到本页读的那段时间
+     就再也报不上去了。现在每次隐藏都报、回到可见就重新起表。 */
+  var t0 = Date.now();
   function dwell() {
-    if (left) return;
-    left = true;
     var sec = Math.round((Date.now() - t0) / 1000);
-    if (sec >= 1) send('dwell', { sec: sec, scroll: maxScroll });
+    t0 = Date.now();
+    if (sec < 1) return;
+    send('dwell', { sec: sec, scroll: maxScroll });
   }
   W.addEventListener('pagehide', dwell);
   D.addEventListener('visibilitychange', function () {
     if (D.visibilityState === 'hidden') dwell();
+    else t0 = Date.now();
   });
 
   /* ---------- 滚动深度 ---------- */

@@ -328,6 +328,7 @@
   var vLink = viewer && viewer.querySelector('.dome-viewer-link');
   var vClose = viewer && viewer.querySelector('.dome-viewer-close');
   var lastFocus = null;
+  var openedItem = null;
 
   function lang() { return document.documentElement.dataset.lang === 'en' ? 'en' : 'zh'; }
 
@@ -336,16 +337,19 @@
     var proj = PROJECTS[item.getAttribute('data-proj')];
     if (!proj) return;
     lastFocus = item;
+    openedItem = item;
     var full = item.getAttribute('data-src');
     /* 先用瓦片上的缩略图顶上（原图有 200KB+，慢网下要等几秒），
-       原图在后台加载，完成后再换上去 —— 点击后立刻有画面，不会空着。 */
+       原图在后台加载，完成后再换上去 —— 点击后立刻有画面，不会空着。
+       onload 里必须核对是不是同一张：连点两张瓦片时，先点的那张原图后到，
+       不核对就会把标题、标签已经换成第二张的放大层刷成第一张的图。 */
     var tileImg = item.querySelector('img');
     var thumb = tileImg && (tileImg.getAttribute('src') || tileImg.getAttribute('data-src'));
     if (thumb) vImg.src = thumb;
     if (full && full !== thumb) {
       var pre = new Image();
       pre.onload = function () {
-        if (viewer.classList.contains('is-open')) vImg.src = full;
+        if (openedItem === item && viewer.classList.contains('is-open')) vImg.src = full;
       };
       pre.src = full;
     }

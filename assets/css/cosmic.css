@@ -32,14 +32,6 @@ body.cosmic.cursor-ready * { cursor: none; }
 
 body.cosmic ::selection { background: rgba(255, 154, 90, 0.28); color: #fff; }
 
-.skip-link {
-  position: fixed; left: 18px; top: -70px; z-index: 400;
-  padding: 10px 18px; border-radius: 999px;
-  background: #ffd7b0; color: #120a08; font-size: 0.82rem; font-weight: 600;
-  transition: top 0.25s ease;
-}
-.skip-link:focus { top: 18px; }
-
 body.cosmic::before {
   background:
     radial-gradient(1100px 700px at 50% 30%, rgba(70, 90, 255, 0.10), transparent 68%),
@@ -790,6 +782,10 @@ body.cosmic.cursor-ready .cx-dot, body.cosmic.cursor-ready .cx-ring { opacity: 1
    ============================================================ */
 html.static body.cosmic .hero-title .line-in,
 html:not(.js) .hero-title .line-in { transform: none; }
+/* .rv 的初态是 opacity:0，只靠 JS 扫到视口才加 .in。脚本没跑起来（禁用、加载失败、
+   被扩展拦掉）时整页正文就全看不见了，视觉上等同白屏 —— 这里把降级情况直接放出来。 */
+html:not(.js) body.cosmic .rv,
+html.static body.cosmic .rv { opacity: 1; transform: none; }
 html.static body.cosmic .core-ring,
 html.static body.cosmic .ring-tilt::after,
 html.static body.cosmic .feed-track,

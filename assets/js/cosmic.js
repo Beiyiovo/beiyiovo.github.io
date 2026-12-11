@@ -836,27 +836,39 @@
   /* 3D 星球（three.js 异步加载，完成后再挂到首屏） */
   var planetCanvas = d.getElementById('planetCanvas');
   var planet = null;
-  if (planetCanvas && window.Planet3D && animated) {
-    window.Planet3D.create(planetCanvas).then(function (p) {
-      planet = p;
-      window.__planet = p;
-      coreWrap.classList.add('has-3d');
-      if ('ResizeObserver' in window) new ResizeObserver(function () { p.resize(); }).observe(planetCanvas);
-      p.resize();
-    }).catch(function () {
-      planetCanvas.style.display = 'none';
-    });
-  } else if (planetCanvas) {
-    planetCanvas.style.display = 'none';
+  var wantPlanet = !!(planetCanvas && window.Planet3D && animated);
+  /* 3D 星球建不起来（无 WebGL / 显卡被禁用 / 减少动效）时，模式按钮没有东西可切，
+     留着它只会让人点了一个永远没反应的按钮。 */
+  function dropPlanet() {
+    if (planetCanvas) planetCanvas.style.display = 'none';
+    var b = d.querySelector('.star-mode');
+    if (b) b.style.display = 'none';
   }
+  if (planetCanvas && !wantPlanet) dropPlanet();
 
   /* 启动 */
-  initGL();
   initStars();
   resizeStars();
   initOrbit();
   bindCoreBurst();
   requestAnimationFrame(frame);
+
+  /* 两个 WebGL 上下文都放到首帧画完之后再建：getContext 是同步的 GPU 调用，
+     在软件渲染或核显上单是星云这一个就能吃掉一秒多，放在首帧之前会把标题和正文一起压在后面。
+     frame() 里有 glOk 和 planet 的守卫，晚一帧建好只是背景晚一点亮，不影响任何交互。 */
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      initGL();
+      if (!wantPlanet) return;
+      window.Planet3D.create(planetCanvas).then(function (p) {
+        planet = p;
+        window.__planet = p;
+        coreWrap.classList.add('has-3d');
+        if ('ResizeObserver' in window) new ResizeObserver(function () { p.resize(); }).observe(planetCanvas);
+        p.resize();
+      }).catch(dropPlanet);
+    }, 0);
+  });
 
   /* 首次点火：从中心炸开 */
   if (animated) {

@@ -33,12 +33,14 @@
   var STUCK = 7;        // 连续多少次（每次 300ms）进度没动就降档
   var SLOW_WIN = 1.5;   // 判定「播不动」的观察窗口（秒）
   var SLOW_RATIO = 0.5; // 窗口内播不到真实时间的一半，同样算跟不上
+  var PLAY_GUARD = 20000; // play() 一直不 settle 的话，转圈最多转这么久
 
   var trigger = null;
   var current = null;
   var loaded = null;    // video 上现在挂着的 src
   var downgraded = false;
   var watchTimer = 0;
+  var playGuard = 0;
   var mode = 'auto';    // auto | hd | smooth
 
   var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -74,6 +76,11 @@
     if (frame) frame.classList.toggle('is-loading', on);
   }
 
+  /* 三档都播不了：转圈撤掉，换一句说明，别让人对着一个黑框猜发生了什么 */
+  function setFailed() {
+    if (frame) frame.classList.add('is-error');
+  }
+
   /* 把 src 挂到弹层的 video 上让它先缓冲。挂的是同一个 src 就不重设 ——
      重设会把进度打回 0，正在播的片子也会被掐掉。
      封面必须在 load() 之前挂上：Chrome 只在选完资源、还没有任何画面数据时画 poster，
@@ -90,24 +97,35 @@
   }
 
   /* 换到另一个 src，从同一时间点接着播。resume 为 false 时换完不自动接着放 ——
-     暂停着切画质不该把片子叫醒。 */
+     暂停着切画质不该把片子叫醒。
+     监听器记在 swapOnce 上：上一次换档的 loadedmetadata 如果一直没来（那个文件 404、
+     或者弹层已经关了），它会一直挂着，等下一次换档的 metadata 到了才触发，
+     把进度改成旧时间点，顺手把已经关掉的弹层叫醒播放。所以每次注册前先摘掉上一次的，
+     回调里再确认弹层还开着。 */
+  var swapOnce = null;
   function swap(src, at, resume) {
     loaded = src;
     video.src = src;
     video.load();
-    video.addEventListener('loadedmetadata', function once() {
-      video.removeEventListener('loadedmetadata', once);
+    if (swapOnce) { video.removeEventListener('loadedmetadata', swapOnce); swapOnce = null; }
+    var fn = function () {
+      video.removeEventListener('loadedmetadata', fn);
+      if (swapOnce === fn) swapOnce = null;
+      if (!current) return;
       try { video.currentTime = at; } catch (e) {}
       if (resume === false) return;
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
-    });
+    };
+    swapOnce = fn;
+    video.addEventListener('loadedmetadata', fn);
   }
 
-  /* 播不动就换低码率档，从同一时间点接着播 */
+  /* 播不动就换低码率档，从同一时间点接着播。
+     手动选了档位就不自动降档 —— 用户要的就是那一档。 */
   function downgrade() {
-    clearInterval(watchTimer);
     if (!current || downgraded || mode !== 'auto') return;
+    clearInterval(watchTimer);
     var low = lite(current);
     if (!low || loaded === low) return;
     downgraded = true;
@@ -119,6 +137,8 @@
      currentTime 每次都在变，只看「有没有动」是发现不了的。 */
   function watch() {
     clearInterval(watchTimer);
+    /* 手动选了档位就没有可降的余地了，看门狗跑着也只是白查 */
+    if (mode !== 'auto') return;
     var winT = -1, winWall = 0, stuck = 0;
     watchTimer = setInterval(function () {
       if (!current || video.paused) { winT = -1; stuck = 0; return; }
@@ -184,8 +204,13 @@
     else if (video.currentTime > 0.05) { try { video.currentTime = 0; } catch (e) {} }
 
     setLoading(true);
+    if (frame) frame.classList.remove('is-error');
+    /* play() 在弱网下可能一直挂着不 settle（Chrome 的已知行为），转圈就永远转下去。
+       给它一个上限，到点先把转圈撤掉。 */
+    clearTimeout(playGuard);
+    playGuard = setTimeout(function () { setLoading(false); }, PLAY_GUARD);
     var pr = video.play();
-    if (pr && pr.catch) pr.catch(function () { setLoading(false); });
+    if (pr && pr.catch) pr.catch(function () { clearTimeout(playGuard); setLoading(false); });
     watch();
     syncQ();
 
@@ -199,7 +224,11 @@
     modal.setAttribute('aria-hidden', 'true');
     d.body.classList.remove('vm-open');
     clearInterval(watchTimer);
+    clearTimeout(playGuard);
     setLoading(false);
+    if (frame) frame.classList.remove('is-error');
+    /* 换档的 loadedmetadata 可能还在路上：弹层关了就不该再让它把片子叫醒 */
+    if (swapOnce) { video.removeEventListener('loadedmetadata', swapOnce); swapOnce = null; }
     video.pause();
     current = null;
     if (trigger && trigger.focus) trigger.focus();
@@ -207,23 +236,27 @@
 
   /* 片子还在缓冲的时候给个转圈；开始播、暂停都收掉 */
   video.addEventListener('waiting', function () { setLoading(true); });
-  video.addEventListener('playing', function () { setLoading(false); });
-  video.addEventListener('pause', function () { setLoading(false); });
+  video.addEventListener('playing', function () { clearTimeout(playGuard); setLoading(false); });
+  video.addEventListener('pause', function () { clearTimeout(playGuard); setLoading(false); });
 
   /* 这个文件播不了就换一档：AV1 档挂了退到 H.264 低码率档，并记住这台机器解不动 AV1；
      其它档（原画质）挂了退到当前能拿到的最低码率档。 */
   video.addEventListener('error', function () {
+    clearTimeout(playGuard);
     setLoading(false);
     if (!current) return;
     var failed = loaded;
     if (failed === current.getAttribute('data-src-av1')) {
       av1 = false;
       var h264 = current.getAttribute('data-src-lite');
-      if (h264 && failed !== h264) swap(h264, 0);
+      if (h264 && failed !== h264) { swap(h264, 0); return; }
+      setFailed();
       return;
     }
     var low = lite(current);
-    if (!low || failed === low) return;
+    if (!low || failed === low) { setFailed(); return; }
+    /* 原画质档挂了退到低码率档：实际档位已经变了，「高清」按钮还按着就是在骗人 */
+    if (mode === 'hd') { mode = 'smooth'; syncQ(); }
     swap(low, 0);
   });
 

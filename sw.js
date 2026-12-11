@@ -88,26 +88,27 @@ self.addEventListener('activate', function (e) {
 /* 同一个文件换了 ?v=N 之后，把旧版本从缓存里删掉 */
 function pruneOldVersions(cache, url) {
   let u;
-  try { u = new URL(url); } catch (e) { return; }
-  if (!u.searchParams.has('v')) return;
-  cache.keys().then(function (keys) {
-    keys.forEach(function (k) {
+  try { u = new URL(url); } catch (e) { return Promise.resolve(); }
+  if (!u.searchParams.has('v')) return Promise.resolve();
+  return cache.keys().then(function (keys) {
+    return Promise.all(keys.map(function (k) {
       let ku;
-      try { ku = new URL(k.url); } catch (e) { return; }
-      if (ku.pathname !== u.pathname) return;
-      if (ku.searchParams.get('v') === u.searchParams.get('v')) return;
-      cache.delete(k);
-    });
+      try { ku = new URL(k.url); } catch (e) { return null; }
+      if (ku.pathname !== u.pathname) return null;
+      if (ku.searchParams.get('v') === u.searchParams.get('v')) return null;
+      return cache.delete(k);
+    }));
   });
 }
 
 function put(req, res) {
   if (!res || res.status !== 200 || res.type === 'opaque') return res;
   const copy = res.clone();
+  /* 写缓存失败（配额满了、无痕模式、body 已被读过）不该冒到控制台，
+     也不该影响这一次响应 —— 缓存只是加速，不是这条链路上的必要步骤。 */
   caches.open(CACHE).then(function (c) {
-    c.put(req, copy);
-    pruneOldVersions(c, req.url);
-  });
+    return c.put(req, copy).then(function () { return pruneOldVersions(c, req.url); });
+  }).catch(function () {});
   return res;
 }
 
@@ -117,6 +118,35 @@ function freshEnough(res) {
   if (!date) return false;
   const t = Date.parse(date);
   return !isNaN(t) && (Date.now() - t) < REVALIDATE_AFTER;
+}
+
+/* 离线兜底页：网络和缓存都拿不到这一页时给出它。
+   不引用任何外部资源（此时网络本来就不通），样式全部内联。 */
+function offlinePage() {
+  const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>离线 · 赖振雄的作品集</title><style>' +
+    'html,body{margin:0;height:100%}' +
+    'body{display:grid;place-items:center;background:#05070c;color:#eef3fa;' +
+    'font:400 16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;' +
+    'padding:24px;text-align:center}' +
+    'h1{margin:0 0 6px;font-size:1.5rem;font-weight:600;letter-spacing:.02em}' +
+    'p{margin:0 0 4px;color:#9fb0c6}' +
+    '.en{color:#6b7d93;font-size:.86rem}' +
+    'button{margin-top:22px;padding:10px 22px;border:1px solid rgba(150,180,220,.3);border-radius:999px;' +
+    'background:transparent;color:#eef3fa;font:inherit;cursor:pointer}' +
+    'button:hover{border-color:#5fd8f5;color:#5fd8f5}' +
+    '</style></head><body><div>' +
+    '<h1>网络连接已断开</h1>' +
+    '<p>这一页还没有缓存过，所以现在打不开。</p>' +
+    '<p class="en">You are offline, and this page has not been cached yet.</p>' +
+    '<p class="en">Pages you have already opened are still available.</p>' +
+    '<button type="button" onclick="location.reload()">重试 · Retry</button>' +
+    '</div></body></html>';
+  return new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
 }
 
 self.addEventListener('fetch', function (e) {
@@ -147,28 +177,29 @@ self.addEventListener('fetch', function (e) {
        缓存键去掉查询串，避免带时间戳 / 分享参数的 URL 各存一份。
        网络超过 HTML_TIMEOUT 还没回来就先给缓存：纯网络优先遇到 GitHub Pages 抽风时，
        整页会一直卡住 —— 跨文档视图过渡期间浏览器显示的是上一页的截图，
-       新文档迟迟不到，看上去就是「点了没反应 / 进不去」。 */
+       新文档迟迟不到，看上去就是「点了没反应 / 进不去」。
+       网络和缓存都没有时给一张离线页：什么都不给的话这个 Promise 永远不 settle，
+       标签页会一直转圈，连浏览器自己的「无法访问此网站」都不会出现。 */
     const key = new Request(url.origin + url.pathname);
     e.respondWith(new Promise(function (resolve) {
       let settled = false;
       function take(res) {
-        if (settled || !res) return;
+        if (settled) return;
         settled = true;
         clearTimeout(timer);
-        resolve(res);
+        resolve(res || offlinePage());
       }
-      const timer = setTimeout(function () {
-        caches.match(key, { ignoreSearch: true }).then(take);
-      }, HTML_TIMEOUT);
+      function fromCache() {
+        caches.match(key, { ignoreSearch: true }).then(take, function () { take(null); });
+      }
+      const timer = setTimeout(fromCache, HTML_TIMEOUT);
       fetch(req).then(function (res) {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(key, copy); });
+          caches.open(CACHE).then(function (c) { return c.put(key, copy); }).catch(function () {});
         }
         take(res);
-      }).catch(function () {
-        caches.match(key, { ignoreSearch: true }).then(take);
-      });
+      }).catch(fromCache);
     }));
     return;
   }
@@ -194,21 +225,25 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-/* 预热：页面空闲后把资源缓存下来。已在缓存里的跳过，不重复下载。 */
+/* 预热：页面空闲后把资源缓存下来。已在缓存里的跳过，不重复下载。
+   用 waitUntil 把它算进 SW 的生命周期，否则浏览器随时可能在这个 Promise
+   落地之前把 SW 停掉，预热就只做了一半。 */
 self.addEventListener('message', function (e) {
   const data = e.data || {};
   if (data.type !== 'warm' || !Array.isArray(data.urls)) return;
-  caches.open(CACHE).then(function (c) {
-    return c.keys().then(function (keys) {
-      const have = {};
-      keys.forEach(function (k) { have[k.url] = 1; });
-      data.urls.forEach(function (u) {
-        let abs;
-        try { abs = new URL(u, self.location.origin).href; } catch (err) { return; }
-        if (have[abs]) return;
-        /* 用默认缓存策略：命中浏览器 HTTP 缓存时不会真的走网络 */
-        c.add(new Request(u)).catch(function () {});
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return c.keys().then(function (keys) {
+        const have = {};
+        keys.forEach(function (k) { have[k.url] = 1; });
+        return Promise.all(data.urls.map(function (u) {
+          let abs;
+          try { abs = new URL(u, self.location.origin).href; } catch (err) { return null; }
+          if (have[abs]) return null;
+          /* 用默认缓存策略：命中浏览器 HTTP 缓存时不会真的走网络 */
+          return c.add(new Request(u)).catch(function () {});
+        }));
       });
-    });
-  });
+    }).catch(function () {})
+  );
 });

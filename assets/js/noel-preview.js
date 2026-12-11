@@ -17,7 +17,8 @@
   if (!cv || !window.NOEL) return;
 
   var N = window.NOEL;
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = false;
+  try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var raf = 0, last = 0, onScreen = true;
 
   N.mount({ stage: cv, preview: true });
