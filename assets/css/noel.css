@@ -330,8 +330,11 @@ body.photo .restore { opacity: 0.6; pointer-events: auto; }
 body.photo .restore:hover { opacity: 1; }
 
 /* ---------- 开始门：点一下，动画和音乐一起起 ---------- */
+/* 门只挡画布、步骤条、底部工具条（步骤条 / 工具条同为 9，但在门前面，按 DOM
+   顺序仍被盖住）。z-index 必须低于顶栏(10)和「显示界面」(12)：压到 30 的话，
+   门开着的那几秒里左上角返回链接和右上角语言 / 音乐 / 纯净模式全都点不动。 */
 .gate {
-  position: fixed; inset: 0; z-index: 30;
+  position: fixed; inset: 0; z-index: 9;
   display: grid; place-items: center; padding: 0 var(--pad);
   background: radial-gradient(ellipse at 50% 46%, rgba(3, 5, 10, 0.62) 0%, rgba(3, 5, 10, 0.3) 55%, rgba(3, 5, 10, 0) 82%);
   opacity: 0; visibility: hidden; pointer-events: none;

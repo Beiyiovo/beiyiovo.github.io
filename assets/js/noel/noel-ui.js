@@ -363,7 +363,9 @@
     if (withMusic) {
       if (musicState !== 1) toggleMusic();
     } else {
-      /* 选了静音就别白下 3.3 MB；之后点音乐开关会重新挂上 src */
+      /* 选了静音就别白下 3.3 MB；之后点音乐开关会重新挂上 src。
+         门开着时先点过右上角音乐的话，这里把正在放的也停掉 */
+      if (musicState === 1) toggleMusic();
       disarmMusic();
     }
     setTimeout(function () { try { el.btnStart.blur(); } catch (e) {} }, 0);
